@@ -1,41 +1,5 @@
 {
   "schema_version": 1,
   "kind": "taxonomy_proposals",
-  "proposals": [
-    {
-      "change": "add",
-      "axis": "types_document",
-      "node": {
-        "id": "hallenzuteilung",
-        "parent": null,
-        "labels": {
-          "de": "Hallenzuteilung",
-          "fr": "Attribution des places d'examen",
-          "en": "Exam seating allocation"
-        },
-        "alt_labels": {
-          "de": [
-            "Sitzplan"
-          ],
-          "fr": [
-            "Plan de salle"
-          ]
-        },
-        "definition": {
-          "de": "Liste oder Plan, der für eine Prüfung jeder Person Halle und Platz zuweist.",
-          "fr": "Liste ou plan qui attribue à chaque personne sa salle et sa place pour un examen.",
-          "en": "List or plan that gives each person a hall and a seat for an exam."
-        },
-        "sources": [
-          "https://www.oec.uzh.ch/dam/jcr:aff2d9ea-d004-4cab-99d2-7b7bd8ce78b3/Hallenzuteilung_Mathematik-I_HS26.pdf"
-        ]
-      },
-      "reason": "28 documents of runs/studiverse allocate exam halls and seats. All come from one host, www.oec.uzh.ch, and one exam session: accept only if such short-lived documents are to be described.",
-      "evidence": [
-        "https://www.oec.uzh.ch/dam/jcr:9766892b-2b4a-454e-a5f6-607bd874364c/BWL-I_Halle_5_HS26.pdf",
-        "https://www.oec.uzh.ch/dam/jcr:ef47d4c7-e5fc-4ba4-9cec-1dfb108b5edd/Hallenzuteilung_Finance-I_HS26.pdf"
-      ],
-      "date": "2026-11-30"
-    }
-  ]
+  "proposals": []
 }

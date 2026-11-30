@@ -263,7 +263,7 @@ mnf  organisation  Faculté des sciences  [seed]  (id)
 `taxonomy check` verifies every checked rule on the taxonomy, then on the pending proposals. It ends with a summary:
 
 ```text
-taxonomy: ok — version 1.1.0, 87 nodes (66 seed, 21 accepted), 1 pending, 0 errors, 0 warnings
+taxonomy: ok — version 1.1.0, 87 nodes (66 seed, 21 accepted), 0 pending, 0 errors, 0 warnings
 ```
 
 ## Exports
