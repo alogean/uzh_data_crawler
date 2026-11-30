@@ -1,22 +1,5 @@
 {
   "schema_version": 1,
   "kind": "taxonomy_proposals",
-  "proposals": [
-    {
-      "change": "update",
-      "id": "organisation",
-      "set": {
-        "definition": {
-          "de": "Wer eine Seite veröffentlicht oder pflegt. Der Baum folgt der Verwaltungsstruktur, die das Protokoll nennt: Leitung, zentrale Dienste, sieben Fakultäten, Einheitentypen und querschnittliche Strukturen. Ein konkretes Institut hat einen eigenen Knoten unter seiner Fakultät, sobald es angenommen ist; für die anderen steht der Einheitentyp.",
-          "fr": "Qui publie ou entretient une page. L'arbre suit la structure administrative nommée par le protocole : direction, services centraux, sept facultés, types d'unités et structures transversales. Un institut concret a son propre nœud sous sa faculté dès qu'il est accepté ; pour les autres, le type d'unité en tient lieu.",
-          "en": "Who publishes or maintains a page. The tree follows the administrative structure named in the protocol: executive board, central services, seven faculties, kinds of unit, and cross-faculty structures. A named institute has its own node under its faculty once it is accepted; for the others, the kind of unit stands in."
-        }
-      },
-      "reason": "Version 1.1.0 added six named institutes, so \"Named institutes are not listed\" is no longer true. The new sentence agrees with the scope notes of institut, seminar and departement.",
-      "evidence": [
-        "https://www.oec.uzh.ch/de/faculty/about-us/organization.html"
-      ],
-      "date": "2026-11-30"
-    }
-  ]
+  "proposals": []
 }

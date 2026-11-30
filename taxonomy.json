@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "kind": "taxonomy",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "modified": "2026-11-30",
   "uri_base": "https://github.com/alogean/uzh_data_crawler/blob/taxonomie-uzh/taxonomy.json#",
   "title": {
@@ -35,9 +35,9 @@
         "en": "Organisation"
       },
       "definition": {
-        "de": "Wer eine Seite veröffentlicht oder pflegt. Der Baum folgt der Verwaltungsstruktur, die das Protokoll nennt: Leitung, zentrale Dienste, sieben Fakultäten, Einheitentypen und querschnittliche Strukturen. Konkrete Institute sind nicht eingetragen.",
-        "fr": "Qui publie ou entretient une page. L'arbre suit la structure administrative nommée par le protocole : direction, services centraux, sept facultés, types d'unités et structures transversales. Les instituts concrets ne sont pas inscrits.",
-        "en": "Who publishes or maintains a page. The tree follows the administrative structure named in the protocol: executive board, central services, seven faculties, kinds of unit, and cross-faculty structures. Named institutes are not listed."
+        "de": "Wer eine Seite veröffentlicht oder pflegt. Der Baum folgt der Verwaltungsstruktur, die das Protokoll nennt: Leitung, zentrale Dienste, sieben Fakultäten, Einheitentypen und querschnittliche Strukturen. Ein konkretes Institut hat einen eigenen Knoten unter seiner Fakultät, sobald es angenommen ist; für die anderen steht der Einheitentyp.",
+        "fr": "Qui publie ou entretient une page. L'arbre suit la structure administrative nommée par le protocole : direction, services centraux, sept facultés, types d'unités et structures transversales. Un institut concret a son propre nœud sous sa faculté dès qu'il est accepté ; pour les autres, le type d'unité en tient lieu.",
+        "en": "Who publishes or maintains a page. The tree follows the administrative structure named in the protocol: executive board, central services, seven faculties, kinds of unit, and cross-faculty structures. A named institute has its own node under its faculty once it is accepted; for the others, the kind of unit stands in."
       },
       "nodes": [
         {
