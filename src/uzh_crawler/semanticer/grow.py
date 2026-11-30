@@ -126,6 +126,8 @@ async def grow(
 ) -> list[str]:
     """Place the terms that have no node yet. Returns what went wrong."""
     errors: list[str] = []
+    # What an earlier growth or a reader settled is not questioned again.
+    settled = set(inferred.index)
     uses = {(term.axis, term.key): len(term.documents) for term in terms}
     for term in terms:
         if not inferred.knows(term):
@@ -145,7 +147,7 @@ async def grow(
 
     async def harmonise(axis: str, sets: list[list[str]]) -> None:
         async with semaphore:
-            await _harmonise(inferred, axis, sets, known, twins, grower, errors)
+            await _harmonise(inferred, axis, sets, known, twins, settled, grower, errors)
 
     known = {(term.axis, term.key): term for term in terms}
     asked = False
@@ -161,7 +163,7 @@ async def grow(
         _follow(inferred, terms, twins)
     if asked:
         await asyncio.gather(*(
-            harmonise(axis, sets) for axis in HARMONISED for sets in _sets(inferred, axis)
+            harmonise(axis, sets) for axis in HARMONISED for sets in _sets(inferred, axis, settled)
         ))
     _promote(inferred, terms, twins)
     saved()
@@ -372,8 +374,11 @@ async def _place(inferred, axis: str, batch: list[Term], spots: list[Spot], twin
         done.add(number)
 
 
-def _sets(inferred: Inferred, axis: str) -> list[list[list[str]]]:
-    """Terms that could be the same, those of one node together, in packets of about PACKET terms."""
+def _sets(inferred: Inferred, axis: str, settled: set) -> list[list[list[str]]]:
+    """Terms that could be the same, those of one node together, in packets of about PACKET terms.
+
+    Members that are all settled are left out.
+    """
     packets: list[list[list[str]]] = []
     size = PACKET
     for _depth, node in inferred.walk(axis):
@@ -382,6 +387,8 @@ def _sets(inferred: Inferred, axis: str) -> list[list[list[str]]]:
             continue
         for start in range(0, len(members), PACKET):
             part = members[start : start + PACKET]
+            if all((axis, key(label)) in settled for label in part):
+                continue
             if size + len(part) > PACKET:
                 packets.append([])
                 size = 0
@@ -390,7 +397,9 @@ def _sets(inferred: Inferred, axis: str) -> list[list[list[str]]]:
     return packets
 
 
-async def _harmonise(inferred, axis: str, sets: list[list[str]], known: dict, twins: dict, grower, errors) -> None:
+async def _harmonise(
+    inferred, axis: str, sets: list[list[str]], known: dict, twins: dict, settled: set, grower, errors
+) -> None:
     """Put together the members of a node that the model says are the same thing."""
     labels: list[str] = []
     group_of: list[int] = []
@@ -411,10 +420,15 @@ async def _harmonise(inferred, axis: str, sets: list[list[str]], known: dict, tw
             continue
         if group_of[first - 1] != group_of[second - 1]:
             continue
-        _unite(inferred, axis, labels[first - 1], labels[second - 1], known, twins)
+        pair = labels[first - 1], labels[second - 1]
+        if all((axis, key(label)) in settled for label in pair):
+            continue
+        _unite(inferred, axis, *pair, known, twins, settled)
 
 
-def _unite(inferred: Inferred, axis: str, first: str, second: str, known: dict, twins: dict) -> None:
+def _unite(
+    inferred: Inferred, axis: str, first: str, second: str, known: dict, twins: dict, settled: set
+) -> None:
     """Two terms are one: one node when one of them is a node, twins when both are narrower terms."""
     one, two = inferred.names(axis, first), inferred.names(axis, second)
     if one is not None and two is not None:
@@ -422,7 +436,10 @@ def _unite(inferred: Inferred, axis: str, first: str, second: str, known: dict, 
             # The scaffold knows better which name to keep, and never loses a concept to another.
             if two.origin == "scaffold" and one.origin == "scaffold":
                 return
-            keep, lose = (two, one) if two.origin == "scaffold" else (one, two)
+            stays = two.origin == "scaffold" or (
+                one.origin != "scaffold" and (axis, key(second)) in settled
+            )
+            keep, lose = (two, one) if stays else (one, two)
             inferred.merge(lose.id, keep.id)
     elif one is not None or two is not None:
         node, label = (one, second) if one is not None else (two, first)

@@ -114,6 +114,7 @@ Times are for two sites. Rows 1 and 2 are `mnf` and `students`, the others `grc`
 | 16 | Low effort | Haiku | 72 s | 0.87 | Dropped |
 | 17 | A name is held by one node only (a fault row 16 showed) | Haiku | 113 s | 0.92 | **Kept** |
 | 18 | A node from 3 documents instead of 2 | Haiku | 97 s | 0.92 | **Kept**: 474 nodes instead of 621, 286 instead of 445 on `oec-studies` |
+| 19 | A later growth compares only what is new | Haiku | not this test | | **Kept**: adding 25 pages to a run of 1,100 takes 21 s instead of 49 s, and no node that was there is lost (4 of 768 were) |
 
 Row 1 is the mean of three measures only: `own` came with row 2. The two passes of row 17 took 128 and 97 s; the score of one run varies by about 0.02. A third round of questions was added last, for the one term in six hundred that two rounds left out; it was not measured.
 

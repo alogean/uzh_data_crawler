@@ -44,6 +44,7 @@ Do not retry these as they are. Each was measured against the code just before i
 
 ## Traps
 
+- **Abandoning an HTTP/2 response stalls its neighbours.** The unread bytes stay on the shared connection, which the server closes after 20 s with every other download it carries. A refusal by size does this; a cut download is therefore sent once more.
 - **`html-to-markdown` defaults lose text.** It drops elements marked hidden, whose text the reference contains, and it renders inline `svg` as a data URI. Hence `hidden_content="all"` in the options, and `svg` in the list of removed elements. The full options are `bullets="-", compact_tables=True, extract_metadata=False, hidden_content="all"`; change one only with the benchmark open.
 - **Word content controls (`w:sdt`) must not be followed.** They hold form placeholders such as "Click here to enter text". Following them made the benchmark report `WRONG`. Tracked insertions, hyperlinks, smart tags and simple fields are followed.
 - **`fork` is only safe with a single thread.** The pool is created, and every worker started with a no-op task, before the first request creates a thread. When `threading.active_count()` is above 1, as in `run` after the crawl stage, the pool uses `spawn`: 0.07 s slower, same result. Do not force `fork`.

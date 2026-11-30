@@ -89,7 +89,7 @@ flowchart TD
 
 **The model** sees the list of concepts and answers one line per term: `t3 < Doctorat`. What a round leaves out or rejects is asked again, up to three rounds.
 
-**Harmonising** comes last. The model looks at the members of each node and says which are the same thing: "Mercator Awards" and "Prix Mercator". Two concepts of the scaffold are never united.
+**Harmonising** comes last. The model looks at the members of each node and says which are the same thing: "Mercator Awards" and "Prix Mercator". Two concepts of the scaffold are never united. In a later growth, only what is new is compared: nodes that were there stay as they are, so a correction is never undone.
 
 A new growth keeps everything that is there. When documents change or disappear, the concepts that none supports any more leave the file.
 

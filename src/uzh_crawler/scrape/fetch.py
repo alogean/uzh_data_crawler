@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 
 from uzh_crawler.config import USER_AGENT
 
-MAX_BYTES = 20 * 1024 * 1024
+MAX_BYTES = 100 * 1024 * 1024
 
 # Linked documents. Discovery lists them without downloading them.
 DOCUMENT_SUFFIXES = (
@@ -100,7 +100,12 @@ async def download(
     last_modified: str | None = None,
     html_only: bool = False,
 ) -> Download:
-    """GET one URL. With ``html_only`` the body of a non-HTML response is not read."""
+    """GET one URL. With ``html_only`` the body of a non-HTML response is not read.
+
+    A request whose connection is cut is sent once more. A response that is
+    abandoned before its end leaves unread bytes on the HTTP/2 connection, which
+    can stall it until the server closes it and cuts the other downloads it carries.
+    """
     import httpx
 
     headers: dict[str, str] = {}
@@ -109,36 +114,50 @@ async def download(
     if last_modified:
         headers["If-Modified-Since"] = last_modified
     try:
-        async with client.stream("GET", url, headers=headers) as response:
-            status = response.status_code
-            common = dict(
-                http_status=status,
-                content_type=response.headers.get("content-type"),
-                final_url=str(response.url),
-            )
-            response_etag = response.headers.get("etag")
-            response_modified = response.headers.get("last-modified")
-            if status == 304:
-                return Download(
-                    kind="not_modified",
-                    etag=response_etag or etag,
-                    last_modified=response_modified or last_modified,
-                    **common,
-                )
-            if status in {401, 403}:
-                return Download(kind="blocked_auth", error=f"HTTP {status}", **common)
-            if status < 200 or status >= 300:
-                return Download(kind="failed", error=f"HTTP {status}", **common)
-            if html_only and header_kind(url, common["content_type"]) not in {"html", "unknown"}:
-                return Download(
-                    kind="not_html",
-                    etag=response_etag,
-                    last_modified=response_modified,
-                    **common,
-                )
-            body = await _read_limited(response)
+        try:
+            return await _exchange(client, url, headers, etag, last_modified, html_only)
+        except (httpx.RemoteProtocolError, httpx.ReadError):
+            return await _exchange(client, url, headers, etag, last_modified, html_only)
     except httpx.HTTPError as exc:
         return Download(kind="failed", error=f"{type(exc).__name__}: {exc}")
+
+
+async def _exchange(
+    client: httpx.AsyncClient,
+    url: str,
+    headers: dict[str, str],
+    etag: str | None,
+    last_modified: str | None,
+    html_only: bool,
+) -> Download:
+    async with client.stream("GET", url, headers=headers) as response:
+        status = response.status_code
+        common = dict(
+            http_status=status,
+            content_type=response.headers.get("content-type"),
+            final_url=str(response.url),
+        )
+        response_etag = response.headers.get("etag")
+        response_modified = response.headers.get("last-modified")
+        if status == 304:
+            return Download(
+                kind="not_modified",
+                etag=response_etag or etag,
+                last_modified=response_modified or last_modified,
+                **common,
+            )
+        if status in {401, 403}:
+            return Download(kind="blocked_auth", error=f"HTTP {status}", **common)
+        if status < 200 or status >= 300:
+            return Download(kind="failed", error=f"HTTP {status}", **common)
+        if html_only and header_kind(url, common["content_type"]) not in {"html", "unknown"}:
+            return Download(
+                kind="not_html",
+                etag=response_etag,
+                last_modified=response_modified,
+                **common,
+            )
+        body = await _read_limited(response)
     if body is None:
         return Download(
             kind="failed",

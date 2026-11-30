@@ -56,6 +56,12 @@ def test_answer_gives_title_summary_and_tags_by_axis():
     }
 
 
+@pytest.mark.parametrize("heading", ["## Mots-clés", "## TAG", "**Tags**\n\n---"])
+def test_a_heading_above_the_tag_lines_is_not_part_of_the_summary(heading):
+    answer = parse_answer(f"# Titre\n\n## Public\n\n- étudiants\n\n{heading}\n\nTAG thèmes: Admission")
+    assert answer.resume_markdown == "## Public\n\n- étudiants"
+
+
 @pytest.mark.parametrize("answer", ["# Un titre seul", "# Titre\n\nUn résumé sans aucun tag."])
 def test_an_answer_without_summary_or_tags_is_refused(answer):
     with pytest.raises(ModelOutputError):
@@ -200,6 +206,26 @@ def test_members_of_a_node_that_are_the_same_become_one():
     node = taxonomy.names("themes", "Prix Mercator")
     assert node is taxonomy.names("themes", "Mercator Awards")
     assert taxonomy.nodes[node.parent].label == "Prix et distinctions"
+
+
+def test_a_later_growth_unites_only_what_is_new():
+    places = {name: "< Prix et distinctions" for name in ("Prix Mercator", "Prix du jury", "Prix FAN", "FAN Awards")}
+    first = [{"themes": ["Prix Mercator", "Prix du jury", "Prix FAN"]}] * 3
+    taxonomy = _grow(_run(*first), Grower(places))
+    more = _run(*first, *[{"themes": ["FAN Awards"]}] * 3)
+    # Two nodes that were there stay two, whatever the model says of them now.
+    _grow(more, Grower(places, same=("Prix Mercator", "Prix du jury")), taxonomy)
+    assert taxonomy.names("themes", "Prix Mercator") is not taxonomy.names("themes", "Prix du jury")
+
+    taxonomy = _grow(_run(*first), Grower(places))
+    # The model would keep the new name; the node that was there keeps its own.
+    _grow(more, Grower(places, same=("Prix FAN", "FAN Awards")), taxonomy)
+    assert taxonomy.names("themes", "FAN Awards").label == "Prix FAN"
+
+    # With nothing new under a node, the model is not asked about it.
+    again = Grower({"Voile": "< Sport"})
+    _grow(_run(*first, *[{"themes": ["FAN Awards"]}] * 3, {"themes": ["Voile"]}), again, taxonomy)
+    assert not any(text.startswith("Groupe") and "Prix FAN" in text for text in again.asked)
 
 
 def test_a_term_without_answer_waits_for_the_next_growth():

@@ -31,6 +31,7 @@ MAX_LABEL = 60
 _LINE = re.compile(r"^[\s*_#>•;-]*TAGS?\s+([^\W\d_]+)[\s*_]*[:：]\s*(.*)$", re.IGNORECASE)
 # The model sometimes writes the five lines on one line.
 _GLUED = re.compile(r"(?<=\S)[\s;,.]*(?=\bTAGS?\s+[^\W\d_]+\s*[:：])", re.IGNORECASE)
+_HEADING = re.compile(r"^\s*(?:#|\W*(?:tags?|mots[- ]cl[ée]s|keywords|schlagw[öo]rter)\W*$)", re.IGNORECASE)
 _SEPARATORS = (re.compile(r"[;•|](?![^(]*\))"), re.compile(r"[,/](?![^(]*\))"))
 _WORD = re.compile(r"[^0-9a-z]+")
 # "Nothing to say", in the words models use for it.
@@ -110,7 +111,10 @@ def split_answer(text: str) -> tuple[str, dict[str, list[str]]]:
             found = weak.split(match.group(2))
         for label in found:
             add(tags[axis], label, MAX_TAGS[axis])
-    return "\n".join(kept).strip(" \n*-_#"), tags
+    # A heading the model put above its tag lines announces nothing any more.
+    while len(kept) > 1 and (not re.search(r"\w", kept[-1]) or _HEADING.match(kept[-1])):
+        kept.pop()
+    return "\n".join(kept).strip(), tags
 
 
 def grounded(tags: dict[str, list[str]], source: str) -> dict[str, list[str]]:

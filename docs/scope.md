@@ -85,7 +85,7 @@ Prefixes of the same host are merged, so `phil.uzh.ch` gets both `/de/studium` a
 
 `robots.txt` is downloaded once per host and serves both for the access rules and for the sitemap addresses it declares. `scrape` asks it only before a download: a file that the crawl already stored was allowed when the crawl fetched it.
 
-Requests to one host are paced by a token bucket. The host receives a first burst of 20 requests at once (`--burst`); after that, requests are released at 3 per second (`--rate-limit`). A host left alone earns its burst back at the same rate, so the average over a long crawl never exceeds the rate. Up to 20 requests run in parallel (`--crawl-concurrency`). A body larger than 20 MB is refused. HTTP 401 and 403 give `blocked_auth`; any other status outside 2xx gives `failed`.
+Requests to one host are paced by a token bucket. The host receives a first burst of 20 requests at once (`--burst`); after that, requests are released at 3 per second (`--rate-limit`). A host left alone earns its burst back at the same rate, so the average over a long crawl never exceeds the rate. Up to 20 requests run in parallel (`--crawl-concurrency`). A body larger than 100 MB is refused. A request whose connection is cut is sent once more. HTTP 401 and 403 give `blocked_auth`; any other status outside 2xx gives `failed`.
 
 ## What scrape stores and extracts
 

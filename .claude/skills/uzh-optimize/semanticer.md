@@ -23,6 +23,7 @@ Measures, one per idea, are in `docs/semanticer-performance.md`. Benchmarks: `be
 
 ## Traps
 
+- **Uniting settled nodes again makes the tree drift**: each growth merged a few more ("Notes de diplôme", 46 pages, into "Mentions de diplôme", 11). `grow` leaves alone what was there before it started.
 - **The scaffold was written after reading the tags of `mnf` and `students`.** They score 0.99 and prove nothing. `grc` and `int` are the measure, and two concepts were added after seeing them: judge a change on a site nobody looked at as well.
 - **`benchmarks/semanticer_taxonomy/` holds tags written by `gemma4:e2b`**, kept so that numbers stay comparable.
 - The score varies by about 0.02 between runs. Use `--runs 2` at least.
