@@ -82,7 +82,7 @@ The core purpose is not "a generic scraper": it is **tagging the UZH web with th
 
 The tags stored are the node **`id`** values, never a free label.
 
-Current state (order of magnitude): organisation ~30, publics ~10, types_document ~17, offre_etudes ~9 nodes. The skeleton is deliberately incomplete (no named institutes).
+Current state (order of magnitude): organisation ~36, publics ~10, types_document ~32, offre_etudes ~9 nodes. The taxonomy is incomplete by design (six named institutes).
 
 ---
 

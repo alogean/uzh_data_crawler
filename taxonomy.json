@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "taxonomy",
-  "version": "1.0.0",
-  "modified": "2026-11-27",
+  "version": "1.1.0",
+  "modified": "2026-11-30",
   "uri_base": "https://github.com/alogean/uzh_data_crawler/blob/taxonomie-uzh/taxonomy.json#",
   "title": {
     "de": "Taxonomie des UZH-Webs",
@@ -19,6 +19,11 @@
       "de": "Aus dem Protokoll übernommen, noch nicht durch Öffnen der Seite geprüft.",
       "fr": "Repris du protocole, pas encore vérifié en ouvrant la page.",
       "en": "Taken from the protocol, not yet checked by opening the page."
+    },
+    "accepted": {
+      "de": "Aus einem Crawl vorgeschlagen und von einer Person angenommen.",
+      "fr": "Proposé à partir d'un crawl et accepté par une personne.",
+      "en": "Proposed from a crawl and accepted by a person."
     }
   },
   "axes": [
@@ -171,6 +176,9 @@
             "fr": "Faculté des sciences économiques",
             "en": "Faculty of Business, Economics and Informatics"
           },
+          "alt_labels": {
+            "de": ["WWF", "OEC"]
+          },
           "definition": {
             "de": "Host oec.uzh.ch, deutscher Name aus dem Protokoll. Die englische Bezeichnung ergänzt die Informatik, die zu dieser Fakultät gehört; sie wurde für diesen Stand nicht auf der Seite nachgelesen.",
             "fr": "Hôte oec.uzh.ch, nom allemand repris du protocole. L'anglais ajoute l'informatique, qui fait partie de cette faculté ; ce libellé n'a pas été relu sur la page.",
@@ -178,6 +186,89 @@
           },
           "status": "seed",
           "sources": ["https://www.oec.uzh.ch/"]
+        },
+        {
+          "id": "department_of_finance",
+          "parent": "wwf",
+          "labels": {
+            "de": "Department of Finance",
+            "fr": "Département de finance",
+            "en": "Department of Finance"
+          },
+          "alt_labels": {
+            "de": ["Institut für Finance", "Institut für Banking und Finance", "IFF", "IBF"],
+            "en": ["Department of Banking and Finance", "DF"]
+          },
+          "definition": {
+            "de": "Institut der Wirtschaftswissenschaftlichen Fakultät für Finance; seine deutsche Website trägt den englischen Namen. Host df.uzh.ch.",
+            "fr": "Institut de la faculté des sciences économiques consacré à la finance ; son site en allemand porte le nom anglais. Hôte df.uzh.ch.",
+            "en": "Institute of the Faculty of Business, Economics and Informatics for finance; its German site uses the English name. Host df.uzh.ch."
+          },
+          "status": "accepted",
+          "sources": ["https://www.df.uzh.ch/en.html", "https://www.df.uzh.ch/de.html"]
+        },
+        {
+          "id": "department_of_economics",
+          "parent": "wwf",
+          "labels": {
+            "de": "Department of Economics",
+            "fr": "Département d'économie",
+            "en": "Department of Economics"
+          },
+          "alt_labels": {
+            "de": ["Institut für Volkswirtschaftslehre", "IVW"],
+            "en": ["ECON"]
+          },
+          "definition": {
+            "de": "Institut der Wirtschaftswissenschaftlichen Fakultät für Volkswirtschaftslehre; seine deutsche Website trägt den englischen Namen. Host econ.uzh.ch.",
+            "fr": "Institut de la faculté des sciences économiques consacré à l'économie politique ; son site en allemand porte le nom anglais. Hôte econ.uzh.ch.",
+            "en": "Institute of the Faculty of Business, Economics and Informatics for economics; its German site uses the English name. Host econ.uzh.ch."
+          },
+          "status": "accepted",
+          "sources": ["https://www.econ.uzh.ch/en.html", "https://www.econ.uzh.ch/de.html"]
+        },
+        {
+          "id": "institut_fuer_informatik",
+          "parent": "wwf",
+          "labels": {
+            "de": "Institut für Informatik",
+            "fr": "Institut d'informatique",
+            "en": "Department of Informatics"
+          },
+          "alt_labels": {
+            "de": ["IfI"]
+          },
+          "definition": {
+            "de": "Institut der Wirtschaftswissenschaftlichen Fakultät für Informatik. Host ifi.uzh.ch.",
+            "fr": "Institut de la faculté des sciences économiques consacré à l'informatique. Hôte ifi.uzh.ch.",
+            "en": "Institute of the Faculty of Business, Economics and Informatics for informatics. Host ifi.uzh.ch."
+          },
+          "scope_note": {
+            "de": "Das Institut. Nicht die Zentrale Informatik, die ein zentraler Dienst ist.",
+            "fr": "L'institut. Pas l'informatique centrale, qui est un service central.",
+            "en": "The institute. Not Central IT, which is a central service."
+          },
+          "status": "accepted",
+          "sources": ["https://www.ifi.uzh.ch/de.html", "https://www.ifi.uzh.ch/en.html"]
+        },
+        {
+          "id": "institut_fuer_betriebswirtschaftslehre",
+          "parent": "wwf",
+          "labels": {
+            "de": "Institut für Betriebswirtschaftslehre",
+            "fr": "Institut de gestion d'entreprise",
+            "en": "Department of Business Administration"
+          },
+          "alt_labels": {
+            "de": ["IBW"]
+          },
+          "definition": {
+            "de": "Institut der Wirtschaftswissenschaftlichen Fakultät für Betriebswirtschaftslehre. Host business.uzh.ch.",
+            "fr": "Institut de la faculté des sciences économiques consacré à la gestion d'entreprise. Hôte business.uzh.ch.",
+            "en": "Institute of the Faculty of Business, Economics and Informatics for business administration. Host business.uzh.ch."
+          },
+          "status": "accepted",
+          "sources": ["https://www.business.uzh.ch/de.html", "https://www.business.uzh.ch/en.html"]
         },
         {
           "id": "vetsuisse",
@@ -219,6 +310,9 @@
             "fr": "Faculté des lettres",
             "en": "Faculty of Arts and Social Sciences"
           },
+          "alt_labels": {
+            "de": ["PhF"]
+          },
           "definition": {
             "de": "Host phil.uzh.ch. Das Protokoll verlangt die Zahl der Institute und Seminare und fragt, ob es eine Ebene zwischen Fakultät und Institut gibt. Es fragt auch, wer Studienordnung und Wegleitung veröffentlicht. Die englische Bezeichnung ist der übliche Name dieser Fakultät und wurde für diesen Stand nicht auf der Seite nachgelesen.",
             "fr": "Hôte phil.uzh.ch. Le protocole demande le nombre d'instituts et de séminaires, et s'il existe un niveau entre la faculté et l'institut. Il demande aussi qui publie la Studienordnung et la Wegleitung. L'anglais est le nom usuel de cette faculté et n'a pas été relu sur la page.",
@@ -226,6 +320,44 @@
           },
           "status": "seed",
           "sources": ["https://www.phil.uzh.ch/"]
+        },
+        {
+          "id": "institut_fuer_politikwissenschaft",
+          "parent": "philosophische",
+          "labels": {
+            "de": "Institut für Politikwissenschaft",
+            "fr": "Institut de science politique",
+            "en": "Department of Political Science"
+          },
+          "alt_labels": {
+            "de": ["IPZ"]
+          },
+          "definition": {
+            "de": "Institut der Philosophischen Fakultät für Politikwissenschaft. Host ipz.uzh.ch.",
+            "fr": "Institut de la faculté des lettres consacré à la science politique. Hôte ipz.uzh.ch.",
+            "en": "Institute of the Faculty of Arts and Social Sciences for political science. Host ipz.uzh.ch."
+          },
+          "status": "accepted",
+          "sources": ["https://www.ipz.uzh.ch/de.html", "https://www.ipz.uzh.ch/en.html"]
+        },
+        {
+          "id": "englisches_seminar",
+          "parent": "philosophische",
+          "labels": {
+            "de": "Englisches Seminar",
+            "fr": "Séminaire d'anglais",
+            "en": "English Department"
+          },
+          "alt_labels": {
+            "en": ["English Seminar"]
+          },
+          "definition": {
+            "de": "Institut der Philosophischen Fakultät für englische Sprache und Literatur. Host es.uzh.ch.",
+            "fr": "Institut de la faculté des lettres consacré à la langue et à la littérature anglaises. Hôte es.uzh.ch.",
+            "en": "Institute of the Faculty of Arts and Social Sciences for English language and literature. Host es.uzh.ch."
+          },
+          "status": "accepted",
+          "sources": ["https://www.es.uzh.ch/de.html", "https://www.es.uzh.ch/en.html"]
         },
         {
           "id": "mnf",
@@ -268,9 +400,14 @@
             "en": "Institute"
           },
           "definition": {
-            "de": "Einheit unter einer Fakultät. Konkrete Institute sind noch nicht eingetragen. Eine Institutsseite ausserhalb des zentralen CMS ist eine Herkunft, kein eigener Dokumenttyp.",
-            "fr": "Unité sous une faculté. Les instituts concrets ne sont pas encore inscrits. Un site d'institut hors du CMS central est une provenance, pas un type de document.",
-            "en": "Unit under a faculty. Named institutes are not entered yet. An institute site outside the central CMS is a place of publication, not a document type of its own."
+            "de": "Einheit unter einer Fakultät. Eine Institutsseite ausserhalb des zentralen CMS ist eine Herkunft, kein eigener Dokumenttyp.",
+            "fr": "Unité sous une faculté. Un site d'institut hors du CMS central est une provenance, pas un type de document.",
+            "en": "Unit under a faculty. An institute site outside the central CMS is a place of publication, not a document type of its own."
+          },
+          "scope_note": {
+            "de": "Nur für ein Institut ohne eigenen Knoten.",
+            "fr": "Seulement pour un institut qui n'a pas son propre nœud.",
+            "en": "Only for an institute without a node of its own."
           },
           "status": "seed",
           "sources": []
@@ -288,6 +425,11 @@
             "fr": "Unité que le protocole place à côté de l'institut, en particulier à la faculté des lettres.",
             "en": "Unit the protocol places alongside the institute, especially in the Faculty of Arts and Social Sciences."
           },
+          "scope_note": {
+            "de": "Nur für ein Seminar ohne eigenen Knoten; die Einheit, nicht die Lehrveranstaltung.",
+            "fr": "Seulement pour un séminaire qui n'a pas son propre nœud ; l'unité, pas le cours.",
+            "en": "Only for a seminar without a node of its own; the unit, not the course."
+          },
           "status": "seed",
           "sources": []
         },
@@ -303,6 +445,11 @@
             "de": "Einheitentyp, den das Protokoll insbesondere für die Vetsuisse-Fakultät nennt.",
             "fr": "Type d'unité que le protocole nomme en particulier pour la faculté Vetsuisse.",
             "en": "Kind of unit the protocol names in particular for the Vetsuisse Faculty."
+          },
+          "scope_note": {
+            "de": "Nur für ein Departement ohne eigenen Knoten.",
+            "fr": "Seulement pour un département qui n'a pas son propre nœud.",
+            "en": "Only for a department without a node of its own."
           },
           "status": "seed",
           "sources": []
@@ -761,6 +908,9 @@
             "fr": "Ordonnance-cadre",
             "en": "Framework ordinance"
           },
+          "alt_labels": {
+            "de": ["Rahmenordnung", "RVO"]
+          },
           "definition": {
             "de": "Rahmenverordnung. Das Schema des Protokolls verknüpft sie mit der Rechtssammlung.",
             "fr": "Ordonnance-cadre. Le schéma du protocole la relie à la Rechtssammlung.",
@@ -787,7 +937,7 @@
         },
         {
           "id": "wegleitung",
-          "parent": "texte_normatif",
+          "parent": null,
           "labels": {
             "de": "Wegleitung",
             "fr": "Guide d'études",
@@ -832,6 +982,60 @@
           },
           "status": "seed",
           "sources": []
+        },
+        {
+          "id": "uebergangsregelung",
+          "parent": "texte_normatif",
+          "labels": {
+            "de": "Übergangsregelung",
+            "fr": "Règlement transitoire",
+            "en": "Transitional regulation"
+          },
+          "alt_labels": {
+            "de": ["Regelung zum Übergang"]
+          },
+          "definition": {
+            "de": "Regelung, die festlegt, wie Studierende von einem auslaufenden in ein neues Studienprogramm übergehen.",
+            "fr": "Règle qui fixe le passage des étudiants d'un programme qui s'éteint à un nouveau.",
+            "en": "Rule that sets how students pass from a program that is ending to a new one."
+          },
+          "status": "accepted",
+          "sources": ["https://www.phil.uzh.ch/de/studium/dokumente/glossar.html"]
+        },
+        {
+          "id": "promotionsverordnung",
+          "parent": "texte_normatif",
+          "labels": {
+            "de": "Promotionsverordnung",
+            "fr": "Ordonnance sur le doctorat",
+            "en": "Doctoral ordinance"
+          },
+          "alt_labels": {
+            "de": ["PVO", "Promotionsordnung"]
+          },
+          "definition": {
+            "de": "Verordnung, die das Doktorat einer Fakultät in den Grundzügen regelt; die Doktoratsordnung führt sie aus.",
+            "fr": "Ordonnance qui règle les grandes lignes du doctorat d'une faculté ; le règlement de doctorat la précise.",
+            "en": "Ordinance that sets the main rules of a faculty's doctorate; the doctoral regulations carry it out."
+          },
+          "status": "accepted",
+          "sources": ["https://www.oec.uzh.ch/dam/jcr:00000000-0b11-21a9-0000-000025167413/415.423.13_5.11.12_vollversion_80.pdf"]
+        },
+        {
+          "id": "doktoratsordnung",
+          "parent": "texte_normatif",
+          "labels": {
+            "de": "Doktoratsordnung",
+            "fr": "Règlement de doctorat",
+            "en": "Doctoral regulations"
+          },
+          "definition": {
+            "de": "Ordnung eines Doktorats, die eine Fakultät beschliesst.",
+            "fr": "Règlement d'un doctorat, adopté par une faculté.",
+            "en": "Regulations of a doctorate, adopted by a faculty."
+          },
+          "status": "accepted",
+          "sources": ["https://www.phil.uzh.ch/dam/jcr:e8ed9fd5-7c77-40ce-bfc8-58a9d29dae58/PhF_Doktoratsordnung.pdf"]
         },
         {
           "id": "actualite",
@@ -962,6 +1166,31 @@
           "sources": []
         },
         {
+          "id": "uebersichtsseite",
+          "parent": "portail",
+          "labels": {
+            "de": "Übersichtsseite",
+            "fr": "Page d'accueil ou de rubrique",
+            "en": "Overview page"
+          },
+          "alt_labels": {
+            "de": ["Einstiegsseite"],
+            "fr": ["Page de navigation"]
+          },
+          "definition": {
+            "de": "Startseite einer Website oder Rubrik, die vor allem auf ihre Unterseiten verweist.",
+            "fr": "Page d'entrée d'un site ou d'une rubrique, qui renvoie surtout vers ses sous-pages.",
+            "en": "Entry page of a site or a section that mainly leads to its subpages."
+          },
+          "scope_note": {
+            "de": "Wenn der eigene Text der Seite wichtiger ist als ihre Links: Informationsseite.",
+            "fr": "Quand le texte de la page compte plus que ses liens : page d'information.",
+            "en": "When the text of the page counts more than its links: information page."
+          },
+          "status": "accepted",
+          "sources": ["https://www.oec.uzh.ch/de/studies.html"]
+        },
+        {
           "id": "intranet",
           "parent": null,
           "labels": {
@@ -976,6 +1205,258 @@
           },
           "status": "seed",
           "sources": []
+        },
+        {
+          "id": "informationsseite",
+          "parent": null,
+          "labels": {
+            "de": "Informationsseite",
+            "fr": "Page d'information",
+            "en": "Information page"
+          },
+          "definition": {
+            "de": "Webseite einer Einheit, die ein Thema, ein Angebot oder ein Verfahren erklärt.",
+            "fr": "Page web d'une unité qui explique un sujet, une offre ou une démarche.",
+            "en": "Web page of a unit that explains a subject, an offer, or a procedure."
+          },
+          "scope_note": {
+            "de": "Nur wenn kein genauerer Typ passt. Eine Seite, die selbst die Regel setzt, ist ein Normtext.",
+            "fr": "Seulement si aucun type plus précis ne convient. Une page qui pose elle-même la règle est un texte normatif.",
+            "en": "Only when no more precise kind fits. A page that itself lays down the rule is a normative text."
+          },
+          "status": "accepted",
+          "sources": ["https://www.oec.uzh.ch/de/studies/enrollment/transition.html"]
+        },
+        {
+          "id": "formular",
+          "parent": null,
+          "labels": {
+            "de": "Formular",
+            "fr": "Formulaire",
+            "en": "Form"
+          },
+          "definition": {
+            "de": "Dokument oder Seite mit Feldern, das jemand ausfüllt und einer Stelle einreicht.",
+            "fr": "Document ou page à champs, que l'on remplit et remet à un service.",
+            "en": "Document or page with fields that someone fills in and hands to an office."
+          },
+          "scope_note": {
+            "de": "Wird eingereicht. Ein Muster, aus dem ein eigenes Dokument entsteht, ist eine Vorlage.",
+            "fr": "Il est remis. Un exemple à partir duquel on écrit son propre document est un modèle.",
+            "en": "It is handed in. A sample from which one writes a document of one's own is a template."
+          },
+          "status": "accepted",
+          "sources": ["https://www.oec.uzh.ch/dam/jcr:036a4352-b917-401a-86d9-9c5d1863b105/anmeldung_abschlussarbeit_de.pdf"]
+        },
+        {
+          "id": "vorlage",
+          "parent": null,
+          "labels": {
+            "de": "Vorlage",
+            "fr": "Modèle",
+            "en": "Template"
+          },
+          "definition": {
+            "de": "Muster eines Dokuments, das man übernimmt, um ein eigenes zu schreiben, etwa ein Titelblatt.",
+            "fr": "Exemple de document que l'on reprend pour écrire le sien, par exemple une page de titre.",
+            "en": "Sample of a document that one takes over to write one's own, such as a title page."
+          },
+          "scope_note": {
+            "de": "Ein Dokument mit Feldern, das eingereicht wird, ist ein Formular.",
+            "fr": "Un document à champs que l'on remet est un formulaire.",
+            "en": "A document with fields that is handed in is a form."
+          },
+          "status": "accepted",
+          "sources": ["https://www.phil.uzh.ch/dam/jcr:fe1abc65-ccd8-4fe0-b125-b18083ea9776/260918_Vorlage_Titelblatt_Belegexemplar.docx"]
+        },
+        {
+          "id": "statistik",
+          "parent": null,
+          "labels": {
+            "de": "Statistik",
+            "fr": "Statistiques",
+            "en": "Statistics"
+          },
+          "alt_labels": {
+            "de": ["Notenverteilung"]
+          },
+          "definition": {
+            "de": "Dokument, das Zahlen über eine Gesamtheit zeigt, etwa die Verteilung der Abschlussnoten.",
+            "fr": "Document qui donne des chiffres sur un ensemble, par exemple la répartition des notes de diplôme.",
+            "en": "Document that gives figures about a whole, such as the distribution of final grades."
+          },
+          "scope_note": {
+            "de": "Zahlen ohne Auswertung im Text. Eine Untersuchung, die Zahlen auswertet, ist ein Bericht.",
+            "fr": "Des chiffres sans analyse rédigée. Une étude qui analyse des chiffres est un rapport.",
+            "en": "Figures without a written analysis. A study that analyses figures is a report."
+          },
+          "status": "accepted",
+          "sources": ["https://www.oec.uzh.ch/dam/jcr:afe127bd-9495-4ac7-9738-354d1362d523/Diplombeilage_Oktober_2026-2.pdf"]
+        },
+        {
+          "id": "faq",
+          "parent": null,
+          "labels": {
+            "de": "FAQ",
+            "fr": "FAQ",
+            "en": "FAQ"
+          },
+          "alt_labels": {
+            "de": ["Häufige Fragen"],
+            "fr": ["Questions fréquentes"],
+            "en": ["Frequently asked questions"]
+          },
+          "definition": {
+            "de": "Seite oder Dokument mit Fragen der Leserinnen und Leser und den Antworten darauf.",
+            "fr": "Page ou document qui donne des questions de lecteurs et leurs réponses.",
+            "en": "Page or document with readers' questions and the answers to them."
+          },
+          "scope_note": {
+            "de": "Wenn Fragen und Antworten den grössten Teil ausmachen. Eine Informationsseite mit einem kurzen FAQ-Abschnitt bleibt eine Informationsseite.",
+            "fr": "Quand les questions et réponses en forment l'essentiel. Une page d'information avec une courte section FAQ reste une page d'information.",
+            "en": "When questions and answers make up most of it. An information page with a short FAQ section stays an information page."
+          },
+          "status": "accepted",
+          "sources": ["https://www.oec.uzh.ch/de/studies/admission/master/faq-master-admission.html"]
+        },
+        {
+          "id": "praesentation",
+          "parent": null,
+          "labels": {
+            "de": "Präsentation",
+            "fr": "Présentation",
+            "en": "Presentation"
+          },
+          "alt_labels": {
+            "de": ["Folien"],
+            "fr": ["Diapositives"],
+            "en": ["Slides"]
+          },
+          "definition": {
+            "de": "Folien, die einen Vortrag oder eine Informationsveranstaltung begleiten.",
+            "fr": "Diapositives qui accompagnent un exposé ou une séance d'information.",
+            "en": "Slides that accompany a talk or an information event."
+          },
+          "scope_note": {
+            "de": "Die Folien. Die Ankündigung des Anlasses ist ein einzelnes Ereignis.",
+            "fr": "Les diapositives. L'annonce de la séance est un événement ponctuel.",
+            "en": "The slides. The announcement of the event is a one-off event."
+          },
+          "status": "accepted",
+          "sources": ["https://www.oec.uzh.ch/dam/jcr:ccf2a48c-fa6c-4904-b935-9c6db5e21a55/Presentation%20MasterDays%202026.pdf"]
+        },
+        {
+          "id": "bericht",
+          "parent": null,
+          "labels": {
+            "de": "Bericht",
+            "fr": "Rapport",
+            "en": "Report"
+          },
+          "definition": {
+            "de": "Text, der eine Untersuchung, ein Projekt oder einen Aufenthalt und seine Ergebnisse darstellt.",
+            "fr": "Texte qui rend compte d'une étude, d'un projet ou d'un séjour et de ses résultats.",
+            "en": "Text that sets out a study, a project, or a stay and its results."
+          },
+          "scope_note": {
+            "de": "Ein abgeschlossener Text mit Ergebnissen. Eine kurze Meldung ist eine News, die laufende Beschreibung eines Projekts eine Projektseite.",
+            "fr": "Un texte abouti, avec des résultats. Une brève est une actualité, la description d'un projet en cours une page de projet.",
+            "en": "A finished text with results. A short item is news, the running description of a project a project page."
+          },
+          "status": "accepted",
+          "sources": ["https://www.ipz.uzh.ch/dam/jcr:584667dc-fc00-4f81-9bb6-03066363f29d/Abschlussbericht_Politikfeldanalyse_Strom.pdf"]
+        },
+        {
+          "id": "leitfaden",
+          "parent": null,
+          "labels": {
+            "de": "Leitfaden",
+            "fr": "Guide pratique",
+            "en": "Guide"
+          },
+          "alt_labels": {
+            "de": ["Handbuch", "Anleitung"],
+            "fr": ["Manuel"],
+            "en": ["Manual", "Guidelines"]
+          },
+          "definition": {
+            "de": "Text, der Schritt für Schritt erklärt, wie man etwas macht, etwa eine Arbeit schreibt oder eine Anwendung benutzt.",
+            "fr": "Texte qui explique pas à pas comment faire quelque chose, par exemple rédiger un travail ou utiliser une application.",
+            "en": "Text that explains step by step how to do something, such as writing a paper or using an application."
+          },
+          "scope_note": {
+            "de": "Eine Wegleitung begleitet eine Studienordnung; ein Merkblatt ist eine kurze Notiz. Beide bleiben eigene Typen.",
+            "fr": "Une Wegleitung accompagne un règlement d'études ; un Merkblatt est une note courte. Tous deux restent des types à part.",
+            "en": "A Wegleitung accompanies program regulations; a Merkblatt is a short note. Both stay kinds of their own."
+          },
+          "status": "accepted",
+          "sources": ["https://www.oec.uzh.ch/dam/jcr:12c3df4a-94fb-43f6-8e43-7bb55683d393/Handbuch%20Bachelor_OEC.pdf"]
+        },
+        {
+          "id": "lehrveranstaltungsseite",
+          "parent": null,
+          "labels": {
+            "de": "Lehrveranstaltungsseite",
+            "fr": "Page de cours",
+            "en": "Course page"
+          },
+          "definition": {
+            "de": "Seite über eine Lehrveranstaltung: Inhalt, Termine, Anmeldung, Leistungsnachweis.",
+            "fr": "Page qui décrit un cours : contenu, dates, inscription, évaluation.",
+            "en": "Page about a course: content, dates, registration, assessment."
+          },
+          "scope_note": {
+            "de": "Eine einzelne Lehrveranstaltung. Das Verzeichnis aller Lehrveranstaltungen ist das Vorlesungsverzeichnis.",
+            "fr": "Un seul cours. Le répertoire de tous les cours est l'annuaire des cours.",
+            "en": "One course. The directory of all courses is the course catalogue."
+          },
+          "status": "accepted",
+          "sources": ["https://www.df.uzh.ch/en/studies/bachelor-master/master/ma-seminars/ma-corporate-governance.html"]
+        },
+        {
+          "id": "mustercurriculum",
+          "parent": null,
+          "labels": {
+            "de": "Mustercurriculum",
+            "fr": "Plan d'études type",
+            "en": "Sample curriculum"
+          },
+          "alt_labels": {
+            "de": ["Musterstudienplan", "Semesterplanung", "Planungstabelle"]
+          },
+          "definition": {
+            "de": "Beispiel oder Tabelle, wie sich die Module eines Studienprogramms auf die Semester verteilen lassen.",
+            "fr": "Exemple ou tableau de répartition des modules d'un programme sur les semestres.",
+            "en": "Example or table of how the modules of a program can be spread over the semesters."
+          },
+          "scope_note": {
+            "de": "Eine Empfehlung. Der verbindliche Plan, etwa im Anhang einer Studienordnung, ist ein Studienplan.",
+            "fr": "Une recommandation. Le plan qui fait règle, par exemple en annexe d'un règlement d'études, est un plan d'études.",
+            "en": "A recommendation. The plan that binds, for instance in the appendix of program regulations, is a study plan."
+          },
+          "status": "accepted",
+          "sources": ["https://www.phil.uzh.ch/de/studium/dokumente/glossar.html"]
+        },
+        {
+          "id": "modulkatalog",
+          "parent": null,
+          "labels": {
+            "de": "Modulkatalog",
+            "fr": "Catalogue de modules",
+            "en": "Module catalogue"
+          },
+          "definition": {
+            "de": "Dokument, das die Pflicht- und Wahlpflichtmodule eines Studienprogramms nach Modulgruppen beschreibt.",
+            "fr": "Document qui décrit, par groupe, les modules obligatoires et à option d'un programme.",
+            "en": "Document that describes the compulsory and elective modules of a program by module group."
+          },
+          "scope_note": {
+            "de": "Die Module eines Programms. Das Verzeichnis aller Lehrveranstaltungen eines Semesters ist das Vorlesungsverzeichnis.",
+            "fr": "Les modules d'un programme. Le répertoire de tous les cours d'un semestre est l'annuaire des cours.",
+            "en": "The modules of one program. The directory of all courses of a semester is the course catalogue."
+          },
+          "status": "accepted",
+          "sources": ["https://www.phil.uzh.ch/de/studium/dokumente/glossar.html"]
         }
       ]
     },

@@ -13,13 +13,10 @@ ROOT = Path(__file__).resolve().parents[1]
 TAXONOMY = ROOT / "taxonomy.json"
 
 
-def test_load_real_taxonomy_has_four_axes_and_unique_ids():
+def test_load_taxonomy_of_the_repository_has_four_axes_and_its_first_nodes():
     taxonomy = load_taxonomy(TAXONOMY)
     assert tuple(taxonomy.axes) == REQUIRED_AXES
-    assert len(taxonomy.ids("organisation")) == 30
-    assert len(taxonomy.ids("publics")) == 10
-    assert len(taxonomy.ids("types_document")) == 17
-    assert len(taxonomy.ids("offre_etudes")) == 9
+    assert all(len(taxonomy.ids(axis)) == len(taxonomy.id_set(axis)) > 0 for axis in REQUIRED_AXES)
     assert "philosophische" in taxonomy.id_set("organisation")
     assert "actualite" in taxonomy.id_set("types_document")
     assert len(taxonomy.sha256) == 64

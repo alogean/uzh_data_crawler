@@ -20,7 +20,9 @@ from uzh_crawler.store.crawl_json import CrawlManifest, Page
 from uzh_crawler.taxonomy import load_taxonomy
 
 ROOT = Path(__file__).resolve().parents[1]
-TAXONOMY = ROOT / "taxonomy.json"
+# The taxonomy of the repository changes with each decision; the tests work on its first version.
+REPOSITORY = ROOT / "taxonomy.json"
+TAXONOMY = ROOT / "tests" / "fixtures" / "taxonomy.json"
 TODAY = "2026-11-27"
 
 
@@ -35,7 +37,7 @@ def _node(data: dict, node_id: str) -> dict:
 def _copy(tmp_path: Path) -> Path:
     path = tmp_path / "taxonomy.json"
     shutil.copy(TAXONOMY, path)
-    shutil.copy(ROOT / "taxonomy.history.jsonl", tmp_path / "taxonomy.history.jsonl")
+    shutil.copy(TAXONOMY.with_name("taxonomy.history.jsonl"), tmp_path / "taxonomy.history.jsonl")
     return path
 
 
@@ -64,12 +66,12 @@ def _propose(tmp_path: Path, path: Path, *items: dict) -> int:
 # The taxonomy file and its rules ---------------------------------------------
 
 def test_the_repository_format_of_the_taxonomy_survives_a_rewrite():
-    raw = TAXONOMY.read_text(encoding="utf-8")
+    raw = REPOSITORY.read_text(encoding="utf-8")
     assert dump_taxonomy(json.loads(raw)) == raw
 
 
 def test_the_taxonomy_of_the_repository_passes_every_rule():
-    assert check_taxonomy(_data()) == []
+    assert check_taxonomy(json.loads(REPOSITORY.read_text(encoding="utf-8"))) == []
 
 
 def _set(path: list, value):
@@ -292,7 +294,7 @@ def test_show_and_tree_answer_from_the_cli(tmp_path, capsys):
 @pytest.mark.parametrize("fmt", FORMATS)
 def test_every_export_holds_every_node(fmt):
     data = _data()
-    history = read_history(ROOT / "taxonomy.history.jsonl")
+    history = read_history(TAXONOMY.with_name("taxonomy.history.jsonl"))
     text = export(data, history, fmt, lang="fr")
     ids = [node["id"] for axis in data["axes"] for node in axis["nodes"]]
     if fmt == "csv":
