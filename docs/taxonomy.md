@@ -96,8 +96,8 @@ An `error` blocks the change. A `warning` is printed and does not.
 | `id-unique` | error | An id appears once in the file and is not an axis id | SKOS: one URI, one concept |
 | `parent-known` | error | A parent is a node of the same axis | One tree per axis |
 | `hierarchy-cycle` | error | Following the parents never leads back to the node | qSKOS: cyclic hierarchical relations |
-| `labels-complete` | error | A label in each language, not blank, no control characters | qSKOS: missing labels, incomplete language coverage |
-| `definition-complete` | error | A definition in each language | qSKOS: undocumented concepts |
+| `labels-complete` | error | A label in each language, for nodes and axes, not blank, no control characters | qSKOS: missing labels, incomplete language coverage |
+| `definition-complete` | error | A definition in each language, for nodes and axes | qSKOS: undocumented concepts |
 | `label-unique` | error | Two active nodes of an axis never share a label in one language | qSKOS: overlapping labels |
 | `labels-disjoint` | error | An alternative label is not the node's own label, nor repeated | SKOS integrity condition S13 |
 | `status-known` | error | The status is explained in `status_legend` | |
@@ -149,7 +149,7 @@ sequenceDiagram
 
 ### The four kinds of change
 
-Each proposal is one JSON object about one node. It has a `change`, a `reason`, optional `evidence` URLs, and the fields of its kind.
+Each proposal is one JSON object about one node, or about the texts of one axis. It has a `change`, a `reason`, optional `evidence` URLs, and the fields of its kind.
 
 **Add** a node. The new id must never have existed. Its `sources` must name at least one page.
 
@@ -175,6 +175,12 @@ Each proposal is one JSON object about one node. It has a `change`, a `reason`, 
 {"change": "update", "id": "mnf", "set": {"alt_labels": {"de": ["MNF"]}}, "reason": "Pages and summaries call the faculty MNF"}
 ```
 
+The same change works on an **axis**, for its `labels` and its `definition`. An axis has no other change: its id and its existence are fixed.
+
+```json
+{"change": "update", "id": "publics", "set": {"definition": {"en": "Whom a page is for."}}, "reason": "Shorter"}
+```
+
 **Move** a node under another parent of the same axis, or to the top with `"parent": null`. Its children move with it.
 
 ```json
@@ -189,7 +195,7 @@ Each proposal is one JSON object about one node. It has a `change`, a `reason`, 
 
 ### What each step does
 
-- **`taxonomy propose [FILE]`** reads one change, or a list of them, from a file or from standard input. It tries each on a copy of the taxonomy with the pending proposals already applied, and runs every checked rule. Only the problems that the new change brings count against it. If any change is refused, nothing is written. There is one pending proposal per node at a time.
+- **`taxonomy propose [FILE]`** reads one change, or a list of them, from a file or from standard input. It tries each on a copy of the taxonomy with the pending proposals already applied, and runs every checked rule. Only the problems that the new change brings count against it. If any change is refused, nothing is written. There is one pending proposal per node or axis at a time.
 - **`taxonomy pending`** lists what waits for a decision.
 - **`taxonomy accept ID…`** applies the proposals for those ids, in the order of the file. Either all of them pass the rules again and are written, or none is. It raises the version, sets `modified`, removes them from the pending file and writes one history line each. A child can be accepted only with its parent, or after it.
 - **`taxonomy reject ID… --reason TEXT`** removes proposals and keeps the reason in the history. The taxonomy and its version do not change.
@@ -236,10 +242,10 @@ The reading commands answer in plain text for a person; `--json` gives the same 
 | Command | Answers | Options |
 | --- | --- | --- |
 | `taxonomy tree` | The tree of each axis, with each node's status | `--axis`, `--lang`, `--deprecated` |
-| `taxonomy show ID` | Everything about one node: path from the top, children, labels, definition, sources, history, a pending proposal | |
+| `taxonomy show ID` | Everything about one node: path from the top, children, labels, definition, sources, history, a pending proposal. For an axis: its texts, top nodes, history, a pending proposal | |
 | `taxonomy find WORD…` | Nodes whose id or labels hold the words | `--lang` |
 | `taxonomy pending` | Proposals waiting for a decision | |
-| `taxonomy history [ID]` | Decisions, of one node or rejected proposal, or of all | |
+| `taxonomy history [ID]` | Decisions, of one node, axis or rejected proposal, or of all | |
 
 ```text
 $ python -m uzh_crawler taxonomy tree --axis publics
@@ -297,7 +303,7 @@ tx:fachbereich a skos:Concept ;
     dct:isReplacedBy tx:departement .
 ```
 
-A retired node stays a concept, marked `owl:deprecated`, with `dct:isReplacedBy`, and leaves the hierarchy: no `skos:broader`, `skos:narrower` or top concept. Every `skos:broader` has its `skos:narrower` in the other direction. The test suite parses the export with `rdflib`, installed by `pip install -e ".[dev]"`, and checks both.
+The accepted changes of a node, or of an axis, are its `skos:changeNote`. A retired node stays a concept, marked `owl:deprecated`, with `dct:isReplacedBy`, and leaves the hierarchy: no `skos:broader`, `skos:narrower` or top concept. Every `skos:broader` has its `skos:narrower` in the other direction. The test suite parses the export with `rdflib`, installed by `pip install -e ".[dev]"`, and checks both.
 
 A node's URI is `uri_base` followed by its id: today `https://github.com/alogean/uzh_data_crawler/blob/taxonomie-uzh/taxonomy.json#mnf`. The base can be changed until the URIs are used outside this repository; after that it stays, like the ids.
 

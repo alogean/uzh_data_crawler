@@ -97,7 +97,13 @@ def tree(data: dict, *, axis: str | None = None, lang: str = "fr", deprecated: b
 
 
 def show(data: dict, history: list[dict], pending: list, node_id: str) -> dict:
+    """Everything about one node, or about one axis."""
     index = Index(data)
+    axis = next((axis for axis in index.axes if axis["id"] == node_id), None)
+    if axis is not None:
+        shown = {"id": node_id, "uri": index.uri(node_id), "nodes": len(axis.get("nodes", [])),
+                 "children": index.roots[node_id], "labels": axis.get("labels"), "definition": axis.get("definition")}
+        return {**shown, **_decisions(history, pending, node_id)}
     node = index.node(node_id)
     legend = (data.get("status_legend") or {}).get(node.get("status"), {})
     shown: dict = {
@@ -115,15 +121,19 @@ def show(data: dict, history: list[dict], pending: list, node_id: str) -> dict:
             shown[name] = node[name]
     if index.replaces(node_id):
         shown["replaces"] = index.replaces(node_id)
-    shown["history"] = [
+    return {**shown, **_decisions(history, pending, node_id)}
+
+
+def _decisions(history: list[dict], pending: list, item_id: str) -> dict:
+    found: dict = {"history": [
         f"{entry.get('version')} {entry.get('date')} {entry.get('change')}: {entry.get('reason')}"
         for entry in history
-        if entry.get("id") == node_id
-    ]
-    waiting = [proposal for proposal in pending if target(proposal) == node_id]
+        if entry.get("id") == item_id
+    ]}
+    waiting = [proposal for proposal in pending if target(proposal) == item_id]
     if waiting:
-        shown["pending"] = waiting[0]
-    return shown
+        found["pending"] = waiting[0]
+    return found
 
 
 def normalize_text(text: str) -> str:

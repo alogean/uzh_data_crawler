@@ -19,7 +19,7 @@ $G check                             # every checked rule, then the pending prop
 
 ## Proposing a change
 
-One proposal is one change to one node: `add`, `update` (labels, alt_labels, definition, scope_note, sources), `move` (new parent) or `deprecate` (retire, with `replaced_by`). The JSON shape of each is in `docs/taxonomy.md`, "The four kinds of change".
+One proposal is one change to one node: `add`, `update` (labels, alt_labels, definition, scope_note, sources; with the id of an axis, its labels or definition), `move` (new parent) or `deprecate` (retire, with `replaced_by`). The JSON shape of each is in `docs/taxonomy.md`, "The four kinds of change".
 
 1. **Look before you write.** `taxonomy find` the unit's name and its abbreviation, and `taxonomy show` the intended parent. A node that already names the unit gets an `update` with an alternative label, not an `add`.
 2. **Hold the proposal to the editorial rules:**

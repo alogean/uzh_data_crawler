@@ -28,8 +28,8 @@ RULES: dict[str, tuple[str, str]] = {
     "id-unique": (ERROR, "An id appears once in the whole file and is not the id of an axis."),
     "parent-known": (ERROR, "A parent is a node of the same axis."),
     "hierarchy-cycle": (ERROR, "Following the parents never leads back to the node."),
-    "labels-complete": (ERROR, "A node has a label in de, fr and en, not blank, without control characters."),
-    "definition-complete": (ERROR, "A node has a definition in de, fr and en."),
+    "labels-complete": (ERROR, "A node or an axis has a label in de, fr and en, not blank, without control characters."),
+    "definition-complete": (ERROR, "A node or an axis has a definition in de, fr and en."),
     "label-unique": (ERROR, "Two active nodes of an axis never share a label in the same language."),
     "labels-disjoint": (ERROR, "An alternative label differs from the node's own label and is not repeated."),
     "status-known": (ERROR, "A status is defined in status_legend."),
@@ -102,6 +102,7 @@ def check_taxonomy(data: dict) -> list[Issue]:
 
     for axis in axes:
         axis_id = axis.get("id")
+        _check_texts(axis, str(axis_id), add)
         nodes = [node for node in axis.get("nodes", []) if isinstance(node, dict)]
         if not any(node.get("status") != DEPRECATED for node in nodes):
             add("axis-active", None, f"axis {axis_id} has no active node")
@@ -154,17 +155,7 @@ def _check_node(node, axis_id, by_id, id_count, axis_count, legend, add) -> None
             add("hierarchy-cycle", name, "its parents lead back to it")
 
     labels = node.get("labels") if isinstance(node.get("labels"), dict) else {}
-    for lang in LANGS:
-        text = labels.get(lang)
-        if not isinstance(text, str) or not text.strip():
-            add("labels-complete", name, f"no label in {lang}")
-        elif not text.isprintable():
-            add("labels-complete", name, f"label in {lang} has control characters")
-    definition = node.get("definition") if isinstance(node.get("definition"), dict) else {}
-    for lang in LANGS:
-        text = definition.get(lang)
-        if not isinstance(text, str) or not text.strip():
-            add("definition-complete", name, f"no definition in {lang}")
+    _check_texts(node, name, add)
 
     alt = node.get("alt_labels") if isinstance(node.get("alt_labels"), dict) else {}
     for lang, values in alt.items():
@@ -203,6 +194,22 @@ def _check_node(node, axis_id, by_id, id_count, axis_count, legend, add) -> None
         add("fields-known", name, "sources must be a list of URLs")
     elif status == "accepted" and not sources:
         add("sources-present", name, "no source page")
+
+
+def _check_texts(item: dict, name: str, add) -> None:
+    """The label and the definition of a node or of an axis, in the three languages."""
+    labels = item.get("labels") if isinstance(item.get("labels"), dict) else {}
+    for lang in LANGS:
+        text = labels.get(lang)
+        if not isinstance(text, str) or not text.strip():
+            add("labels-complete", name, f"no label in {lang}")
+        elif not text.isprintable():
+            add("labels-complete", name, f"label in {lang} has control characters")
+    definition = item.get("definition") if isinstance(item.get("definition"), dict) else {}
+    for lang in LANGS:
+        text = definition.get(lang)
+        if not isinstance(text, str) or not text.strip():
+            add("definition-complete", name, f"no definition in {lang}")
 
 
 def _check_labels_across(nodes: list[dict], add) -> None:

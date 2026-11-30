@@ -238,7 +238,7 @@ def to_turtle(data: dict, history: list[dict]) -> str:
 
     The id is the concept's skos:notation and the end of its URI. A deprecated
     node stays a concept, marked owl:deprecated, with dct:isReplacedBy, and
-    leaves the hierarchy. The history of a node becomes its skos:changeNote.
+    leaves the hierarchy. The history of a node or an axis becomes its skos:changeNote.
     """
     index = Index(data)
     base = data.get("uri_base", "")
@@ -260,6 +260,14 @@ def to_turtle(data: dict, history: list[dict]) -> str:
     def active(node_id: str) -> bool:
         return index.nodes[node_id].get("status") != DEPRECATED
 
+    def change_notes(item_id: str) -> list[str]:
+        notes = [
+            _literal(f"{entry.get('version')} ({entry.get('date')}) {entry.get('change')}: {entry.get('reason')}", "en")
+            for entry in history
+            if entry.get("id") == item_id and entry.get("change") != "reject"
+        ]
+        return [f"skos:changeNote {', '.join(notes)}"] if notes else []
+
     for axis in index.axes:
         tops = [f"tx:{node_id}" for node_id in index.roots[axis["id"]] if active(node_id)]
         statements = [
@@ -271,6 +279,7 @@ def to_turtle(data: dict, history: list[dict]) -> str:
             statements.append(f'dct:modified "{modified}"^^xsd:date')
         if tops:
             statements.append(f"skos:hasTopConcept {', '.join(tops)}")
+        statements += change_notes(axis["id"])
         lines += [_block(f"tx:{axis['id']}", "skos:ConceptScheme", statements), ""]
 
     for axis_id, _depth, node in _ordered(index):
@@ -295,13 +304,7 @@ def to_turtle(data: dict, history: list[dict]) -> str:
         meaning = legend.get(node.get("status"))
         if isinstance(meaning, dict):
             statements += _texts("skos:editorialNote", meaning)
-        notes = [
-            _literal(f"{entry.get('version')} ({entry.get('date')}) {entry.get('change')}: {entry.get('reason')}", "en")
-            for entry in history
-            if entry.get("id") == node_id and entry.get("change") != "reject"
-        ]
-        if notes:
-            statements.append(f"skos:changeNote {', '.join(notes)}")
+        statements += change_notes(node_id)
         if node.get("sources"):
             statements.append(f"dct:source {', '.join(_iri(url) for url in node['sources'])}")
         if retired:

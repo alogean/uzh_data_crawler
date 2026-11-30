@@ -250,6 +250,44 @@ def test_update_changes_one_language_and_keeps_the_others(tmp_path):
     assert list(node) == ["id", "parent", "labels", "alt_labels", "definition", "status", "sources"]
 
 
+def test_update_changes_the_texts_of_an_axis_and_nothing_else(tmp_path, capsys):
+    path = _copy(tmp_path)
+    before = json.loads(path.read_text(encoding="utf-8"))
+    update = {"change": "update", "id": "publics", "set": {"definition": {"en": "Whom a page is for."}}, "reason": "Shorter"}
+    for wrong in (
+        {**update, "set": {"sources": ["https://www.uzh.ch/"]}},
+        {**update, "set": {"definition": {"en": ""}}},
+        {"change": "move", "id": "publics", "parent": None, "reason": "test"},
+        {"change": "deprecate", "id": "publics", "replaced_by": [], "reason": "test"},
+    ):
+        assert _propose(tmp_path, path, wrong) == 2
+    assert _propose(tmp_path, path, update) == 0
+    assert changes.accept(path, ["publics"], TODAY)[:2] == ("1.0.0", "1.0.1")
+    after = json.loads(path.read_text(encoding="utf-8"))
+    axis = next(axis for axis in after["axes"] if axis["id"] == "publics")
+    old = next(axis for axis in before["axes"] if axis["id"] == "publics")
+    assert axis["definition"] == {**old["definition"], "en": "Whom a page is for."}
+    axis["definition"] = old["definition"]
+    assert after["axes"] == before["axes"]
+
+    entry = read_history(tmp_path / "taxonomy.history.jsonl")[-1]
+    assert (entry["id"], entry["axis"], entry["after"]["definition"]["en"]) == ("publics", "publics", "Whom a page is for.")
+    capsys.readouterr()
+    assert _cli(path, "show", "publics", "--json") == 0
+    shown = json.loads(capsys.readouterr().out)
+    assert (shown["nodes"], shown["history"]) == (10, [f"1.0.1 {TODAY} update: Shorter"])
+    assert _cli(path, "history", "organisation") == 0
+    assert "no change recorded" in capsys.readouterr().out
+    assert "1.0.1 (" + TODAY + ") update: Shorter" in export(after, read_history(tmp_path / "taxonomy.history.jsonl"), "ttl")
+
+
+@pytest.mark.parametrize("field", ["labels", "definition"])
+def test_an_axis_needs_its_texts_in_every_language(field):
+    data = _data()
+    data["axes"][0][field].pop("fr")
+    assert [(issue.node, issue.level) for issue in check_taxonomy(data)] == [("organisation", "error")]
+
+
 def test_move_refuses_a_cycle(tmp_path):
     path = _copy(tmp_path)
     assert _propose(tmp_path, path, {"change": "move", "id": "fakultaeten", "parent": "mnf", "reason": "x"}) == 2

@@ -132,7 +132,7 @@ def run(args: argparse.Namespace) -> int:
     if action == "history":
         # A refused proposal has a history and no node.
         if args.id and not any(entry.get("id") == args.id for entry in history):
-            read.Index(data).node(args.id)
+            read.show(data, history, pending, args.id)
         if args.json:
             _print_json([entry for entry in history if not args.id or entry.get("id") == args.id])
         else:

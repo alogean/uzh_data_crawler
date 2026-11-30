@@ -1,10 +1,11 @@
 """Proposals: the only way taxonomy.json changes.
 
-A proposal is one change to one node. It waits in taxonomy.proposals.json
+A proposal is one change to one node, or to the texts of an axis. It waits in taxonomy.proposals.json
 until a person accepts or rejects it:
 
 - ``add``: a new node. Its id is new for ever: ids are never reused.
 - ``update``: new labels, alternative labels, definition, scope note or sources.
+  With the id of an axis: its labels or its definition.
 - ``move``: a new parent in the same axis.
 - ``deprecate``: the node is retired, never deleted, and may name its replacements.
 
@@ -39,6 +40,7 @@ from uzh_crawler.taxonomy import DEPRECATED, REQUIRED_AXES, taxonomy_from_dict
 CHANGES = {"add": "minor", "move": "minor", "update": "patch", "deprecate": "major"}
 _RANK = {"patch": 0, "minor": 1, "major": 2}
 UPDATABLE = ("labels", "alt_labels", "definition", "scope_note", "sources")
+AXIS_UPDATABLE = ("labels", "definition")
 _FIELDS = {
     "add": {"axis", "node"},
     "update": {"id", "set"},
@@ -131,7 +133,7 @@ def shape_errors(proposal: object) -> list[str]:
             errors.append("node.sources needs at least one URL: the unit's own page")
     else:
         if not isinstance(proposal.get("id"), str):
-            errors.append("id of the node to change is required")
+            errors.append("id of the node, or of the axis, to change is required")
     if change == "update":
         values = proposal.get("set")
         if not isinstance(values, dict) or not values:
@@ -170,6 +172,9 @@ def apply(data: dict, proposal: dict) -> dict:
     if change == "add":
         return _add(data, proposal, index)
     node_id = proposal["id"]
+    named = next((axis for axis in data["axes"] if axis.get("id") == node_id), None)
+    if named is not None:
+        return _update_axis(named, proposal)
     if node_id not in index:
         raise ChangeError([f"no node with id {node_id}"])
     axis, node = index[node_id]
@@ -177,20 +182,7 @@ def apply(data: dict, proposal: dict) -> dict:
     if change == "update":
         values = proposal["set"]
         entry["before"] = {name: copy.deepcopy(node.get(name)) for name in values}
-        for name, value in values.items():
-            if name == "sources":
-                node["sources"] = list(value)
-                continue
-            merged = dict(node.get(name) or {})
-            for lang, text in value.items():
-                if text in ("", None, []):
-                    merged.pop(lang, None)
-                else:
-                    merged[lang] = text
-            if merged:
-                node[name] = {lang: merged[lang] for lang in LANGS if lang in merged}
-            else:
-                node.pop(name, None)
+        _set_texts(node, values)
         entry["after"] = {name: copy.deepcopy(node.get(name)) for name in values}
     elif change == "move":
         if node.get("status") == DEPRECATED:
@@ -216,6 +208,38 @@ def apply(data: dict, proposal: dict) -> dict:
         data.setdefault("status_legend", {}).setdefault(DEPRECATED, LEGENDS[DEPRECATED])
     _reorder(node)
     return entry
+
+
+def _update_axis(axis: dict, proposal: dict) -> dict:
+    """An axis keeps its id and its place; only its texts change."""
+    if change_of(proposal) != "update":
+        raise ChangeError([f"{axis['id']} is an axis: only its texts can change, with update"])
+    values = proposal["set"]
+    extra = sorted(set(values) - set(AXIS_UPDATABLE))
+    if extra:
+        raise ChangeError([f"set can change only {', '.join(AXIS_UPDATABLE)} of an axis, not {', '.join(extra)}"])
+    before = {name: copy.deepcopy(axis.get(name)) for name in values}
+    _set_texts(axis, values)
+    after = {name: copy.deepcopy(axis.get(name)) for name in values}
+    return {"change": "update", "id": axis["id"], "axis": axis["id"], "before": before, "after": after}
+
+
+def _set_texts(item: dict, values: dict) -> None:
+    """Only the languages given change; an empty value removes its language."""
+    for name, value in values.items():
+        if name == "sources":
+            item["sources"] = list(value)
+            continue
+        merged = dict(item.get(name) or {})
+        for lang, text in value.items():
+            if text in ("", None, []):
+                merged.pop(lang, None)
+            else:
+                merged[lang] = text
+        if merged:
+            item[name] = {lang: merged[lang] for lang in LANGS if lang in merged}
+        else:
+            item.pop(name, None)
 
 
 def _add(data: dict, proposal: dict, index: dict) -> dict:
@@ -282,7 +306,7 @@ def evaluate(data: dict, proposals: list) -> tuple[dict, list[Outcome], list[dic
         outcome = Outcome(target(proposal), change_of(proposal), errors=shape_errors(proposal))
         outcomes.append(outcome)
         if not outcome.errors and outcome.id in seen:
-            outcome.errors.append("another proposal for this node comes first: one pending change per node")
+            outcome.errors.append("another proposal for this id comes first: one pending change per node or axis")
         seen.add(outcome.id)
         if outcome.errors:
             continue
@@ -324,10 +348,10 @@ def propose(taxonomy_path: Path, items: list, today: str) -> list[Outcome]:
     }
     for outcome in outcomes:
         if outcome.id in waiting:
-            outcome.errors = ["a proposal for this node is already pending; reject it first"]
+            outcome.errors = ["a proposal for this id is already pending; reject it first"]
         if outcome.id in rejected:
             entry = rejected[outcome.id]
-            outcome.warnings.append(f"a proposal for this node was rejected on {entry.get('date')}: {entry.get('reason')}")
+            outcome.warnings.append(f"a proposal for this id was rejected on {entry.get('date')}: {entry.get('reason')}")
     if not any(outcome.errors for outcome in outcomes):
         pending_file["proposals"] = [*pending, *items]
         write_text(path, dump_proposals(pending_file))
