@@ -135,14 +135,20 @@ def write_run(out: Path, docs: list[dict]) -> None:
     from uzh_crawler.text import content_hash, normalize_markdown
 
     (out / "raw").mkdir(parents=True)
+    (out / "files").mkdir()
     pages = []
     for doc in docs:
         markdown = doc.get("markdown") or (CORPUS / f"{doc['name']}.md").read_text(encoding="utf-8")
         (out / "raw" / f"{doc['name']}.md").write_text(markdown, encoding="utf-8")
+        # The page title names the unit of the site: the semanticer reads it there.
+        file_path = f"files/{doc['name']}.html" if doc.get("site") else None
+        if file_path:
+            (out / file_path).write_text(f"<title>Page | {doc['site']} | UZH</title>", encoding="utf-8")
         pages.append(
             Page(
                 url=doc["url"], normalized_url=doc["url"], discovered_from=None, depth=0, status="fetched",
-                raw_path=f"raw/{doc['name']}.md", content_hash=content_hash(normalize_markdown(markdown)),
+                raw_path=f"raw/{doc['name']}.md", file_path=file_path,
+                content_hash=content_hash(normalize_markdown(markdown)),
             )
         )
     manifest = CrawlManifest(run_id="bench", seed_url=docs[0]["url"], started_at=now_iso(), config={}, pages=pages)

@@ -13,7 +13,8 @@ from uzh_crawler.semanticer.inferred import Inferred, collect_terms
 from uzh_crawler.semanticer.pages import parse_answer
 from uzh_crawler.semanticer.prompt import clean_for_llm, user_prompt
 from uzh_crawler.semanticer.scaffold import scaffold
-from uzh_crawler.semanticer.tags import AXES, grounded, key, split_answer
+from uzh_crawler.semanticer.sites import site_names, site_of_title
+from uzh_crawler.semanticer.tags import AXES, grounded, key, split_answer, with_site
 from uzh_crawler.semanticer.twins import groups
 from uzh_crawler.store.crawl_json import CrawlManifest, Page
 
@@ -75,6 +76,60 @@ def test_study_levels_the_text_does_not_name_and_bare_words_are_dropped():
     kept = grounded(tags, "Der Bachelor am Physik-Institut")
     assert kept["organisation"] == ["Physik-Institut"]
     assert kept["offre_etudes"] == ["Bachelor"]
+
+
+@pytest.mark.parametrize(
+    ("title", "site"),
+    [
+        ("Teaching Center | Department of Finance | UZH", "Department of Finance"),
+        ("Law &amp; Finance | Seminar |\n  Department of  Finance | UZH ", "Department of Finance"),
+        ("Faculty of Science | UZH", None),  # the title of the page, not of a site
+        ("News | | UZH", None),
+        ("Bund | Amt | Admin", None),
+    ],
+)
+def test_the_title_of_a_page_names_its_site(title, site):
+    assert site_of_title(title) == site
+
+
+def test_a_document_without_title_has_the_usual_site_of_its_host(tmp_path):
+    (tmp_path / "files").mkdir()
+    pages = []
+    for number, (url, text) in enumerate([
+        ("https://www.df.uzh.ch/en/a.html", "<title>A | Department of Finance | UZH</title>"),
+        ("https://www.df.uzh.ch/en/b.html", "<title>B | Department of Finance | UZH</title>"),
+        ("https://www.df.uzh.ch/de/c.html", "<title>C | Institut für Finanzen | UZH</title>"),
+        ("https://df.uzh.ch/dam/d.pdf", None),
+        ("https://www.other.uzh.ch/e.pdf", None),
+    ]):
+        page = Page(url=url, normalized_url=url, discovered_from=None, depth=0, status="fetched")
+        if text:
+            page.file_path = f"files/{number}.html"
+            (tmp_path / page.file_path).write_text(f"<html><head>{text}", encoding="utf-8")
+        pages.append(page)
+    pages[1].file_path = "files/gone.html"
+    manifest = CrawlManifest(run_id="run", seed_url="", started_at="", config={}, pages=pages)
+    assert site_names(tmp_path, manifest) == {
+        "https://www.df.uzh.ch/en/a.html": "Department of Finance",
+        "https://www.df.uzh.ch/en/b.html": "Department of Finance",
+        "https://www.df.uzh.ch/de/c.html": "Institut für Finanzen",
+        "https://df.uzh.ch/dam/d.pdf": "Department of Finance",
+    }
+
+
+def test_the_model_gets_the_site_and_never_the_host():
+    prompt = user_prompt("https://www.df.uzh.ch/dam/Pr%C3%BCfung.pdf", "Text", "fr", "Department of Finance")
+    assert prompt.startswith("Site : Department of Finance\nAdresse : /dam/Prüfung.pdf\n")
+    assert "df.uzh.ch" not in prompt
+    assert user_prompt("https://www.df.uzh.ch/a", "Text", "fr").startswith("Adresse : /a\n")
+
+
+def test_the_site_is_the_first_unit_of_its_documents():
+    tags = {"organisation": ["Teaching Center", "Department of Finance"], "publics": ["Étudiants"]}
+    assert with_site(tags, "Department of Finance") == {
+        "organisation": ["Department of Finance", "Teaching Center"], "publics": ["Étudiants"],
+    }
+    assert with_site(tags, None) == tags
 
 
 # --- words -----------------------------------------------------------------------
@@ -243,6 +298,32 @@ def test_a_concept_no_document_supports_any_more_leaves():
 
 
 # --- file and edits --------------------------------------------------------------
+
+
+def test_a_name_leaves_with_the_last_document_that_uses_it():
+    name = {"organisation": ["Rechtswissenschaftliche Fakultät"]}
+    taxonomy = _grow(_run(name, {"organisation": ["Faculty of Law"]}), Grower())
+    node = taxonomy.names("organisation", "Faculty of Law")
+    assert "Faculty of Law" in node.alt_labels
+    taxonomy.prune(_run(name))
+    assert node.alt_labels == ["Rechtswissenschaftliche Fakultät"]
+    assert taxonomy.names("organisation", "Faculty of Law") is None
+    assert taxonomy.names("organisation", node.label) is node
+
+
+def test_a_false_name_becomes_a_node_of_its_own():
+    manifest = _run({"organisation": ["Department of Finance"]}, {"organisation": ["Teaching Center"]})
+    taxonomy = Inferred(lang="fr")
+    finance = taxonomy.add("organisation", "Department of Finance")
+    other = taxonomy.add("organisation", "Lehrentwicklung", origin="edit")
+    taxonomy.alias(other.id, "Teaching Center")
+    change = {"change": "detach", "id": other.id, "name": "Teaching Center", "parent": finance.id}
+    assert edits.apply(taxonomy, [change]) == []
+    node = taxonomy.names("organisation", "Teaching Center")
+    assert (node.id, node.parent, other.alt_labels) == ("teaching_center", finance.id, [])
+    assert inferred.check(taxonomy.to_dict(manifest)) == []
+    problems = edits.apply(taxonomy, [change, {**change, "name": "Lehrentwicklung"}, {**change, "id": finance.id, "parent": "x", "name": "y"}])
+    assert len(problems) == 3 and "is not a name" in problems[0] and "is the label" in problems[1]
 
 
 def test_the_file_gives_the_taxonomy_back():

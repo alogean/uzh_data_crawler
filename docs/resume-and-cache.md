@@ -43,7 +43,7 @@ If a page that already has a stored copy fails on a later run, the copy and its 
 
 A tag that has a place in `infered_taxonomy.json` is never asked again. Terms set aside stay aside, until `--rebuild`. The file is saved after each group of terms, so an interruption loses at most the groups in progress.
 
-A new version of a prompt or of the cleaning does not make summaries out of date. Naming a URL on the command line of `semanticer` reads it again whatever the cache says. Pages with the same text share one call.
+A new version of a prompt or of the cleaning does not make summaries out of date. Naming a URL on the command line of `semanticer` reads it again whatever the cache says. Pages of one site with the same text share one call.
 
 Before a call, the page goes back to `fetched` and loses its summary and tags, and the manifest is written. A crash during the call therefore leaves the page to be read again, never with tags that belong to an older text. When the subscription limit is reached, the command stops with exit code 1; the pages not read yet keep the status `fetched`.
 

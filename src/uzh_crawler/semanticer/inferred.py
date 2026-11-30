@@ -186,6 +186,21 @@ class Inferred:
             if plain(old) != plain(label):
                 node.alt_labels.append(old)
 
+    def detach(self, node_id: str, name: str, parent: str | None = None) -> Node:
+        """A name of the node that is another thing becomes a node of its own."""
+        node = self.nodes[node_id]
+        place = (node.axis, key(name))
+        if place[1] == key(node.label):
+            raise ValueError(f"{name!r} is the label of {node_id}")
+        if self.index.get(place) != node_id:
+            raise ValueError(f"{name!r} is not a name of {node_id}")
+        if parent is not None and (parent not in self.nodes or self.nodes[parent].axis != node.axis):
+            raise ValueError(f"no parent {parent} in axis {node.axis}")
+        del self.index[place]
+        node.alt_labels = [text for text in node.alt_labels if key(text) != place[1]]
+        node.narrower = [text for text in node.narrower if key(text) != place[1]]
+        return self.add(node.axis, name, parent)
+
     def drop(self, node_id: str) -> None:
         """Set the node's terms aside. Its children go up one level."""
         node = self.nodes.pop(node_id)
@@ -223,7 +238,7 @@ class Inferred:
         return rows
 
     def prune(self, manifest: CrawlManifest) -> None:
-        """Remove the nodes that no document supports any more, themselves or below."""
+        """Remove the nodes and the names that no document supports any more."""
         used: set[str] = set()
         for row in self.documents(manifest):
             for node_id in row["nodes"]:
@@ -231,7 +246,15 @@ class Inferred:
         for node_id in [node_id for node_id in self.nodes if node_id not in used]:
             if self.nodes[node_id].origin != "edit":
                 del self.nodes[node_id]
-        self.index = {place: owner for place, owner in self.index.items() if owner in self.nodes}
+        # A name leaves with the last document that uses it.
+        met = {(term.axis, term.key) for term in collect_terms(manifest)}
+        for node in self.nodes.values():
+            node.alt_labels = [text for text in node.alt_labels if (node.axis, key(text)) in met]
+            node.narrower = [text for text in node.narrower if (node.axis, key(text)) in met]
+        self.index = {
+            place: owner for place, owner in self.index.items()
+            if owner in self.nodes and (place in met or place[1] == key(self.nodes[owner].label))
+        }
 
     # --- file ----------------------------------------------------------------
 

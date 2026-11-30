@@ -16,6 +16,7 @@ The semanticer works in two halves. The diagram reads from left to right: the fi
 ```mermaid
 flowchart LR
     raw[("raw/&lt;hash&gt;.md<br/>Markdown of a page")] --> read["Claude Haiku 5.5<br/>one call per document"]
+    files[("files/&lt;hash&gt;.html<br/>page title")] -- "unit of the site" --> read
     read --> sum[("summaries/&lt;hash&gt;.md<br/>summary and intra tags")]
     sum --> grow["Grow the taxonomy:<br/>place every new tag"]
     scaffold[("scaffold.yaml<br/>what is known of the UZH")] --> grow
@@ -27,7 +28,7 @@ flowchart LR
 
 Two kinds of words appear on this page:
 
-- **Intra tags** are the key words of one document. They come from its content only, and they are free: no list limits them.
+- **Intra tags** are the key words of one document. They come from its content and, for the unit, from the title of its site. They are free: no list limits them.
 - **The inferred taxonomy** is the tree of concepts of one run, made from the intra tags of its documents. Each run has its own.
 
 `taxonomy.json`, the taxonomy that Taxon maintains, is something else: it covers the whole UZH, and only a person's decision changes it. The inferred taxonomy says what one site talks about; it can suggest units to add to `taxonomy.json` ([Taxonomy management](taxonomy.md#hints-from-a-run)).
@@ -48,11 +49,36 @@ TAG études: Bachelor
 TAG thèmes: Finance; Gestion des risques; Structure du programme; Crédits ECTS
 ```
 
+### Whose site is it?
+
+Most pages do not name the unit that publishes them. Their title does. In the stored HTML, a title reads like this:
+
+```text
+Teaching Center | Department of Finance | UZH
+```
+
+The part before "UZH" is the unit of the site. The diagram shows how each document gets it; read it from the top.
+
+```mermaid
+flowchart TD
+    doc["A document"] --> own{"Does its HTML title<br/>name a site?"}
+    own -- "yes" --> site["That name"]
+    own -- "no, or it is a PDF" --> host{"Do other pages of the<br/>same host name one?"}
+    host -- "yes" --> usual["The most frequent name<br/>on that host"]
+    host -- "no" --> none["No site: only the text counts"]
+    site --> use["The model reads it as « Site : … »,<br/>the code puts it first in the organisation tags"]
+    usual --> use
+```
+
+So every document of `www.df.uzh.ch` carries "Department of Finance", even a seating plan that names nobody. The model never sees the host itself: from `df.uzh.ch` it used to guess a faculty of law ("droit"). It sees the path, whose words often tell the subject.
+
+### The axes
+
 Every tag belongs to one of five **axes**. A unit, an audience and a subject are therefore never compared with each other, which is the first protection against overlaps.
 
 | Axis | Question | Language of the tags | Tags at most |
 | --- | --- | --- | --- |
-| `organisation` | Which units and partners publish it or are named? | As written in the document | 5 |
+| `organisation` | Which units and partners publish it or are named? | As written in the document | 5, and the unit of the site |
 | `publics` | Who is it for? | That of `--lang` | 5 |
 | `types_document` | What kind of document is it? | That of `--lang` | 2 |
 | `offre_etudes` | Which study level or programme form? | That of `--lang` | 4 |
@@ -60,7 +86,7 @@ Every tag belongs to one of five **axes**. A unit, an audience and a subject are
 
 The code then removes what says nothing: bare words ("Faculté"), dates, "non spécifié". A study level is kept only when the document has a word for it, because models like to add the levels they know.
 
-The result is one file per document, `summaries/<hash>.md`, with the tags in its header. The same tags are in `crawl.json` as the page's `intra_tags`. Pages with the same text share one call.
+The result is one file per document, `summaries/<hash>.md`, with the tags in its header. The same tags are in `crawl.json` as the page's `intra_tags`. Pages of one site with the same text share one call.
 
 ## Second half: the taxonomy grows
 
@@ -91,7 +117,7 @@ flowchart TD
 
 **Harmonising** comes last. The model looks at the members of each node and says which are the same thing: "Mercator Awards" and "Prix Mercator". Two concepts of the scaffold are never united. In a later growth, only what is new is compared: nodes that were there stay as they are, so a correction is never undone.
 
-A new growth keeps everything that is there. When documents change or disappear, the concepts that none supports any more leave the file.
+A new growth keeps everything that is there. When documents change or disappear, the concepts and the names that none supports any more leave the file.
 
 ## Reading the result
 
@@ -143,6 +169,7 @@ python -m uzh_crawler infered apply --out runs/oec <<'EOF'
   {"change": "move", "id": "mobilitat", "parent": "relations_internationales"},
   {"change": "rename", "id": "sperre", "label": "Blocage"},
   {"change": "drop", "id": "proposal"},
+  {"change": "detach", "id": "enseignement_et_developpement", "name": "Teaching Center", "parent": "department_of_finance"},
   {"change": "add", "axis": "themes", "label": "Vie sur le campus", "parent": null}
 ]
 EOF
@@ -154,9 +181,10 @@ EOF
 | `move` | A new parent in the same axis; `null` is the top |
 | `rename` | A new label; the old one stays as another name |
 | `drop` | The terms are set aside; the children go up one level |
+| `detach` | A name or a narrower term that is another thing leaves the node and becomes a node itself, below `parent` (at the top without one) |
 | `add` | A node that no document brought |
 
-All the changes are right or none is written. Later growth keeps them. `semanticer --rebuild` does not: it makes the taxonomy again from the tags, and keeps the former file as `infered_taxonomy.previous.json`.
+The changes are applied in order, so a detached name can be merged into another node by the next change: its id is its name in lower case, without accents, the words joined by `_`. All the changes are right or none is written. Later growth keeps them. `semanticer --rebuild` does not: it makes the taxonomy again from the tags, and keeps the former file as `infered_taxonomy.previous.json`.
 
 ## Exporting the URLs
 
@@ -193,4 +221,5 @@ Why this model and not a local one, and what else was tried: [Semanticer perform
 - The names in `infered_taxonomy.json` are in the language of `--lang`, except official names. On German pages some German labels remain ("Wahlpflichtbereich").
 - Two runs on the same tags do not give exactly the same tree: the model's answers vary a little.
 - A wrong intra tag ("Institut für die Forscher zu Risiko") enters the tree if the document says it. Corrections are for that.
+- The unit of the site needs a stored HTML page of the same host. A run that holds only PDFs has none. Summaries written before this was added keep their tags until their URLs are named on the command line.
 - The order of the axes and the top of the tree come from the scaffold. A site about something the scaffold does not know is filed under its widest concepts.

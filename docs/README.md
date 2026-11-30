@@ -155,6 +155,7 @@ src/uzh_crawler/
   semanticer/         stage 3
     prompt.py         what is asked about one document, cleaning and cutting
     tags.py           the five axes, reading the tag lines, the key of a tag
+    sites.py          the unit a site belongs to, read in the page titles
     pages.py          the call and the loop over documents, the summary file
     scaffold.yaml     what is known of the UZH: concepts and their names
     scaffold.py       reads it

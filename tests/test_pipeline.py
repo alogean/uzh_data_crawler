@@ -31,7 +31,7 @@ class FakeReader:
     def __init__(self):
         self.calls: list[str] = []
 
-    async def read(self, *, url: str, markdown: str, lang: str):
+    async def read(self, *, url: str, markdown: str, lang: str, site=None):
         assert "<html" not in markdown.lower()
         assert "NAVSECRET" not in markdown
         assert lang == "fr"
@@ -44,7 +44,7 @@ class FakeReader:
 class FailingReader:
     calls = 0
 
-    async def read(self, *, url: str, markdown: str, lang: str):
+    async def read(self, *, url: str, markdown: str, lang: str, site=None):
         self.calls += 1
         raise ModelOutputError("réponse inutilisable")
 

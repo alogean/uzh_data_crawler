@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from urllib.parse import unquote, urlsplit
 
 LANG_NAMES = {"fr": "français", "de": "allemand", "en": "anglais"}
 # What the model must do with a German or English keyword.
@@ -36,13 +37,14 @@ Le résumé permet de connaître le document sans relire le texte. Il nomme donc
 - le public auquel il s'adresse ;
 - sa nature (page d'accueil, règlement, formulaire, actualité, événement, offre d'emploi, etc.) ;
 - le cycle ou la forme d'études concernés (bachelor, master, doctorat, formation continue, etc.).
-Ce que le texte ne dit pas, le résumé ne le dit pas non plus : aucune supposition, aucune déduction à partir de l'URL.
+La ligne « Site », quand elle est là, donne le nom de l'unité de l'UZH à qui le site appartient. C'est elle qui publie le document, sauf si le texte en nomme une autre.
+Ce que le texte ne dit pas, le résumé ne le dit pas non plus : aucune supposition, aucune déduction à partir de l'adresse.
 
 Le résumé compte 250 mots au plus.
-Il est rédigé entièrement en {language}, même quand le document est en allemand ou en anglais.
+Il est rédigé entièrement en {language}, titres et fonctions des personnes compris, même quand le document est en allemand ou en anglais.
 
 Termine toujours par ces cinq lignes, chacune avec des mots-clés séparés par des points-virgules, ou « - » quand le texte ne dit rien :
-TAG organisation: l'institut, le département, le service ou la faculté qui publie le document, puis les autres unités nommées
+TAG organisation: l'institut, le département, le service ou la faculté qui publie le document, puis toutes les autres unités que le texte nomme
 TAG public: à qui il s'adresse
 TAG type: un seul mot-clé, la nature du document
 TAG études: seulement les cycles ou formes d'études que le texte nomme, souvent aucun
@@ -58,12 +60,14 @@ Un mot-clé est un nom ou groupe nominal de 1 à 4 mots. Les lignes public, type
 """
 
 
-def user_prompt(url: str, markdown: str, lang: str) -> str:
+def user_prompt(url: str, markdown: str, lang: str, site: str | None = None) -> str:
     text = truncate_for_llm(clean_for_llm(markdown))
+    # The host is left out: the model took its abbreviation for a unit (semanticer/sites.py).
+    owner = f"Site : {site}\n" if site else ""
     # The reminder comes after the document: put only before it, a long German
     # document made the model answer in German.
     return (
-        f"URL: {url}\n\nMarkdown:\n{text}"
+        f"{owner}Adresse : {unquote(urlsplit(url).path)}\n\nMarkdown:\n{text}"
         f"\n\n---\nFin du document. Rédige maintenant le titre et le résumé en {LANG_NAMES[lang]}, puis les cinq lignes TAG."
     )
 

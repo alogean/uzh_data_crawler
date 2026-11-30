@@ -5,7 +5,7 @@ description: Summarize and tag every scraped document of a UZH run from its cont
 
 # Semanticer: from scraped pages to the taxonomy of a run
 
-The semanticer loads the Markdown of each page, writes a summary and free key words (`intra_tags`), and grows `infered_taxonomy.json`, one taxonomy per run, inferred from those tags. The last step is yours: read the tree and correct it with what you know of the University.
+The semanticer loads the Markdown of each page and the unit of its site (from the stored HTML titles), writes a summary and free key words (`intra_tags`), and grows `infered_taxonomy.json`, one taxonomy per run, inferred from those tags. The last step is yours: read the tree and correct it with what you know of the University.
 
 ```bash
 .venv/bin/python -m uzh_crawler semanticer --out runs/phil                 # every page not read yet, then the taxonomy
@@ -35,7 +35,7 @@ A line is `label [id] documents = other names > narrower terms`. Look for:
 - **doubles**: two nodes for one thing, often a unit under two names or a German and a French word;
 - **overlaps**: siblings where one contains the other; the narrower one moves below;
 - **misplaced** nodes, especially units under the wrong faculty and partners under the services;
-- **false names**: a name after `=` that is another thing;
+- **false names**: a name after `=` that is another thing, above all units: check a faculty or a service against the hosts of its documents;
 - **empty words**: nodes that say nothing about a document;
 - labels left in the wrong language.
 
@@ -51,7 +51,7 @@ Write the changes as a JSON list and apply them: all are right or none is writte
 .venv/bin/python -m uzh_crawler infered apply --out runs/phil --file changes.json
 ```
 
-`{"change": "merge", "id", "into"}`, `{"change": "move", "id", "parent"}`, `{"change": "rename", "id", "label"}`, `{"change": "drop", "id"}`, `{"change": "add", "axis", "label", "parent"}`; `reason` is free. No change detaches a false name after `=`: report it. `--rebuild` loses the corrections, so apply them once the tags are final.
+`{"change": "merge", "id", "into"}`, `{"change": "move", "id", "parent"}`, `{"change": "rename", "id", "label"}`, `{"change": "drop", "id"}`, `{"change": "detach", "id", "name", "parent"}`, `{"change": "add", "axis", "label", "parent"}`; `reason` is free. `detach` makes a node of a false name after `=` or of a narrower term after `>`; a following `merge` can put that node (`teaching_center` for "Teaching Center") where it belongs. `--rebuild` loses the corrections, so apply them once the tags are final.
 
 Done when `infered check` prints `infered: ok`.
 

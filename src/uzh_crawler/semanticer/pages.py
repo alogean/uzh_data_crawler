@@ -19,7 +19,8 @@ from uzh_crawler.store.cache_sqlite import StageCache
 from uzh_crawler.store.crawl_json import CrawlManifest, Page, save_manifest
 from uzh_crawler.store.paths import safe_join, summary_relative
 from uzh_crawler.semanticer.prompt import SUMMARY_HEADINGS, system_prompt, user_prompt
-from uzh_crawler.semanticer.tags import AXES, grounded, split_answer
+from uzh_crawler.semanticer.sites import site_names
+from uzh_crawler.semanticer.tags import AXES, grounded, split_answer, with_site
 from uzh_crawler.text import content_hash, normalize_markdown
 
 logger = logging.getLogger(__name__)
@@ -50,11 +51,11 @@ class ModelReader:
     async def prepare(self) -> None:
         await self.chat.prepare()
 
-    async def read(self, *, url: str, markdown: str, lang: str) -> PageSemantics:
+    async def read(self, *, url: str, markdown: str, lang: str, site: str | None = None) -> PageSemantics:
         answer = await self.chat.text(
             model=self.model,
             system=system_prompt(lang),
-            user=user_prompt(url, markdown, lang),
+            user=user_prompt(url, markdown, lang, site),
         )
         return parse_answer(answer)
 
@@ -100,14 +101,16 @@ async def read_pages(
 ) -> None:
     semaphore = asyncio.Semaphore(config.llm_concurrency)
     manifest_path = config.out_dir / "crawl.json"
-    # Pages with the same text share one call: the first asks, the others wait for its answer.
-    first: dict[str, asyncio.Lock] = {}
-    answers: dict[str, PageSemantics] = {}
+    sites = site_names(config.out_dir, manifest)
+    # Pages of one site with the same text share one call: the first asks, the others wait for its answer.
+    first: dict[tuple, asyncio.Lock] = {}
+    answers: dict[tuple, PageSemantics] = {}
 
     async def one(page: Page) -> None:
-        lock = first.setdefault(page.content_hash or page.normalized_url, asyncio.Lock())
+        site = sites.get(page.normalized_url)
+        lock = first.setdefault((page.content_hash or page.normalized_url, site), asyncio.Lock())
         async with lock, semaphore:
-            status = await _read_page(config, cache, reader, page, manifest, progress, answers)
+            status = await _read_page(config, cache, reader, page, manifest, progress, answers, site)
             save_manifest(manifest_path, manifest)
             logger.debug("%s %s", status, page.normalized_url)
             if progress is not None:
@@ -116,7 +119,7 @@ async def read_pages(
     await asyncio.gather(*(one(page) for page in pages))
 
 
-async def _read_page(config, cache, reader, page: Page, manifest, progress, answers) -> str:
+async def _read_page(config, cache, reader, page: Page, manifest, progress, answers, site) -> str:
     # The old summary and its tags go first, so a crash cannot leave tags that
     # describe a text another model read.
     page.status = "fetched"
@@ -137,11 +140,13 @@ async def _read_page(config, cache, reader, page: Page, manifest, progress, answ
 
     if progress is not None:
         progress.note(f"modèle en cours · {page.normalized_url}")
-    semantics = answers.get(page.content_hash)
+    semantics = answers.get((page.content_hash, site))
     error: Exception | None = None
     for _attempt in range(0 if semantics is not None else 2):
         try:
-            semantics = await reader.read(url=page.normalized_url, markdown=markdown, lang=config.lang)
+            semantics = await reader.read(
+                url=page.normalized_url, markdown=markdown, lang=config.lang, site=site
+            )
             break
         except ModelOutputError as exc:
             error = exc
@@ -149,9 +154,10 @@ async def _read_page(config, cache, reader, page: Page, manifest, progress, answ
         page.status = "semantic_error"
         page.error = str(error)[:500]
         return "erreur"
-    answers[page.content_hash] = semantics
+    answers[page.content_hash, site] = semantics
 
     intra_tags = grounded(semantics.intra_tags, f"{page.normalized_url}\n{markdown}")
+    intra_tags = with_site(intra_tags, site)
     title = semantics.title.strip() or page.title or page.normalized_url
     document = render_summary(
         title=title,

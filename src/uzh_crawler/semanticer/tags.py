@@ -132,6 +132,14 @@ def grounded(tags: dict[str, list[str]], source: str) -> dict[str, list[str]]:
     return kept
 
 
+def with_site(tags: dict[str, list[str]], site: str | None) -> dict[str, list[str]]:
+    """The tags with the unit of the site in front, because it publishes the document."""
+    if not site:
+        return tags
+    named = [label for label in tags.get("organisation", []) if key(label) != key(site)]
+    return {**tags, "organisation": [site, *named]}
+
+
 def _axis(word: str) -> str | None:
     start = plain(word)[:5]
     for axis, name in AXES.items():

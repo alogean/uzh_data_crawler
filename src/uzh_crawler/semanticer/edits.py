@@ -2,7 +2,7 @@
 
 The model that makes the taxonomy grow sees one axis at a time. A reader who
 knows the University sees the whole and can correct it: merge, move, rename,
-drop, add. Every change is checked before the file is written, and later growth
+drop, detach, add. Every change is checked before the file is written, and later growth
 keeps it.
 """
 
@@ -24,6 +24,7 @@ _FIELDS = {
     "move": ({"id", "parent"}, set()),
     "rename": ({"id", "label"}, set()),
     "drop": ({"id"}, set()),
+    "detach": ({"id", "name"}, {"parent"}),
     "add": ({"axis", "label"}, {"parent"}),
 }
 
@@ -126,6 +127,8 @@ def _apply(inferred: store.Inferred, change) -> None:
         inferred.rename(change["id"], change["label"])
     elif kind == "drop":
         inferred.drop(change["id"])
+    elif kind == "detach":
+        inferred.detach(change["id"], change["name"], change.get("parent"))
     else:
         if change["axis"] not in AXES:
             raise ValueError(f"axis must be one of {', '.join(AXES)}")

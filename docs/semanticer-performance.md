@@ -31,7 +31,7 @@ The calls go through the `claude` command, on the subscription. At list prices (
 .venv/bin/python benchmarks/semanticer_speed.py --runs 3        # the times need several runs
 ```
 
-The documents are fixed, in [`benchmarks/semanticer_corpus/`](../benchmarks/semanticer_corpus/), and chosen to be as different as possible: from 691 to 459,000 characters, German and English.
+The documents are fixed, in [`benchmarks/semanticer_corpus/`](../benchmarks/semanticer_corpus/), each with the unit of its site, and chosen to be as different as possible: from 691 to 459,000 characters, German and English.
 
 | Kind | Documents |
 | --- | --- |
@@ -86,7 +86,20 @@ Each row is the median of 3 runs. Rows 1 to 8 use `gemma4:e2b`, 4 at a time; the
 | 11 | Haiku, 13 at a time | 7.8 s | 95% | 85% | 85% | |
 | 12 | The four lines other than the units always translated | 8.3 s | 97% | 87% | 89% | **Kept** |
 | 13 | Haiku, 16 at a time | 7.9 s | 97% | 88% | 88% | **Kept** |
-| 14 | Examples of translated key words | 8.4 s | 97% | 90% | 89% | **Kept**: the code today |
+| 14 | Examples of translated key words | 8.4 s | 97% | 90% | 89% | **Kept** |
+| 15 | The unit of the site, read in the page title, as the first choice for the `TAG organisation` line | not this test | | | | Dropped: the model then names fewer of the other units (175 → 168 tags on 70 pages) and copies what surrounds the name |
+| 16 | The same, but the code adds the unit; the host hidden from the model | 8.9 s | 96% | 91% | 91% | Better tags, but the organisation chart was refused twice as not French |
+| 17 | Row 16, "titles and functions of persons" named in the language rule | 8.4 s | 96% | 89% | 89% | **Kept**: the code today. Old code in the same session, 5 runs each: 8.3 s, 97%, 88%, 88%, one run refused |
+
+Rows 15 to 17 are about a fault that the 13 documents of the benchmark do not show. On `studiverse` (1,105 documents) 14 were tagged "Faculté de droit" and 13 of them wrongly, because the model read the host `df.uzh.ch`.
+
+| On `studiverse` | Before | After |
+| --- | --- | --- |
+| Documents that carry the unit of their site | 943 | 1,105 |
+| Organisation tags whose words are not in the document | 255 of 3,308 | 89 of 3,216 |
+| Wrongly tagged "Faculté de droit" | 13 | 1 |
+
+Part of the 89 are right: a name that the text inflects ("Philosophischen Fakultät") or cuts over two lines. 319 pages were read again for this table.
 
 Pages with the same text also share one call now. It does not show here; on `students` it spares 15% of the calls.
 
