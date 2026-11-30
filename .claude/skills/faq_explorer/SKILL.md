@@ -32,7 +32,7 @@ Done when no page is left `discovered`.
 Ollama must answer with `qwen3.5:9b` pulled (`curl -s localhost:11434/api/tags`). `faq` decides each page in two steps:
 
 1. **Rule, no model.** A page with no FAQ word (FAQ, häufige Fragen, Q&A, …), no `faq` in its address and fewer than two questions is a *no*. On most sites this settles four pages out of five.
-2. **Model.** Every other text goes to `qwen3.5:9b`, which answers *yes* or *no* with a reason, about 2.5 seconds each. *Yes* means the page itself carries at least two reader questions followed by their answers, under the word FAQ or not. A link to an FAQ elsewhere, an interview, a form, a survey or a list of research questions is a *no*.
+2. **Model.** Every other text goes to `qwen3.5:9b`, which names the kind of its questions with a reason, about 2.5 seconds each. The kind `faq` is a *yes*, every other kind (`interview`, `link`, `form`, `title`, …) a *no*. `faq` means the page itself carries at least two reader questions followed by their answers, under the word FAQ or not. A link to an FAQ elsewhere, an interview, a form, a survey or a list of research questions is a *no*.
 
 The command is resumable and leaves page statuses as they are, so it can run before, after or without `summarize` and `classify`. An answer is asked again only when the text, the model or the criterion changed; `faq --out <run> URL…` asks chosen pages again. Keep the default model: `gemma4:e2b` is four times faster and says *yes* to interviews, study reports and bare links to an FAQ (`docs/faq.md`).
 
@@ -44,7 +44,7 @@ Done when `waiting` and `errors` are 0 in the `stats` of `faq.json`. Exit code 2
 | --- | --- |
 | `faq_urls.txt` | The deliverable: the URLs that contain an FAQ, one per line |
 | `faq.md` | The same pages for a reader: title, URL, reason, questions found |
-| `faq.json` | Every page judged: `contains_faq`, `decided_by` (`rule` or `model`), `reason`, `questions`, `error` |
+| `faq.json` | Every page judged: `contains_faq`, `decided_by` (`rule` or `model`), `reason` (the model's begins with the kind), `questions`, `error` |
 
 `questions` are copied from the page by a rule, for orientation. On a page that mixes an FAQ with other text they can include a question outside the FAQ.
 
@@ -57,3 +57,7 @@ Report:
 - the counts: URLs listed, pages scraped, pages judged, *yes*, settled by rule, asked to the model;
 - a table of the *yes* pages: title, link, number of questions. Group addresses with the same `content_hash`, which are one document;
 - what was out of reach: `failed`, `blocked_auth`, and `empty` pages (under 200 characters of text, or a format that is not read), where an FAQ would go unseen.
+
+## Changing the criterion
+
+Read "What was tried" in `docs/faq.md` first. Edit `src/uzh_crawler/faq/`, run `.venv/bin/python benchmarks/faq_accuracy.py` before and after, then compare the *yes* pages of a site the prompt was not written for. Add a row to that table for each attempt, kept or not. `benchmarks/faq_pages.json` holds addresses and answers only: the GitHub repository is public, so the text of the pages stays in `benchmarks/.cache/`.

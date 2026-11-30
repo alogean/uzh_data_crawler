@@ -9,7 +9,7 @@ from uzh_crawler.cli import main
 from uzh_crawler.config import ConfigError
 from uzh_crawler.faq import explorer
 from uzh_crawler.faq.explorer import MARKS, explore, parse_answer
-from uzh_crawler.faq.prompt import MAX_CHARS, excerpt
+from uzh_crawler.faq.prompt import KINDS, MAX_CHARS, SYSTEM, excerpt
 from uzh_crawler.faq.signals import questions_of, read_signals
 from uzh_crawler.llm.ollama import ModelOutputError
 from uzh_crawler.store.crawl_json import CrawlManifest, Page, save_manifest
@@ -108,9 +108,12 @@ def test_a_long_document_is_shown_as_its_beginning_and_its_questions():
     assert len(many) <= MAX_CHARS + 200
 
 
-def test_the_answer_must_be_true_or_false():
-    assert parse_answer({"reason": " a\nb ", "contains_faq": True}) == (True, "a b")
-    for data in ({"reason": "x"}, {"contains_faq": "yes"}):
+def test_only_the_kind_faq_is_a_yes_and_an_unknown_kind_is_refused():
+    assert parse_answer({"reason": " a\nb ", "kind": "faq"}) == (True, "faq: a b")
+    for kind in KINDS:
+        assert parse_answer({"reason": "r", "kind": kind}) == (kind == "faq", f"{kind}: r")
+        assert f"- {kind}:" in SYSTEM
+    for data in ({"reason": "x"}, {"kind": "yes"}, {"kind": True}):
         with pytest.raises(ModelOutputError):
             parse_answer(data)
 
@@ -185,9 +188,9 @@ def test_the_model_call_goes_through_ollama(tmp_path: Path):
 
     def handler(request: httpx.Request) -> httpx.Response:
         payload = json.loads(request.content)
-        assert payload["format"]["required"] == ["reason", "contains_faq"]
+        assert payload["format"]["required"] == ["reason", "kind"]
         assert "Wie melde ich mich an?" in payload["messages"][1]["content"]
-        return httpx.Response(200, json={"message": {"content": '{"reason": "r", "contains_faq": true}'}})
+        return httpx.Response(200, json={"message": {"content": '{"reason": "r", "kind": "faq"}'}})
 
     async def ask():
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
@@ -196,7 +199,7 @@ def test_the_model_call_goes_through_ollama(tmp_path: Path):
                 url=FAQ, title="FAQ", markdown=FAQ_TEXT
             )
 
-    assert asyncio.run(ask()) == (True, "r")
+    assert asyncio.run(ask()) == (True, "faq: r")
 
 
 def test_a_directory_without_a_run_is_a_config_error(tmp_path: Path):

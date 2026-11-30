@@ -16,7 +16,7 @@ from pathlib import Path
 import httpx
 
 from uzh_crawler.config import ConfigError
-from uzh_crawler.faq.prompt import MAX_CHARS, SCHEMA, SYSTEM, user_prompt
+from uzh_crawler.faq.prompt import KINDS, MAX_CHARS, SCHEMA, SYSTEM, user_prompt
 from uzh_crawler.faq.signals import FAQ_WORDS, MIN_QUESTIONS, read_signals
 from uzh_crawler.llm.ollama import ModelOutputError, OllamaChat
 from uzh_crawler.progress import Progress
@@ -69,10 +69,11 @@ class OllamaFaqClassifier:
 
 
 def parse_answer(data: dict) -> tuple[bool, str]:
-    answer = data.get("contains_faq")
-    if not isinstance(answer, bool):
-        raise ModelOutputError(f"contains_faq is not true or false: {data!r}"[:300])
-    return answer, " ".join(str(data.get("reason") or "").split())[:300]
+    kind = data.get("kind")
+    if kind not in KINDS:
+        raise ModelOutputError(f"kind is not one of the expected values: {data!r}"[:300])
+    reason = " ".join(str(data.get("reason") or "").split())[:300]
+    return kind == "faq", f"{kind}: {reason}"
 
 
 async def explore(

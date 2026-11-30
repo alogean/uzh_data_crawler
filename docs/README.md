@@ -89,7 +89,7 @@ flowchart TD
     subgraph faq["faq: side reading"]
         f_rule{"FAQ word<br/>or two questions?"}
         f_rule -- "no" --> f_no["Not an FAQ"]
-        f_rule -- "yes" --> f_llm["Ollama: yes or no"]
+        f_rule -- "yes" --> f_llm["Ollama: kind of questions,<br/>faq is a yes"]
     end
     f_llm --> f_out[("faq.json, faq_urls.txt,<br/>faq.md")]
     f_no --> f_out
@@ -126,6 +126,8 @@ benchmarks/
   summarize_corpus/            the 13 documents of that test
   summarize_reference/         their reference summaries and checklists, written by a large model
   expected_scrape/             the Markdown each of them must give
+  faq_accuracy.py              measures whether faq gives the right yes or no
+  faq_pages.json               the 92 addresses of that test and their answers
   experiments/go-crawl/        the benchmark crawl in Go, kept as a comparison
 src/uzh_crawler/
   cli.py              argument parsing, RunConfig construction, the validate command
