@@ -466,12 +466,12 @@ Added after the brief was written. These are the points where the code went a di
 | Topic | In this brief | In the code |
 | --- | --- | --- |
 | Shape | One CLI pipeline | A Claude Code agent with one skill per stage, each driving one command ([Taxon and its skills](agent.md)) |
-| Stages | Crawl, which also stores the pages, then one digest step | Four: `crawl` lists URLs, `scrape` downloads, `summarize`, `classify` ([How a run works](README.md#how-a-run-works)) |
-| Commands | `run`, `crawl-only`, `digest-only`, `validate` | `crawl`, `scrape`, `summarize`, `classify`, `run`, `validate`, `proposals` ([Command line](cli.md)) |
-| Model calls | One call returns the summary and the tags | Two calls: the summary first, then the tags from the summary ([Tags](semanticer.md)) |
-| Page statuses | `fetched`, `digest_ok`, `digest_error`, … | `discovered`, `fetched`, `summarized`, `summary_error`, `tagged`, `tag_error`, … ([Outputs](outputs.md)) |
+| Stages | Crawl, which also stores the pages, then one digest step | Three: `crawl` lists URLs, `scrape` downloads, `semanticer` summarizes, tags and infers a taxonomy ([How a run works](README.md#how-a-run-works)) |
+| Commands | `run`, `crawl-only`, `digest-only`, `validate` | `crawl`, `scrape`, `semanticer`, `infered`, `run`, `faq`, `validate`, `taxonomy` ([Command line](cli.md)) |
+| Model calls | One call returns the summary and the tags | One call, with free tags instead of a closed list; a second step infers a taxonomy from them ([Semanticer](semanticer.md)) |
+| Page statuses | `fetched`, `digest_ok`, `digest_error`, … | `discovered`, `fetched`, `tagged`, `semantic_error`, … ([Outputs](outputs.md)) |
 | Stored files | Markdown only | The original bytes under `files/` as well |
-| Manifest | `schema_version` 1 | `schema_version` 2; version 1 runs are upgraded when opened ([Resume and cache](resume-and-cache.md)) |
+| Manifest | `schema_version` 1 | `schema_version` 3; older runs are upgraded when opened ([Resume and cache](resume-and-cache.md)) |
 | Start URLs | One `--seed` | A domain argument or `--seed`, repeatable; `--study-sections` adds eight preset sections ([Scope](scope.md)) |
 | Scope within a host | Whole host | `--include-prefix` and `--exclude-path` confine a host to sections |
 | Discovery | Links only | Sitemaps and links by default; `--sitemap-only` and `--no-sitemap` choose one |
@@ -481,8 +481,8 @@ Added after the brief was written. These are the points where the code went a di
 | PDF text | `pymupdf4llm` | `pypdfium2` (pdfium) |
 | Word and Excel | Not addressed | `.docx` and `.xlsx` are read into Markdown ([Scope](scope.md#what-scrape-stores-and-extracts)) |
 | Content hash | BLAKE3 or SHA-256 | SHA-256, prefixed `sha256:` |
-| 304 response | Skips fetch and LLM | Skips the download only; each model stage has its own cache |
-| Cache table | One `documents` table | Two tables, `summaries` and `classifications` |
+| 304 response | Skips fetch and LLM | Skips the download only; the semanticer has its own cache |
+| Cache table | One `documents` table | One table, `semantics` |
 | `--max-pages` | A positive ceiling | `0` removes the ceiling |
 | `robots.txt` refusal | Not addressed | `failed` with a fixed error, and does not cause exit code 2 on its own |
-| Taxonomy enrichment (7.5) | Planned, with `taxonomy.proposals.json` | Implemented as `proposals hints`, `check` and `accept`; a person accepts each node ([Taxon and its skills](agent.md#taxonomy-proposals)) |
+| Taxonomy enrichment (7.5) | Planned, with `taxonomy.proposals.json` | Implemented as the `taxonomy` command; a person accepts each change ([Taxonomy management](taxonomy.md)) |
