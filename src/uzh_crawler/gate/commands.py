@@ -51,7 +51,7 @@ def add_parser(sub, parser_class) -> None:
     reject.add_argument("ids", nargs="+", metavar="ID")
     reject.add_argument("--reason", required=True, help="Pourquoi la proposition est écartée")
 
-    history = actions.add_parser("history", help="Historique des changements, d'un nœud ou de tous")
+    history = actions.add_parser("history", help="Historique des décisions, d'un identifiant (même refusé) ou de tous")
     history.add_argument("id", nargs="?", metavar="ID")
 
     exporter = actions.add_parser("export", help="Exporte en CSV, JSON, Markdown ou SKOS Turtle")
@@ -130,7 +130,8 @@ def run(args: argparse.Namespace) -> int:
             print(f"rejected: {entry['id']} ({entry['proposal'].get('change', 'add')})")
         return 0
     if action == "history":
-        if args.id:
+        # A refused proposal has a history and no node.
+        if args.id and not any(entry.get("id") == args.id for entry in history):
             read.Index(data).node(args.id)
         if args.json:
             _print_json([entry for entry in history if not args.id or entry.get("id") == args.id])

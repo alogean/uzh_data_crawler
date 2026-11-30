@@ -222,7 +222,7 @@ The version follows semantic versioning: `MAJOR.MINOR.PATCH`. Which part rises d
 
 An `update`, `move` or `deprecate` line also has `before`, so a change can be understood, and undone by a new proposal, without reading git. A `reject` line keeps the whole proposal. The first line, `init`, marks version 1.0.0.
 
-`taxonomy history` prints the lines, and `taxonomy history mnf` those of one node. After the `update` of `mnf` shown above, the whole history reads:
+`taxonomy history` prints the lines, and `taxonomy history mnf` those of one id. The id of a rejected proposal works too, although no node has it: `taxonomy history hallenzuteilung` prints why it was turned down. After the `update` of `mnf` shown above, the whole history reads:
 
 ```text
 1.0.0  2026-11-27  init       -: Version numbering starts: 66 seed nodes in 4 axes, taken from the uzh-metadata-explorer protocol.
@@ -239,7 +239,7 @@ The reading commands answer in plain text for a person; `--json` gives the same 
 | `taxonomy show ID` | Everything about one node: path from the top, children, labels, definition, sources, history, a pending proposal | |
 | `taxonomy find WORD…` | Nodes whose id or labels hold the words | `--lang` |
 | `taxonomy pending` | Proposals waiting for a decision | |
-| `taxonomy history [ID]` | Decisions, of one node or of all | |
+| `taxonomy history [ID]` | Decisions, of one node or rejected proposal, or of all | |
 
 ```text
 $ python -m uzh_crawler taxonomy tree --axis publics

@@ -271,6 +271,22 @@ def test_reject_keeps_the_reason_and_recalls_it(tmp_path, capsys):
     assert "was rejected on" in capsys.readouterr().err
 
 
+def test_history_shows_a_rejected_proposal_that_never_became_a_node(tmp_path, capsys):
+    path = _copy(tmp_path)
+    assert _propose(tmp_path, path, _add()) == 0
+    assert _cli(path, "reject", "philosophisches_seminar", "--reason", "Not a unit of its own") == 0
+    capsys.readouterr()
+    assert _cli(path, "history", "philosophisches_seminar") == 0
+    out = capsys.readouterr().out
+    assert "reject" in out and "philosophisches_seminar: Not a unit of its own" in out and len(out.splitlines()) == 1
+    assert _cli(path, "history", "philosophisches_seminar", "--json") == 0
+    assert [entry["change"] for entry in json.loads(capsys.readouterr().out)] == ["reject"]
+    # A node without any change, and an id nobody ever proposed.
+    assert _cli(path, "history", "mnf") == 0
+    assert "no change recorded" in capsys.readouterr().out
+    assert _cli(path, "history", "nothing") == 1
+
+
 # Reading and exporting -------------------------------------------------------
 
 def test_find_ignores_accents_and_ranks_labels_first():

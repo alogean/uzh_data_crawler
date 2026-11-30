@@ -63,7 +63,7 @@ Each accept or reject is a piece of work: commit the changed taxonomy files and 
 
 ## Reading the record
 
-`taxonomy history [ID]` lists decisions with version, date and reason. `taxonomy show ID` includes the node's history and any pending proposal.
+`taxonomy history [ID]` lists decisions with version, date and reason, also for the id of a rejected proposal. `taxonomy show ID` includes the node's history and any pending proposal.
 
 ## Changing the gate itself
 
