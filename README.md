@@ -2,7 +2,7 @@
 
 **Taxon** is an agent that maintains a taxonomy of the web of the University of Zurich. It surveys `uzh.ch` sites, tags their documents with the closed vocabulary in [`taxonomy.json`](taxonomy.json), and turns what does not fit into proposals for a person to accept.
 
-Taxon is [Claude Code](https://claude.com/claude-code) opened in this repository: [`CLAUDE.md`](CLAUDE.md) gives it its name and its mission, and it has six skills. Four of them each drive one stage command of the `uzh_crawler` Python package, which does the actual work and can be used on its own. Summaries and tags come from a model running on your machine through [Ollama](https://ollama.com/).
+Taxon is [Claude Code](https://claude.com/claude-code) opened in this repository: [`CLAUDE.md`](CLAUDE.md) gives it its name and its mission, and it has seven skills. Four of them each drive one stage command of the `uzh_crawler` Python package, which does the actual work and can be used on its own. Summaries and tags come from a model running on your machine through [Ollama](https://ollama.com/).
 
 | Skill | Command | What it does |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ Taxon is [Claude Code](https://claude.com/claude-code) opened in this repository
 | `uzh-scrape` | `scrape` | Downloads URLs, stores the original files and extracts their text |
 | `uzh-summarize` | `summarize` | Summarizes each document with the local model |
 | `uzh-classify` | `classify` | Tags each summary with ids from the taxonomy |
+| `faq_explorer` | `crawl`, `scrape`, `faq` | Finds the pages of a domain that contain an FAQ |
 | `taxon-gate` | `taxonomy` | Reads, checks, changes and exports the taxonomy: proposals, versions, history, CSV, JSON, Markdown, SKOS |
 | `uzh-optimize` | the benchmarks | Makes a stage faster, and remembers what was already tried |
 
@@ -28,6 +29,7 @@ The repository also holds the askUZH taxonomy browser in [`browser/`](browser/),
 | [Scope](docs/scope.md) | Hosts, path prefixes, sitemaps, exclusions, what is downloaded and extracted |
 | [Resume and cache](docs/resume-and-cache.md) | Resuming a run, HTTP cache, when a model call is skipped |
 | [Summarize performance](docs/summarize-performance.md) | How fast and how good `summarize` is, how it is measured, what was tried |
+| [FAQ explorer](docs/faq.md) | Finding the pages of a domain that contain an FAQ: the rule, the model, the files, how it was measured |
 | [Outputs](docs/outputs.md) | `crawl.json`, `urls.txt`, `files/`, `raw/`, `summaries/`, `digests/`, statuses, `validate` |
 | [Tags](docs/tags.md) | Taxonomy contract, the two model calls, tag validation |
 | [Code layout](docs/README.md#code-layout) | Which module does what |
@@ -54,14 +56,15 @@ playwright install chromium
 
 ## Ollama
 
-`summarize` and `classify` need Ollama answering on `http://localhost:11434`. `crawl`, `scrape` and `validate` do not.
+`summarize`, `classify` and `faq` need Ollama answering on `http://localhost:11434`. `crawl`, `scrape` and `validate` do not.
 
-The two stages have their own default model, chosen for a 48 GB Mac:
+Each has its own default model, chosen for a 48 GB Mac:
 
-| Stage | Default model | Calls at a time |
+| Command | Default model | Calls at a time |
 | --- | --- | --- |
 | `summarize` | `gemma4:e2b` | 4 |
 | `classify` | `qwen3.5:9b` | 2 |
+| `faq` | `qwen3.5:9b` | 4 |
 
 ```bash
 ollama pull gemma4:e2b
@@ -89,6 +92,14 @@ python -m uzh_crawler validate --out runs/phil --taxonomy taxonomy.json
 ```
 
 `run` chains the first four. Each command can also take URLs to work on a few documents only, and running a command again resumes where it stopped.
+
+To find the pages of a domain that contain an FAQ, `faq` takes the place of the two model stages ([FAQ explorer](docs/faq.md)):
+
+```bash
+python -m uzh_crawler crawl int.uzh.ch --out runs/int --max-pages 0
+python -m uzh_crawler scrape --out runs/int
+python -m uzh_crawler faq --out runs/int        # runs/int/faq_urls.txt, faq.md, faq.json
+```
 
 The taxonomy has a command of its own, `taxonomy`, its only way in and out ([Taxonomy management](docs/taxonomy.md)):
 

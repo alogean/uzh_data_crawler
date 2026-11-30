@@ -1,6 +1,6 @@
 # Taxon and its skills
 
-Opening this repository in Claude Code gives you **Taxon**, the agent of this project: [`CLAUDE.md`](../CLAUDE.md) at the root is loaded at the start of every session and tells Claude its name and its mission, which is to keep [`taxonomy.json`](../taxonomy.json) true to the UZH web it describes. Taxon has six skills. Four are the instructions for one stage each, and each stage is one command of the `uzh_crawler` package. `taxon-gate` keeps the taxonomy itself: it reads, checks, changes and exports it through the `taxonomy` command. `uzh-optimize` is about the code: how to make a stage faster.
+Opening this repository in Claude Code gives you **Taxon**, the agent of this project: [`CLAUDE.md`](../CLAUDE.md) at the root is loaded at the start of every session and tells Claude its name and its mission, which is to keep [`taxonomy.json`](../taxonomy.json) true to the UZH web it describes. Taxon has seven skills. Four are the instructions for one stage each, and each stage is one command of the `uzh_crawler` package. `faq_explorer` finds the pages of a domain that contain an FAQ. `taxon-gate` keeps the taxonomy itself: it reads, checks, changes and exports it through the `taxonomy` command. `uzh-optimize` is about the code: how to make a stage faster.
 
 | File | Role |
 | --- | --- |
@@ -10,6 +10,7 @@ Opening this repository in Claude Code gives you **Taxon**, the agent of this pr
 | [`.claude/skills/uzh-scrape/SKILL.md`](../.claude/skills/uzh-scrape/SKILL.md) | Downloading and storing documents |
 | [`.claude/skills/uzh-summarize/SKILL.md`](../.claude/skills/uzh-summarize/SKILL.md) | Summarizing with the local model |
 | [`.claude/skills/uzh-classify/SKILL.md`](../.claude/skills/uzh-classify/SKILL.md) | Tagging summaries with the taxonomy |
+| [`.claude/skills/faq_explorer/SKILL.md`](../.claude/skills/faq_explorer/SKILL.md) | Finding the pages of a domain that contain an FAQ |
 | [`.claude/skills/taxon-gate/SKILL.md`](../.claude/skills/taxon-gate/SKILL.md) | Reading, checking, changing and exporting the taxonomy |
 | [`.claude/skills/uzh-optimize/`](../.claude/skills/uzh-optimize/SKILL.md) | Making a stage faster: the method, and what was already tried for `crawl`, `scrape` and `summarize` |
 | [`.claude/agents/taxon.md`](../.claude/agents/taxon.md) | Taxon as a subagent, for a task delegated to the background. It follows `CLAUDE.md` |
@@ -61,6 +62,7 @@ List all the URLs of oec.uzh.ch.
 Survey phil.uzh.ch end to end.
 Which units of runs/phil have no node in the taxonomy?
 Scrape https://www.phil.uzh.ch/de/studium.html and summarize it in English.
+Which pages of int.uzh.ch contain an FAQ?
 ```
 
 For a long survey that should not occupy the session, ask for it to be delegated to the `taxon` subagent.
@@ -77,6 +79,10 @@ For a long survey that should not occupy the session, ask for it to be delegated
 Each stage only needs the output of the one before it, so they can be run on different days, on a subset of URLs, or redone alone. Changing the taxonomy, for instance, only redoes `classify`.
 
 Classification reads the summary, not the document. The summary stage is therefore prompted to keep what classification needs: the publishing unit, the audience, the kind of document and the study level. A summary that omits one of these gives a weaker tag on that axis; this is the price of keeping the two stages separate.
+
+## The FAQ skill
+
+`faq_explorer` takes a domain and returns the list of its pages that contain an FAQ, for example `int.uzh.ch`. It runs `crawl` and `scrape`, then the `faq` command, which answers yes or no for each scraped page. Taxon then reads the yes answers and the doubtful no answers, and reports them with the pages it could not read. How a page is judged is in [FAQ explorer](faq.md).
 
 ## The optimization skill
 

@@ -11,6 +11,9 @@ SUMMARY_MODEL = "gemma4:e2b"
 CLASSIFY_MODEL = "qwen3.5:9b"
 SUMMARY_CONCURRENCY = 4
 CLASSIFY_CONCURRENCY = 2
+# The FAQ question is a yes or no; how the model was chosen is in docs/faq.md.
+FAQ_MODEL = "qwen3.5:9b"
+FAQ_CONCURRENCY = 4
 
 # The keys of the manifest config that each command owns. A command rewrites
 # only its own keys, so a later `summarize` cannot change the recorded scope.

@@ -10,6 +10,7 @@ Each command works out what is left to do from the statuses:
 | `scrape` | `discovered` or `failed` | Pages already stored, unless `--refresh` |
 | `summarize` | `fetched` or `summary_error`, or whose summary is out of date | `empty`, and current summaries |
 | `classify` | `summarized` or `tag_error`, or whose tags are out of date | Current tags |
+| `faq` | Scraped, with at least 200 characters of text | Answers of the model that are current |
 
 ## Scope of a run
 
@@ -50,6 +51,8 @@ The two stages are cached separately, and that is what makes a change cheap:
 A new version of a prompt or of the cleaning does not make summaries out of date. Naming a URL on the command line of `summarize` or `classify` redoes it whatever the cache says.
 
 Before a model call, the previous result is cleared and the manifest is written: `summarize` puts the page back to `fetched` and drops its summary and tags, `classify` puts it back to `summarized` and drops its tags. A crash during the call therefore leaves the page to be redone, never with tags that belong to an older summary or taxonomy.
+
+`faq` keeps its answers in `faq.json` and not in `cache.sqlite`. The model's answer for a page is reused when the Markdown, the model and the criterion (the prompt and the FAQ words) are unchanged. Unlike the other prompts, a change of the FAQ prompt does make old answers out of date. The rule, which calls no model, is applied again each time.
 
 ## Runs made by version 1
 

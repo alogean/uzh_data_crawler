@@ -1,6 +1,6 @@
 # Documentation
 
-`uzh_data_crawler` is the home of **Taxon**, an agent that maintains the taxonomy of the UZH web in [`taxonomy.json`](../taxonomy.json). Four of its skills drive four commands of the `uzh_crawler` package: list the URLs of a site, download them, summarize each document with a local model, and tag each summary with the taxonomy. A fifth, `taxon-gate`, keeps the taxonomy itself through the `taxonomy` command. Installation and a first command are in the [README](../README.md) at the repository root.
+`uzh_data_crawler` is the home of **Taxon**, an agent that maintains the taxonomy of the UZH web in [`taxonomy.json`](../taxonomy.json). Four of its skills drive four commands of the `uzh_crawler` package: list the URLs of a site, download them, summarize each document with a local model, and tag each summary with the taxonomy. A fifth, `faq_explorer`, finds the pages of a domain that contain an FAQ. A sixth, `taxon-gate`, keeps the taxonomy itself through the `taxonomy` command. Installation and a first command are in the [README](../README.md) at the repository root.
 
 | Page | Content |
 | --- | --- |
@@ -12,6 +12,7 @@
 | [Scope](scope.md) | Hosts, path prefixes, sitemaps, exclusions, what is downloaded and extracted |
 | [Resume and cache](resume-and-cache.md) | Resuming a run, HTTP cache, when a model call is skipped |
 | [Summarize performance](summarize-performance.md) | The benchmark of `summarize`, its quality guard, the 50 ideas tried |
+| [FAQ explorer](faq.md) | Finding the pages that contain an FAQ: the rule, the model, the files, how it was measured |
 | [Outputs](outputs.md) | `crawl.json`, `urls.txt`, `files/`, `raw/`, `summaries/`, `digests/`, statuses, `validate` |
 | [Tags](tags.md) | Taxonomy contract, the two model calls, tag validation |
 | [Original specification](SPEC-crawl-summary-tags-pipeline.md) | The v1 brief the tool was first built from. The pages above describe what the code does today |
@@ -27,7 +28,7 @@ A run is one directory, `runs/<name>/`, that four stages fill in turn. Each stag
 | 3. Summarize | `summarize` | `raw/` | `summaries/` |
 | 4. Classify | `classify` | `summaries/`, `taxonomy.json` | `digests/` |
 
-`run` chains the four. `validate` re-checks a finished run without fetching or calling the model.
+`run` chains the four. `faq` is a side reading: it reads `crawl.json` and `raw/` after the scrape and says which pages contain an FAQ, without changing any status ([FAQ explorer](faq.md)). `validate` re-checks a finished run without fetching or calling the model.
 
 The diagram follows one URL through the four stages. Rounded boxes are the page statuses written to `crawl.json`; cylinders are files.
 
@@ -84,6 +85,15 @@ flowchart TD
 
     sums --> c_need
     taxonomy[("taxonomy.json")] --> c_llm
+    raw --> f_rule
+    subgraph faq["faq: side reading"]
+        f_rule{"FAQ word<br/>or two questions?"}
+        f_rule -- "no" --> f_no["Not an FAQ"]
+        f_rule -- "yes" --> f_llm["Ollama: yes or no"]
+    end
+    f_llm --> f_out[("faq.json, faq_urls.txt,<br/>faq.md")]
+    f_no --> f_out
+
     tagged --> out[("digests/&lt;hash&gt;.md<br/>summary and tags")]
     tagged -. "missing_unit" .-> hints["taxonomy hints<br/>units with no node"]
 
@@ -104,6 +114,7 @@ taxonomy.proposals.json        changes waiting for a person's decision (absent w
 taxonomy.history.jsonl         every decision, one line each
 .claude/
   skills/uzh-*/SKILL.md        its skills: one per stage, and uzh-optimize
+  skills/faq_explorer/SKILL.md how to find the pages of a domain that contain an FAQ
   skills/taxon-gate/SKILL.md   how to read, change and export the taxonomy
   skills/uzh-optimize/         how to make a stage faster; crawl.md, scrape.md, summarize.md record what was tried
   agents/taxon.md              Taxon as a subagent, for delegated tasks
@@ -154,8 +165,12 @@ src/uzh_crawler/
     schema.py         Pydantic model built from the taxonomy ids
     prompt.py         system prompt with the list of ids, user prompt
     render.py         writes and parses a digest file
+  faq/                the faq command, a side reading of the scraped pages
+    explorer.py       judges each page, keeps current answers, writes the three report files
+    signals.py        the rule: FAQ words, questions found in a text
+    prompt.py         the criterion given to the model, the excerpt of a long document
   llm/
-    ollama.py         the Ollama chat call shared by stages 3 and 4
+    ollama.py         the Ollama chat call shared by stages 3 and 4 and by faq
   store/
     crawl_json.py     the manifest: pages, statuses, counters, version 1 upgrade
     cache_sqlite.py   what each summary and classification was made from

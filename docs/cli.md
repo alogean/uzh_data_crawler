@@ -10,6 +10,7 @@ The entry point is `python -m uzh_crawler` or `uzh-crawler`. Installation and th
 | `scrape [URL…]` | Downloads URLs, stores the original files, extracts their text | Network |
 | `summarize [URL…]` | Summarizes the scraped documents | Ollama |
 | `classify [URL…]` | Tags the summaries with the taxonomy | Ollama, `--taxonomy` |
+| `faq [URL…]` | Says which scraped pages contain an FAQ | Ollama |
 | `run [DOMAIN…]` | Chains the four stages above | All of them |
 | `validate` | Checks `crawl.json`, the summaries and the digests | `--taxonomy` |
 | `taxonomy ACTION` | Reads, checks, changes and exports the taxonomy: `tree`, `show`, `find`, `check`, `propose`, `pending`, `accept`, `reject`, `history`, `export`, `hints` | `taxonomy.json` |
@@ -21,7 +22,7 @@ python -m uzh_crawler summarize --out runs/phil --lang en
 python -m uzh_crawler classify --out runs/phil --taxonomy taxonomy.json
 ```
 
-`scrape`, `summarize` and `classify` without URLs work on every page of the run that is ready for that stage and not already done. With URLs they work on those only, and redo them even if a result exists. `scrape URL…` can also start a run directory of its own, without a crawl. `summarize` and `classify` accept only URLs that are already in the run.
+`scrape`, `summarize`, `classify` and `faq` without URLs work on every page of the run that is ready for that stage and not already done. With URLs they work on those only, and redo them even if a result exists. `scrape URL…` can also start a run directory of its own, without a crawl. `summarize` and `classify` accept only URLs that are already in the run; `faq` accepts only URLs that have a scraped text.
 
 `--verbose` on any command prints debug logs. It goes after the command name.
 
@@ -77,6 +78,22 @@ The HTTP client identifies itself as `askUZH-TaxonomyCrawler/0.1 (+local; resear
 | `--num-ctx` | `32768` | |
 | `--temperature` | `0.1` | |
 
+## faq
+
+```bash
+python -m uzh_crawler faq --out runs/int
+python -m uzh_crawler faq https://www.int.uzh.ch/de/in/faq.html --out runs/int
+```
+
+| Option | Default | |
+| --- | --- | --- |
+| `--out` | required | Run directory, already scraped |
+| `--model` | `qwen3.5:9b` | The model that answers yes or no |
+| `--ollama-url` | `http://localhost:11434` | |
+| `--llm-concurrency` | `4` | Parallel model calls |
+
+How a page is judged, and the files written, are in [FAQ explorer](faq.md).
+
 ## run
 
 `run` accepts the options of all four stages and applies `--model` and `--llm-concurrency` to both model stages; without them each stage keeps its own default. It is the same as running `crawl`, `scrape`, `summarize` and `classify` in turn on one directory, with one difference: its `--max-pages` (500 by default) caps the pages read by the crawl and, separately, the downloads of the scrape. Pass `--max-pages 0` for a complete run.
@@ -104,6 +121,7 @@ Progress is written to standard error, one line at a time, with the elapsed time
 [scrape 40/512] · fetched · https://www.phil.uzh.ch/dam/jcr:…/Wegleitung.pdf · écoulé 21s · reste ~4min 08s
 [summarize 3/120] · résumé · https://www.phil.uzh.ch/de/studium.html · écoulé 1min 02s · reste ~40min 18s
 [classify 3/120] · tags · https://www.phil.uzh.ch/de/studium.html · écoulé 9s · reste ~5min 51s
+[faq 3/24] · FAQ · https://www.int.uzh.ch/de/in/faq.html · écoulé 8s · reste ~56s
 ```
 
 The option help (`--help`) and these progress messages are in French. The words that appear in a progress line:
@@ -125,9 +143,11 @@ The option help (`--help`) and these progress messages are in French. The words 
 | `modèle en cours` | The model is working on this document |
 | `résumé`, `vide`, `erreur résumé` | Summary written, document too short, summary failed |
 | `tags`, `erreur tags` | Tags written, classification failed |
+| `page(s) lues`, `texte(s) à soumettre à` | faq: pages judged, texts to ask the model about |
+| `FAQ`, `pas de FAQ`, `erreur` | faq: the answer, or a call that failed twice |
 | `rien à recalculer … modèle non rappelé` | Every result is current; the model was not called |
 
-The last line of a command gives the counters: `<run_id>: discovered=… fetched_ok=… failed=… summarized=… tagged=…`.
+The last line of `crawl`, `scrape`, `summarize`, `classify` and `run` gives the counters: `<run_id>: discovered=… fetched_ok=… failed=… summarized=… tagged=…`.
 
 ## Exit codes
 
@@ -136,6 +156,8 @@ The last line of a command gives the counters: `<run_id>: discovered=… fetched
 | `0` | Finished, no page in `failed`, `summary_error` or `tag_error`. For `validate` and `taxonomy check`: nothing to report |
 | `1` | Invalid configuration, a run directory that does not match the command, a URL that is not in the run, or Ollama unreachable |
 | `2` | The command finished, but at least one page of the run is `failed`, `summary_error` or `tag_error`. For `validate`: at least one problem. For `taxonomy`: a change or a check refused, see [Taxonomy management](taxonomy.md#exit-codes) |
+
+For `faq`, code 2 means that a page in `faq.json` has an `error`, and the page statuses play no part.
 
 The exit code reflects the whole run directory, not only the pages this command touched. A URL refused by `robots.txt` is `failed` with the error `disallowed by robots.txt` and does not cause code 2 on its own.
 

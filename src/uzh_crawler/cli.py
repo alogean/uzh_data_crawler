@@ -9,6 +9,8 @@ from pathlib import Path
 from uzh_crawler.config import (
     CLASSIFY_CONCURRENCY,
     CLASSIFY_MODEL,
+    FAQ_CONCURRENCY,
+    FAQ_MODEL,
     SUMMARY_CONCURRENCY,
     SUMMARY_LANGUAGES,
     SUMMARY_MODEL,
@@ -47,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
             from uzh_crawler.gate.commands import run
 
             return run(args)
+        if args.command == "faq":
+            return _faq(args)
         config = _config_from_args(args)
         urls = tuple(getattr(args, "urls", None) or ())
         return asyncio.run(execute(config, mode=args.command, urls=urls))
@@ -96,6 +100,13 @@ def _parser() -> Parser:
     _add_http_args(run, max_pages=500)
     _add_scrape_args(run)
     _add_llm_args(run)
+
+    faq = sub.add_parser("faq", help="Dit quelles pages téléchargées contiennent une FAQ")
+    faq.add_argument("urls", nargs="*", metavar="URL", help="URL à rejuger (défaut : celles du run)")
+    _add_out(faq)
+    faq.add_argument("--model", default=FAQ_MODEL, help=f"Défaut : {FAQ_MODEL}")
+    faq.add_argument("--ollama-url", default="http://localhost:11434")
+    faq.add_argument("--llm-concurrency", type=int, default=FAQ_CONCURRENCY, help="Appels simultanés")
 
     validate = sub.add_parser("validate", help="Vérifie crawl.json, les résumés et les digests")
     _add_out(validate)
@@ -360,6 +371,23 @@ def _include_prefixes(pairs: list[list[str]]) -> dict[str, tuple[str, ...]]:
         if prefix not in current:
             current.append(prefix)
     return {host: tuple(prefixes) for host, prefixes in grouped.items()}
+
+
+def _faq(args: argparse.Namespace) -> int:
+    from uzh_crawler.faq.explorer import explore
+    from uzh_crawler.pipeline import normalize_targets
+
+    _check_minimum("--llm-concurrency", args.llm_concurrency, 1)
+    report = asyncio.run(
+        explore(
+            Path(args.out),
+            model=args.model,
+            urls=normalize_targets(tuple(args.urls)),
+            ollama_url=args.ollama_url,
+            concurrency=args.llm_concurrency,
+        )
+    )
+    return 2 if report["stats"]["errors"] else 0
 
 
 def _validate(args: argparse.Namespace) -> int:

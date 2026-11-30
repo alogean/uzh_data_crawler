@@ -12,12 +12,15 @@ runs/<id>/
   raw/<hash>.links.txt       the links of an HTML page                  crawl, scrape
   summaries/<hash>.md        title and summary                          summarize
   digests/<hash>.md          summary and tags: the final result         classify
+  faq.json                   yes or no for every scraped page           faq
+  faq_urls.txt               the URLs that contain an FAQ               faq
+  faq.md                     the same pages, with their questions       faq
   cache.sqlite               what each model result was made from       summarize, classify
 ```
 
 `<hash>` is the first 16 hexadecimal characters of the SHA-256 of the normalized URL. `<id>` is the name of the directory. Each page entry in `crawl.json` gives the exact paths of its files.
 
-To read a result, open a file in `digests/`: the tags are in the YAML header and the summary follows. To get the list of URLs of a site, read `urls.txt`. `cache.sqlite` is described in [Resume and cache](resume-and-cache.md).
+To read a result, open a file in `digests/`: the tags are in the YAML header and the summary follows. To get the list of URLs of a site, read `urls.txt`. The three `faq` files are described in [FAQ explorer](faq.md). `cache.sqlite` is described in [Resume and cache](resume-and-cache.md).
 
 ## crawl.json
 

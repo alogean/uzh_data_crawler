@@ -56,7 +56,7 @@ async def execute(
     if mode not in STAGES:
         raise ConfigError(f"unknown mode: {mode}")
     stages = STAGES[mode]
-    targets = _normalize_targets(urls)
+    targets = normalize_targets(urls)
     taxonomy: Taxonomy | None = None
     if "classify" in stages:
         if config.taxonomy_path is None:
@@ -205,7 +205,7 @@ async def _prepare(worker) -> None:
         await prepare()
 
 
-def _normalize_targets(urls: tuple[str, ...]) -> tuple[str, ...]:
+def normalize_targets(urls: tuple[str, ...]) -> tuple[str, ...]:
     targets: list[str] = []
     for raw in urls:
         try:

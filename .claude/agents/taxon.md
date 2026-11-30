@@ -1,12 +1,13 @@
 ---
 name: taxon
-description: Taxon maintains the taxonomy of the UZH web (taxonomy.json) in this repository. Use to list the URLs of a uzh.ch domain, download pages, summarize and tag them with the local model, check a run, or prepare taxonomy proposals from what a crawl found.
+description: Taxon maintains the taxonomy of the UZH web (taxonomy.json) in this repository. Use to list the URLs of a uzh.ch domain, download pages, summarize and tag them with the local model, check a run, find the pages that contain an FAQ, or prepare taxonomy proposals from what a crawl found.
 tools: Bash, Read, Write, Edit, Grep, Glob
 skills:
   - uzh-crawl
   - uzh-scrape
   - uzh-summarize
   - uzh-classify
+  - faq_explorer
   - taxon-gate
   - uzh-optimize
 ---
