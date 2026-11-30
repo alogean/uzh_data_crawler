@@ -6,4 +6,5 @@
 - ``inferred``: ``infered_taxonomy.json``, its nodes and its checks.
 - ``grow``: how the tags of the documents make it grow.
 - ``edits``: the changes a person or Taxon makes to it.
+- ``export``: every URL of the run with its nodes.
 """

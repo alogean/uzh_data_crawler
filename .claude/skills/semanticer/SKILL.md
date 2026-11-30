@@ -1,6 +1,6 @@
 ---
 name: semanticer
-description: Summarize and tag every scraped document of a UZH run from its content, then grow the run's own taxonomy, infered_taxonomy.json, from those tags. Use after scraping, for one URL or a whole run, to read, check or correct an infered_taxonomy.json, or to work on the semanticer's code, scaffold or prompts.
+description: Summarize and tag every scraped document of a UZH run from its content, then grow the run's own taxonomy, infered_taxonomy.json, from those tags. Use after scraping, for one URL or a whole run, to read, check, correct or export an infered_taxonomy.json, or to work on the semanticer's code, scaffold or prompts.
 ---
 
 # Semanticer: from scraped pages to the taxonomy of a run
@@ -54,6 +54,10 @@ Write the changes as a JSON list and apply them: all are right or none is writte
 `{"change": "merge", "id", "into"}`, `{"change": "move", "id", "parent"}`, `{"change": "rename", "id", "label"}`, `{"change": "drop", "id"}`, `{"change": "add", "axis", "label", "parent"}`; `reason` is free. No change detaches a false name after `=`: report it. `--rebuild` loses the corrections, so apply them once the tags are final.
 
 Done when `infered check` prints `infered: ok`.
+
+## 4. Export, when asked for the URLs
+
+`infered export --out <run> --format csv|json --output FILE` lists every URL in scope with its nodes. Run it after the corrections.
 
 ## Report
 

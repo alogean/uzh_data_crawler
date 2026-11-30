@@ -158,6 +158,23 @@ EOF
 
 All the changes are right or none is written. Later growth keeps them. `semanticer --rebuild` does not: it makes the taxonomy again from the tags, and keeps the former file as `infered_taxonomy.previous.json`.
 
+## Exporting the URLs
+
+`infered export` lists every URL of the run with its nodes, to use the taxonomy elsewhere:
+
+```bash
+python -m uzh_crawler infered export --out runs/oec --format csv --output runs/oec/urls_metadata.csv
+```
+
+There is one row per URL in scope, in URL order. A URL that was not read (`empty`, `failed`, `blocked_auth`) is in the list with its status and no node.
+
+| Format | For each axis |
+| --- | --- |
+| `csv` | A column with the labels and a column `<axis>_path` with the way from the top ("Études et enseignement > Admission"). Several values are separated by ` | ` |
+| `json` | A list of nodes, each with `id`, `label` and `path` |
+
+Both also give the title, the status, the error, the content type and the path of the summary. The nodes are those of the corrected taxonomy, so export after `infered apply`.
+
 ## The model, and what leaves your machine
 
 Both halves use **Claude Haiku 5.5** through the `claude` command of Claude Code, on the subscription you are logged in with. The text of each document is sent to Anthropic. The pages of a crawl are public; do not run the semanticer on documents that are not.

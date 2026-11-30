@@ -9,7 +9,7 @@ The entry point is `python -m uzh_crawler` or `uzh-crawler`. Installation and th
 | `crawl [DOMAIN…]` | Lists every URL of a domain or section | Network |
 | `scrape [URL…]` | Downloads URLs, stores the original files, extracts their text | Network |
 | `semanticer [URL…]` | Summarizes and tags the scraped documents, then infers the taxonomy of the run | `claude` |
-| `infered ACTION` | Reads, checks and corrects `infered_taxonomy.json`: `tree`, `check`, `apply` | A run |
+| `infered ACTION` | Reads, checks and corrects `infered_taxonomy.json`, and lists the URLs with it: `tree`, `check`, `apply`, `export` | A run |
 | `faq [URL…]` | Says which scraped pages contain an FAQ | Ollama |
 | `run [DOMAIN…]` | Chains `crawl`, `scrape` and `semanticer` | All of them |
 | `validate` | Checks `crawl.json`, the summaries and `infered_taxonomy.json` | A run |
@@ -83,9 +83,10 @@ What happens to a document and how the taxonomy grows is in [Semanticer](semanti
 python -m uzh_crawler infered tree --out runs/oec --axis themes --min-documents 5
 python -m uzh_crawler infered check --out runs/oec
 python -m uzh_crawler infered apply --out runs/oec --file changes.json
+python -m uzh_crawler infered export --out runs/oec --format csv --output oec.csv
 ```
 
-`tree` takes `--axis` and `--min-documents`. `apply` reads a JSON list of changes from `--file` or from standard input. The changes are described in [Semanticer](semanticer.md#correcting-it).
+`tree` takes `--axis` and `--min-documents`. `apply` reads a JSON list of changes from `--file` or from standard input. `export` takes `--format csv` (default) or `json`, and `--output`; without it the text goes to standard output. The changes are described in [Semanticer](semanticer.md#correcting-it).
 
 ## faq
 

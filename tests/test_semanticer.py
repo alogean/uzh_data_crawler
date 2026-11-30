@@ -265,6 +265,30 @@ def test_edits_change_the_file_only_when_all_are_right(tmp_path: Path, capsys):
     assert "Sport universitaire [sport] 1  = Sport" in capsys.readouterr().out
 
 
+def test_export_lists_every_url_with_the_way_to_its_nodes(tmp_path: Path, capsys):
+    from uzh_crawler.cli import main
+    from uzh_crawler.store.crawl_json import save_manifest
+
+    manifest = _run({"organisation": ["MNF"], "themes": ["Admission", "Sport"]})
+    for path, status in (("z-empty", "empty"), ("y-elsewhere", "out_of_scope")):
+        url = f"https://www.uzh.ch/{path}"
+        manifest.upsert(Page(url=url, normalized_url=url, discovered_from=None, depth=1, status=status))
+    save_manifest(tmp_path / "crawl.json", manifest)
+    inferred.save(tmp_path / inferred.FILE, _grow(manifest, Grower()).to_dict(manifest))
+    assert main(["infered", "export", "--out", str(tmp_path), "--format", "json"]) == 0
+    first, empty = json.loads(capsys.readouterr().out)["urls"]
+    assert [node["label"] for node in first["themes"]] == ["Admission", "Sport"]
+    assert first["organisation"] == [{
+        "id": "faculte_des_sciences_mnf", "label": "Faculté des sciences (MNF)",
+        "path": ["Facultés", "Faculté des sciences (MNF)"],
+    }]
+    assert (empty["status"], empty["themes"]) == ("empty", [])
+    target = tmp_path / "urls.csv"
+    assert main(["infered", "export", "--out", str(tmp_path), "--output", str(target)]) == 0
+    lines = target.read_text(encoding="utf-8-sig").splitlines()
+    assert len(lines) == 3 and "Études et enseignement > Admission | Vie universitaire et services > Sport" in lines[1]
+
+
 def test_check_sees_a_broken_file():
     manifest = _run({"themes": ["Admission"]})
     data = _grow(manifest, Grower()).to_dict(manifest)

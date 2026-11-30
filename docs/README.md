@@ -161,7 +161,8 @@ src/uzh_crawler/
     twins.py          terms that are the same words written differently
     grow.py           how the tags make the taxonomy grow
     inferred.py       infered_taxonomy.json: nodes, file, checks
-    edits.py          the infered command: tree, check, apply
+    edits.py          the infered command: tree, check, apply, export
+    export.py         every URL of a run with its nodes, CSV or JSON
   faq/                the faq command, a side reading of the scraped pages
     explorer.py       judges each page, keeps current answers, writes the three report files
     signals.py        the rule: FAQ words, questions found in a text

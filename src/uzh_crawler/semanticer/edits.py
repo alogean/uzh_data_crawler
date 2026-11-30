@@ -1,4 +1,4 @@
-"""The ``infered`` command: read the taxonomy of a run, check it, and apply changes to it.
+"""The ``infered`` command: read the taxonomy of a run, check it, change it, export the URLs with it.
 
 The model that makes the taxonomy grow sees one axis at a time. A reader who
 knows the University sees the whole and can correct it: merge, move, rename,
@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 from uzh_crawler.config import ConfigError
+from uzh_crawler.semanticer import export
 from uzh_crawler.semanticer import inferred as store
 from uzh_crawler.semanticer.tags import AXES
 from uzh_crawler.store.crawl_json import load_manifest
@@ -36,6 +37,9 @@ def add_parser(sub, parser_class) -> None:
     actions.add_parser("check", help="Vérifie la structure")
     apply = actions.add_parser("apply", help="Applique une liste JSON de corrections lue sur l'entrée standard")
     apply.add_argument("--file", help="Lit les corrections dans ce fichier")
+    exporter = actions.add_parser("export", help="Liste toutes les URL du run avec leurs nœuds")
+    exporter.add_argument("--format", choices=export.FORMATS, default="csv")
+    exporter.add_argument("--output", help="Fichier à écrire (défaut : sortie standard)")
     for action in actions.choices.values():
         action.add_argument("--out", required=True, help="Répertoire du run")
         action.add_argument("--verbose", action="store_true")
@@ -52,6 +56,15 @@ def run(args: argparse.Namespace) -> int:
         return 0
     if args.action == "check":
         return _report(store.check(data))
+    if args.action == "export":
+        manifest = load_manifest(out / "crawl.json")
+        text = (export.to_csv if args.format == "csv" else export.to_json)(data, manifest)
+        if args.output:
+            # The mark lets Excel read the accents of a CSV file.
+            Path(args.output).write_text(text, encoding="utf-8-sig" if args.format == "csv" else "utf-8", newline="")
+        else:
+            sys.stdout.write(text)
+        return 0
     text = Path(args.file).read_text(encoding="utf-8") if args.file else sys.stdin.read()
     try:
         changes = json.loads(text)
