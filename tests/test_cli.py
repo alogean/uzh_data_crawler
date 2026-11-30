@@ -6,7 +6,6 @@ from uzh_crawler.cli import _config_from_args, _parser, main
 from uzh_crawler.sections import STUDY_SECTION_URLS
 
 ROOT = Path(__file__).resolve().parents[1]
-TAXONOMY = ROOT / "taxonomy.json"
 
 
 def test_seed_outside_uzh_is_a_config_error(tmp_path: Path):
@@ -35,13 +34,10 @@ def test_invalid_limits_and_missing_inputs_exit_1(tmp_path: Path):
         ]
     )
     assert code == 1
-    missing = main(
-        ["validate", "--out", str(tmp_path), "--taxonomy", str(tmp_path / "missing.json")]
-    )
-    assert missing == 1
-    for command in ("summarize", "scrape"):
+    for command in ("validate", "semanticer", "scrape"):
         assert main([command, "--out", str(tmp_path)]) == 1
-    assert main(["classify", "--out", str(tmp_path), "--taxonomy", str(TAXONOMY)]) == 1
+    assert main(["infered", "tree", "--out", str(tmp_path)]) == 1
+    assert main(["semanticer", "--out", str(tmp_path), "--llm-concurrency", "0"]) == 1
 
 
 def test_include_prefix_rejects_a_host_or_a_prefix_that_matches_everything(tmp_path: Path):
@@ -132,5 +128,4 @@ def test_a_bare_domain_is_a_seed_and_verbose_is_read_after_the_subcommand(tmp_pa
     assert args.verbose is True
     assert config.seed_urls == ("https://phil.uzh.ch/",)
     assert config.sitemap_only is True
-    assert config.taxonomy_path is None
     assert main(["crawl", "example.com", "--out", str(tmp_path)]) == 1

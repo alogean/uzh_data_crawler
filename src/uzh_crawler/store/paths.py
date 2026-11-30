@@ -46,7 +46,3 @@ def links_relative(normalized_url: str) -> str:
 
 def summary_relative(normalized_url: str) -> str:
     return f"summaries/{artifact_stem(normalized_url)}.md"
-
-
-def digest_relative(normalized_url: str) -> str:
-    return f"digests/{artifact_stem(normalized_url)}.md"

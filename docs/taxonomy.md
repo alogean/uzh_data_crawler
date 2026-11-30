@@ -24,7 +24,7 @@ All three are tracked by git. The two side files take their names from the taxon
 
 ## What a node is
 
-A **node** is one concept of the taxonomy: a faculty, an audience, a kind of document. Classification tags each page with node ids, one or several per axis (see [Tags](tags.md)). Here is a node as `taxonomy.json` stores it:
+A **node** is one concept of the taxonomy: a faculty, an audience, a kind of document. No command tags pages with these ids: the [semanticer](semanticer.md) gives documents free tags and each run its own taxonomy, whose units suggest what is missing here. Here is a node as `taxonomy.json` stores it:
 
 ```json
 {
@@ -69,14 +69,12 @@ stateDiagram-v2
     accepted --> deprecated: deprecate accepted
 ```
 
-| Status | Meaning | Offered to classification |
+| Status | Meaning | Active |
 | --- | --- | --- |
 | `seed` | From the protocol that started the taxonomy, not yet checked on a page | yes |
 | `proposed` | Waiting in `taxonomy.proposals.json`; not in the taxonomy yet | no |
 | `accepted` | Proposed from a crawl and accepted by a person | yes |
-| `deprecated` | Retired. It stays in the file so that old tags keep their meaning | no |
-
-A deprecated id is refused as a new tag. `validate` reports a page still tagged with it, with a message such as `organisation id is deprecated: fachbereich (replaced by departement); classify again`.
+| `deprecated` | Retired. It stays in the file so that what used it keeps its meaning | no |
 
 ## The rules
 
@@ -90,7 +88,7 @@ An `error` blocks the change. A `warning` is printed and does not.
 
 | Rule | Level | What it requires | Source |
 | --- | --- | --- | --- |
-| `axes-required` | error | The four axes exist, each once | Contract of [Tags](tags.md) |
+| `axes-required` | error | The four axes exist, each once | Contract of the file |
 | `version-format` | error | `version` is `MAJOR.MINOR.PATCH` | Semantic versioning |
 | `uri-base` | error | `uri_base` is an http(s) URI ending in `/` or `#` | SKOS: concepts are named by URIs |
 | `fields-known` | error | A node has only the fields above; its texts only `de`, `fr`, `en` | Catches typos such as `defintion` |
@@ -122,13 +120,13 @@ propose: refused, nothing was written
 1. **One node, one concept, one id for ever.** The id is never renamed and never given to another concept, even after the node is retired. A better name goes into `labels`; a wrong concept is retired and a new node is added.
 2. **Warrant.** A node enters because pages need it, not because it might exist: several pages of a run fell back to a broader node (*literary warrant*), and the unit's own page shows its official name (*organizational warrant*) (Z39.19 §5.3.5).
 3. **The parent passes the "all and some" test.** Every page about the child is, by definition, about the parent: every Philosophisches Seminar is part of the Philosophische Fakultät. All the children of one parent share the same relation to it, "is a kind of" or "is part of" (Z39.19 §8.3).
-4. **Siblings do not overlap** on the two axes that take exactly one tag, `organisation` and `types_document`: a page must fit one sibling only. When two could be confused, a `scope_note` says where the line runs (Z39.19 §6.2.2).
+4. **Siblings do not overlap** on `organisation` and `types_document`: a page must fit one sibling only. When two could be confused, a `scope_note` says where the line runs (Z39.19 §6.2.2).
 5. **Labels are official names**, in each language as the unit's own pages give them. Abbreviations and other names go to `alt_labels`, so that `taxonomy find MNF` and `taxonomy hints` recognise them.
 6. **A definition is one sentence** that says what the node is and where it sits, in the style of the existing nodes.
-7. **Retire, never delete.** A node that is wrong, merged or split is deprecated, with the nodes that replace it in `replaced_by`. Old tags then still explain themselves (Z39.19 §11.3.2.1).
+7. **Retire, never delete.** A node that is wrong, merged or split is deprecated, with the nodes that replace it in `replaced_by`. What used it then still explains itself (Z39.19 §11.3.2.1).
 8. **Every change has a reason and a person decides.** A proposal says why, with example pages. Only a person accepts it, and only by naming its id (Z39.19 §11.3.1).
 9. **Every decision is recorded**, accepted or rejected, with its date and reason. A rejected idea is recalled when it is proposed again (Z39.19 §11.3.2.2).
-10. **Group changes.** Every accepted change makes the next `classify` tag every page again. Ten nodes accepted at once cost one reclassification, not ten.
+10. **Group changes.** A batch of changes accepted at once makes one new version, not ten.
 11. **One parent per node.** The taxonomy has a single hierarchy per axis, so each node has one path from the top. SKOS allows several parents; this taxonomy deliberately does not.
 
 ## How a change travels
@@ -147,7 +145,6 @@ sequenceDiagram
     P->>T: "accept philosophisches_seminar"
     T->>G: taxonomy accept philosophisches_seminar
     G->>G: apply, raise the version, write the history
-    Note over G: next classify tags every page again
 ```
 
 ### The four kinds of change
@@ -184,7 +181,7 @@ Each proposal is one JSON object about one node. It has a `change`, a `reason`, 
 {"change": "move", "id": "dsi", "parent": "services_centraux", "reason": "…"}
 ```
 
-**Deprecate** a node. It stays in the file, leaves classification, and points to its successors. Its children must be moved first: a proposal that moves them can come earlier in the same batch.
+**Deprecate** a node. It stays in the file, is no longer active, and points to its successors. Its children must be moved first: a proposal that moves them can come earlier in the same batch.
 
 ```json
 {"change": "deprecate", "id": "fachbereich", "replaced_by": ["departement"], "reason": "Fachbereich and Departement name the same kind of unit on UZH pages"}
@@ -203,20 +200,17 @@ accepted: philosophisches_seminar (add)
 accepted: fachbereich (deprecate)
 accepted: mnf (update)
 version: 1.0.0 -> 2.0.0
-taxonomy.json changed: the next classify tags every page again (summaries are kept).
 ```
 
 ## Versions
 
-The version follows semantic versioning: `MAJOR.MINOR.PATCH`. Which part rises depends on what the change can do to existing tags. A batch raises the highest part among its changes.
+The version follows semantic versioning: `MAJOR.MINOR.PATCH`. Which part rises depends on what the change can do to those who use the ids. A batch raises the highest part among its changes.
 
 | Change | Part | Why |
 | --- | --- | --- |
-| `deprecate` | major, `1.4.2 → 2.0.0` | An id that was valid is no longer offered: existing tags must be redone |
-| `add`, `move` | minor, `1.4.2 → 1.5.0` | Every existing tag stays valid; the tree gains a node or a new shape |
+| `deprecate` | major, `1.4.2 → 2.0.0` | An id that was active is retired: whoever uses it must move |
+| `add`, `move` | minor, `1.4.2 → 1.5.0` | Every id stays valid; the tree gains a node or a new shape |
 | `update` | patch, `1.4.2 → 1.4.3` | Only texts change |
-
-Whatever the part, any accepted change alters the bytes of `taxonomy.json`. Classification keys its cache on those bytes, so the next `classify` tags every page again ([Resume and cache](resume-and-cache.md)).
 
 ## History
 
@@ -309,22 +303,23 @@ A node's URI is `uri_base` followed by its id: today `https://github.com/alogean
 
 ## Hints from a run
 
-`taxonomy hints --out RUN` starts most `add` proposals. When no `organisation` node names the unit that publishes a page, classification tags a broader node and writes the unit's name in the page's `missing_unit`. The command groups those names and prints JSON, for example:
+`taxonomy hints --out RUN` starts most `add` proposals. The [semanticer](semanticer.md) writes the taxonomy of a run, whose `organisation` axis holds every unit and partner the documents name. The command lists them, most frequent first, and prints JSON, for example:
 
 ```json
 [
   {
-    "unit": "Philosophisches Seminar",
-    "pages": 34,
-    "tagged_as": {"philosophische": 30, "institut": 4},
-    "hosts": {"www.philosophie.uzh.ch": 34},
-    "examples": ["https://www.philosophie.uzh.ch/de/studium.html"],
+    "unit": "Institut für Betriebswirtschaftslehre",
+    "other_names": ["IBW"],
+    "under": ["Facultés", "Faculté des sciences économiques"],
+    "pages": 9,
+    "hosts": {"www.oec.uzh.ch": 9},
+    "examples": ["https://www.oec.uzh.ch/de/studies.html"],
     "matches": []
   }
 ]
 ```
 
-`matches` lists the nodes whose label or alternative label is that very name. A match means the node exists and classification missed it: an `update` with a new alternative label, not an `add`.
+`matches` lists the nodes of `taxonomy.json` whose label or alternative label is one of those names. A match means the node exists already. Units outside the UZH are in the list too: they are partners, not candidates.
 
 ## Exit codes
 

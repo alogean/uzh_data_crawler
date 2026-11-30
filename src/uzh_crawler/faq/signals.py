@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass
 from urllib.parse import unquote, urlsplit
 
-from uzh_crawler.summarize.prompt import clean_for_llm
+from uzh_crawler.semanticer.prompt import clean_for_llm
 
 MIN_QUESTIONS = 2
 MAX_QUESTION_CHARS = 250

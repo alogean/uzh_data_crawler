@@ -6,14 +6,11 @@ import re
 import httpx
 
 from uzh_crawler.config import ConfigError
-
-
-class ModelOutputError(ValueError):
-    """The local model answered with something that cannot be used."""
+from uzh_crawler.llm.errors import ModelOutputError
 
 
 class OllamaChat:
-    """Local Ollama chat calls with thinking disabled: closed JSON schema, or free text."""
+    """Local Ollama chat calls with thinking disabled, answered in a closed JSON schema."""
 
     def __init__(
         self,
@@ -37,20 +34,10 @@ class OllamaChat:
 
     async def json_object(self, *, model: str, system: str, user: str, schema: dict) -> dict:
         """One chat turn. Returns the JSON object the model wrote."""
-        body = await self._chat(model, system, user, repeat_penalty=1.25, schema=schema)
+        body = await self._chat(model, system, user, schema=schema)
         return load_json_object(_content(body))
 
-    async def text(self, *, model: str, system: str, user: str) -> str:
-        """One chat turn in free text. An answer cut at the length limit is refused."""
-        body = await self._chat(model, system, user, repeat_penalty=1.0)
-        content = _content(body)
-        if body.get("done_reason") == "length":
-            raise ModelOutputError("model output was cut at the length limit")
-        return content
-
-    async def _chat(
-        self, model: str, system: str, user: str, *, repeat_penalty: float, schema: dict | None = None
-    ) -> dict:
+    async def _chat(self, model: str, system: str, user: str, *, schema: dict) -> dict:
         payload = {
             "model": model,
             "messages": [
@@ -59,15 +46,14 @@ class OllamaChat:
             ],
             "stream": False,
             "think": False,
+            "format": schema,
             "options": {
                 "temperature": self.temperature,
                 "num_ctx": self.num_ctx,
                 "num_predict": 4096,
-                "repeat_penalty": repeat_penalty,
+                "repeat_penalty": 1.25,
             },
         }
-        if schema is not None:
-            payload["format"] = schema
         response = await self.client.post(
             f"{self.base}/api/chat",
             json=payload,

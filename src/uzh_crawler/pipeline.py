@@ -1,11 +1,11 @@
 """Runs the stages. Each one reads and updates the same run directory.
 
-    crawl      list the URLs of a site          -> crawl.json, urls.txt
-    scrape     download and extract             -> files/, raw/
-    summarize  local model, one document        -> summaries/
-    classify   local model, tags the summary    -> digests/
+    crawl       list the URLs of a site                     -> crawl.json, urls.txt
+    scrape      download and extract                        -> files/, raw/
+    semanticer  a model: summary and tags of each document,
+                then one taxonomy for the run               -> summaries/, infered_taxonomy.json
 
-``run`` chains the four. Every stage can also be called alone, on the whole
+``run`` chains the three. Every stage can also be called alone, on the whole
 run or on the URLs given.
 
 Each stage is imported when it runs. A crawl then starts without loading the
@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import logging
 
-from uzh_crawler.config import CONFIG_KEYS, SCOPE_KEYS, ConfigError, RunConfig
+from uzh_crawler.config import CONFIG_KEYS, GROW_EFFORT, READ_EFFORT, SCOPE_KEYS, ConfigError, RunConfig
 from uzh_crawler.progress import Progress
 from uzh_crawler.scope import Scope
 from uzh_crawler.scrape.fetch import LazyClient
@@ -30,7 +30,6 @@ from uzh_crawler.store.crawl_json import (
     now_iso,
     save_manifest,
 )
-from uzh_crawler.taxonomy import Taxonomy, load_taxonomy
 from uzh_crawler.urls import host_of, is_uzh_host, normalize_url
 
 logger = logging.getLogger(__name__)
@@ -38,9 +37,8 @@ logger = logging.getLogger(__name__)
 STAGES = {
     "crawl": ("crawl",),
     "scrape": ("scrape",),
-    "summarize": ("summarize",),
-    "classify": ("classify",),
-    "run": ("crawl", "scrape", "summarize", "classify"),
+    "semanticer": ("semanticer",),
+    "run": ("crawl", "scrape", "semanticer"),
 }
 
 
@@ -50,21 +48,16 @@ async def execute(
     mode: str,
     urls: tuple[str, ...] = (),
     client: httpx.AsyncClient | None = None,
-    summarizer=None,
-    classifier=None,
+    reader=None,
+    grower=None,
 ) -> int:
     if mode not in STAGES:
         raise ConfigError(f"unknown mode: {mode}")
     stages = STAGES[mode]
     targets = normalize_targets(urls)
-    taxonomy: Taxonomy | None = None
-    if "classify" in stages:
-        if config.taxonomy_path is None:
-            raise ConfigError("a taxonomy file is required")
-        taxonomy = load_taxonomy(config.taxonomy_path)
     manifest = _open_manifest(config, mode, targets)
     config.out_dir.mkdir(parents=True, exist_ok=True)
-    _install_config(manifest, config, taxonomy, mode)
+    _install_config(manifest, config, mode)
     manifest.finished_at = None
     manifest_path = config.out_dir / "crawl.json"
     save_manifest(manifest_path, manifest)
@@ -74,26 +67,8 @@ async def execute(
     owns_client = client is None and needs_http
     if owns_client:
         client = LazyClient(concurrency=config.crawl_concurrency)
-    ollama_client: httpx.AsyncClient | None = None
     cache = None
-
-    def chat():
-        from uzh_crawler.llm.ollama import OllamaChat
-
-        import httpx
-
-        nonlocal ollama_client
-        if ollama_client is None:
-            ollama_client = httpx.AsyncClient(
-                timeout=httpx.Timeout(600.0, connect=10.0),
-                trust_env=False,
-            )
-        return OllamaChat(
-            ollama_client,
-            ollama_url=config.ollama_url,
-            temperature=config.temperature,
-            num_ctx=config.num_ctx,
-        )
+    grown: list[str] = []
 
     try:
         if "crawl" in stages:
@@ -118,54 +93,31 @@ async def execute(
                 explicit=bool(targets) and mode == "scrape",
             )
 
-        if "summarize" in stages or "classify" in stages:
+        if "semanticer" in stages:
+            from uzh_crawler.semanticer.pages import ModelReader, needs_reading, read_pages
             from uzh_crawler.store.cache_sqlite import StageCache
 
             cache = StageCache(config.out_dir / "cache.sqlite")
-
-        if "summarize" in stages:
-            from uzh_crawler.summarize.summarizer import (
-                OllamaSummarizer,
-                needs_summary,
-                summarize_pages,
-            )
-
-            candidates = _known_pages(manifest, targets) if mode == "summarize" and targets else manifest.pages
-            forced = mode == "summarize" and bool(targets)
+            forced = mode == "semanticer" and bool(targets)
+            candidates = _known_pages(manifest, targets) if forced else manifest.pages
             pending = [
                 page for page in candidates
                 if (forced and page.raw_path and page.status in STORED_STATUSES and page.status != "empty")
-                or needs_summary(page, cache, config, config.out_dir)
+                or needs_reading(page, cache, config, config.out_dir)
             ]
-            progress = Progress("summarize", len(pending) or None)
-            _announce(progress, pending, len(candidates), f"à résumer avec {config.summary_model}")
+            progress = Progress("semanticer", len(pending) or None)
             if pending:
-                if summarizer is None:
-                    summarizer = OllamaSummarizer(chat(), model=config.summary_model)
-                await _prepare(summarizer)
-                await summarize_pages(config, manifest, cache, summarizer, pending, progress)
+                progress.note(f"{len(pending)} document(s) à lire avec {config.semantic_model}")
+                if reader is None:
+                    from uzh_crawler.llm.claude_cli import ClaudeCliChat
 
-        if "classify" in stages:
-            from uzh_crawler.classify.classifier import (
-                OllamaClassifier,
-                classify_pages,
-                needs_classification,
-            )
-
-            candidates = _known_pages(manifest, targets) if mode == "classify" and targets else manifest.pages
-            forced = mode == "classify" and bool(targets)
-            pending = [
-                page for page in candidates
-                if (forced and page.summary_path)
-                or needs_classification(page, cache, config, taxonomy, config.out_dir)
-            ]
-            progress = Progress("classify", len(pending) or None)
-            _announce(progress, pending, len(candidates), f"à classer avec {config.classify_model}")
-            if pending:
-                if classifier is None:
-                    classifier = OllamaClassifier(chat(), taxonomy, model=config.classify_model)
-                await _prepare(classifier)
-                await classify_pages(config, taxonomy, manifest, cache, classifier, pending, progress)
+                    reader = ModelReader(ClaudeCliChat(effort=READ_EFFORT), model=config.semantic_model)
+                await _prepare(reader)
+                await read_pages(config, manifest, cache, reader, pending, progress)
+            else:
+                progress.note(f"rien à relire sur {len(candidates)} URL · modèle non rappelé")
+            if not config.tags_only:
+                grown = await _grow(config, manifest, grower)
 
         manifest.finished_at = now_iso()
         save_manifest(manifest_path, manifest)
@@ -174,29 +126,59 @@ async def execute(
             cache.close()
         if owns_client and client is not None:
             await client.aclose()
-        if ollama_client is not None:
-            await ollama_client.aclose()
 
     stats = manifest.stats()
     logger.info(
-        "%s: discovered=%s fetched_ok=%s failed=%s summarized=%s tagged=%s",
+        "%s: discovered=%s fetched_ok=%s failed=%s tagged=%s",
         manifest.run_id,
         stats["urls_discovered"],
         stats["urls_fetched_ok"],
         stats["urls_failed"],
-        stats["urls_summarized"],
         stats["urls_tagged"],
     )
-    if any(_is_run_error(page) for page in manifest.pages):
+    if grown or any(_is_run_error(page) for page in manifest.pages):
         return 2
     return 0
 
 
-def _announce(progress: Progress, pending: list[Page], candidates: int, what: str) -> None:
-    if pending:
-        progress.note(f"{len(pending)} document(s) {what}")
+async def _grow(config: RunConfig, manifest: CrawlManifest, grower) -> list[str]:
+    """Make infered_taxonomy.json follow the tags of the run. Returns what went wrong."""
+    from uzh_crawler.semanticer import inferred as store
+    from uzh_crawler.semanticer.grow import ModelGrower, batches, grow
+
+    path = config.out_dir / store.FILE
+    inferred = store.Inferred(lang=config.lang)
+    if path.is_file():
+        before = store.load(path)
+        if config.rebuild or before.get("lang") != config.lang:
+            path.replace(path.with_name("infered_taxonomy.previous.json"))
+        else:
+            inferred = store.from_dict(before)
+    terms = store.collect_terms(manifest)
+
+    def saved() -> None:
+        store.save(path, inferred.to_dict(manifest, model=config.semantic_model))
+
+    calls = batches(inferred, terms)
+    progress = Progress("taxonomie", calls or None)
+    errors: list[str] = []
+    if calls:
+        new = sum(not inferred.knows(term) for term in terms)
+        progress.note(f"{new} terme(s) à placer avec {config.semantic_model}")
+        if grower is None:
+            from uzh_crawler.llm.claude_cli import ClaudeCliChat
+
+            grower = ModelGrower(ClaudeCliChat(effort=GROW_EFFORT), model=config.semantic_model)
+        await _prepare(grower)
+        errors = await grow(inferred, terms, grower, concurrency=config.llm_concurrency, saved=saved, progress=progress)
     else:
-        progress.note(f"rien à recalculer sur {candidates} URL · modèle non rappelé")
+        progress.note("aucun terme nouveau · modèle non rappelé")
+    inferred.prune(manifest)
+    saved()
+    for error in errors:
+        progress.note(f"erreur · {error}")
+    progress.note(f"{len(inferred.nodes)} nœuds dans {store.FILE}")
+    return errors
 
 
 async def _prepare(worker) -> None:
@@ -272,11 +254,9 @@ def _scope_signature(config: dict) -> dict:
     }
 
 
-def _install_config(
-    manifest: CrawlManifest, config: RunConfig, taxonomy: Taxonomy | None, mode: str
-) -> None:
+def _install_config(manifest: CrawlManifest, config: RunConfig, mode: str) -> None:
     """Record this command's settings. The other commands' settings stay as they were."""
-    fresh = config.manifest_config(None if taxonomy is None else taxonomy.sha256)
+    fresh = config.manifest_config()
     merged = dict(manifest.config)
     for key in CONFIG_KEYS[mode]:
         merged[key] = fresh[key]

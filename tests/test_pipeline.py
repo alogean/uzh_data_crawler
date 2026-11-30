@@ -5,17 +5,14 @@ from pathlib import Path
 import httpx
 import office_files
 
-from uzh_crawler.classify.schema import annotation_model
 from uzh_crawler.config import USER_AGENT, RunConfig
 from uzh_crawler.pipeline import execute
 from uzh_crawler.scrape import scraper
 from uzh_crawler.scrape.fetch import make_client
-from uzh_crawler.summarize.summarizer import PageSummary
-from uzh_crawler.taxonomy import TagValidationError, load_taxonomy
+from uzh_crawler.llm.errors import ModelOutputError
+from uzh_crawler.semanticer.pages import PageSemantics
 from uzh_crawler.validate import validate_run
 
-ROOT = Path(__file__).resolve().parents[1]
-TAXONOMY = ROOT / "taxonomy.json"
 SENTENCE = "La faculté de philosophie décrit les cursus de bachelor et de master. "
 HOME = "https://www.phil.uzh.ch/"
 STUDY = "https://www.phil.uzh.ch/de/studium.html"
@@ -30,46 +27,37 @@ def _html(body: str, links: list[str]) -> str:
     )
 
 
-class FakeSummarizer:
+class FakeReader:
     def __init__(self):
         self.calls: list[str] = []
 
-    async def summarize(self, *, url: str, markdown: str, lang: str):
+    async def read(self, *, url: str, markdown: str, lang: str):
         assert "<html" not in markdown.lower()
         assert "NAVSECRET" not in markdown
         assert lang == "fr"
         self.calls.append(url)
-        return PageSummary(title="Studium", resume_markdown=f"## Résumé\n\nRésumé de {url}")
+        tags = {"organisation": ["MNF"], "publics": ["Étudiants"], "types_document": ["Page d'accueil"],
+                "offre_etudes": ["Bachelor"], "themes": ["Admission", "Tir à l'arc"]}
+        return PageSemantics(title="Studium", resume_markdown=f"## Résumé\n\nRésumé de {url}", intra_tags=tags)
 
 
-class FakeClassifier:
-    def __init__(self, taxonomy, missing_unit=None):
-        self.taxonomy = taxonomy
-        self.missing_unit = missing_unit
-        self.calls: list[str] = []
-        self.seen: list[str] = []
+class FailingReader:
+    calls = 0
 
-    async def classify(self, *, url: str, title: str, summary: str, lang: str):
-        self.calls.append(url)
-        self.seen.append(summary)
-        return annotation_model(self.taxonomy).model_validate(
-            {
-                "organisation": "philosophische",
-                "publics": ["studierende"],
-                "types_document": "portail",
-                "offre_etudes": ["bachelor"],
-                "unite_manquante": self.missing_unit,
-            }
-        )
-
-
-class FailingClassifier:
-    def __init__(self):
-        self.calls = 0
-
-    async def classify(self, *, url: str, title: str, summary: str, lang: str):
+    async def read(self, *, url: str, markdown: str, lang: str):
         self.calls += 1
-        raise TagValidationError("sortie hors schéma")
+        raise ModelOutputError("réponse inutilisable")
+
+
+class FakeGrower:
+    """Files every new term under Sport."""
+
+    def __init__(self):
+        self.asked: list[str] = []
+
+    async def ask(self, *, system: str, user: str) -> str:
+        self.asked.append(user)
+        return "\n".join(f"{line.split()[0]} < Sport" for line in user.splitlines() if line.startswith("t"))
 
 
 def _site(requested: list[tuple[str, str | None]]):
@@ -164,69 +152,76 @@ def test_crawl_lists_urls_without_scraping(tmp_path: Path):
     assert "NAVSECRET" not in (tmp_path / pages[HOME]["raw_path"]).read_text(encoding="utf-8")
 
 
-def test_run_then_rerun_calls_each_model_only_when_its_input_changed(tmp_path: Path):
-    taxonomy = load_taxonomy(TAXONOMY)
+def test_run_then_rerun_calls_the_models_only_when_their_input_changed(tmp_path: Path):
     requested: list[tuple[str, str | None]] = []
-    summarizer = FakeSummarizer()
-    classifier = FakeClassifier(taxonomy)
+    reader, grower = FakeReader(), FakeGrower()
     config = _config(tmp_path)
 
     async def run(mode: str = "run", current: RunConfig = config):
         async with _client(httpx.MockTransport(_site(requested))) as client:
-            return await execute(
-                current, mode=mode, client=client, summarizer=summarizer, classifier=classifier
-            )
+            return await execute(current, mode=mode, client=client, reader=reader, grower=grower)
 
     # The 404 PDF is a real failure, so the run reports a partial result.
     assert asyncio.run(run()) == 2
     manifest = json.loads((tmp_path / "crawl.json").read_text(encoding="utf-8"))
     pages = _pages(tmp_path)
-    assert manifest["schema_version"] == 2
-    assert manifest["finished_at"]
+    assert manifest["schema_version"] == 3 and manifest["finished_at"]
     home = pages[HOME]
     assert home["status"] == "tagged" and pages[STUDY]["status"] == "tagged"
-    assert home["tags"] == {
-        "organisation": "philosophische",
-        "publics": ["studierende"],
-        "types_document": "portail",
-        "offre_etudes": ["bachelor"],
-    }
+    assert home["intra_tags"]["themes"] == ["Admission", "Tir à l'arc"]
     assert manifest["stats"]["urls_tagged"] == 2
-    assert sorted(summarizer.calls) == sorted([HOME, STUDY])
-    assert sorted(classifier.calls) == sorted([HOME, STUDY])
-    # The classifier is given the summary, not the page text.
-    assert all(text.startswith("Résumé de ") for text in classifier.seen)
     summary = (tmp_path / home["summary_path"]).read_text(encoding="utf-8")
-    assert "## Résumé" in summary and "tags:" not in summary
-    digest = (tmp_path / home["digest_path"]).read_text(encoding="utf-8")
-    assert "organisation: philosophische" in digest and "## Résumé" in digest
-    assert validate_run(tmp_path, taxonomy) == []
+    assert "## Résumé" in summary and 'themes: ["Admission", "Tir à l\'arc"]' in summary
+    inferred = json.loads((tmp_path / "infered_taxonomy.json").read_text(encoding="utf-8"))
+    themes = {node["id"]: node for axis in inferred["axes"] if axis["id"] == "themes" for node in axis["nodes"]}
+    assert themes["sport"]["narrower"] == {"fr": ["Tir à l'arc"]} and themes["sport"]["documents"] == 2
+    assert inferred["stats"]["documents"] == 2
+    # The names of the scaffold need no model: only the unknown term was asked about.
+    assert [line for text in grower.asked for line in text.splitlines() if line.startswith("t")] == ["t1 Tir à l'arc"]
+    assert validate_run(tmp_path) == []
 
+    read, asked = len(reader.calls), len(grower.asked)
+    assert read == 2
     asyncio.run(run())
-    assert len(summarizer.calls) == 2 and len(classifier.calls) == 2
+    assert (len(reader.calls), len(grower.asked)) == (read, asked)
 
-    # A new classification model redoes the tags and leaves the summaries alone.
-    config.classify_model = "other-model"
+    # A new model reads the documents again; the terms it finds are known, so nothing is placed again.
+    config.semantic_model = "other-model"
     asyncio.run(run())
-    assert len(summarizer.calls) == 2 and len(classifier.calls) == 4
-    assert 'model: "other-model"' in (tmp_path / home["digest_path"]).read_text(encoding="utf-8")
-    assert validate_run(tmp_path, taxonomy) == []
+    assert (len(reader.calls), len(grower.asked)) == (2 * read, asked)
+    assert 'model: "other-model"' in (tmp_path / home["summary_path"]).read_text(encoding="utf-8")
+    assert validate_run(tmp_path) == []
 
-    # A new summary language redoes the summaries, and so the tags made from them.
-    asyncio.run(
-        run("summarize", RunConfig(out_dir=tmp_path, summary_model=config.summary_model, lang="fr"))
-    )
-    assert len(summarizer.calls) == 2
-    config.summary_model = "other-summary-model"
-    asyncio.run(run())
-    assert len(summarizer.calls) == 4 and len(classifier.calls) == 6
+    # Rebuilding places the terms again, reads nothing, and keeps the taxonomy it replaces.
+    asyncio.run(run("semanticer", RunConfig(out_dir=tmp_path, semantic_model="other-model", rebuild=True)))
+    assert (len(reader.calls), len(grower.asked)) == (2 * read, 2 * asked)
+    assert (tmp_path / "infered_taxonomy.previous.json").is_file()
 
     updated = json.loads((tmp_path / "crawl.json").read_text(encoding="utf-8"))
     for page in updated["pages"]:
         if page["normalized_url"] == HOME:
-            page["tags"]["organisation"] = "invente"
+            page["intra_tags"]["themes"].append("Inconnu")
     (tmp_path / "crawl.json").write_text(json.dumps(updated), encoding="utf-8")
-    assert any("invente" in error for error in validate_run(tmp_path, taxonomy))
+    problems = validate_run(tmp_path)
+    assert any("not placed yet, such as Inconnu" in problem for problem in problems)
+    assert any("intra_tags of the summary differ" in problem for problem in problems)
+
+
+def test_pages_with_the_same_text_are_read_once(tmp_path: Path):
+    reader = FakeReader()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(200, text=_html(SENTENCE * 6, ["/copie.html"]), headers={"content-type": "text/html"})
+
+    async def run():
+        async with _client(httpx.MockTransport(handler)) as client:
+            return await execute(_config(tmp_path), mode="run", client=client, reader=reader, grower=FakeGrower())
+
+    assert asyncio.run(run()) == 0
+    assert len(reader.calls) == 1
+    assert [page["status"] for page in _pages(tmp_path).values()] == ["tagged", "tagged"]
 
 
 def test_http_failure_exits_with_partial_status(tmp_path: Path):
@@ -247,8 +242,8 @@ def test_http_failure_exits_with_partial_status(tmp_path: Path):
     assert _pages(tmp_path)["https://www.phil.uzh.ch/boom"]["status"] == "failed"
 
 
-def test_tag_error_is_retried_once_then_recorded(tmp_path: Path):
-    classifier = FailingClassifier()
+def test_a_document_that_cannot_be_read_is_tried_twice_then_recorded(tmp_path: Path):
+    reader = FailingReader()
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/robots.txt":
@@ -258,20 +253,15 @@ def test_tag_error_is_retried_once_then_recorded(tmp_path: Path):
     async def run():
         async with _client(httpx.MockTransport(handler)) as client:
             return await execute(
-                _config(tmp_path, max_pages=1),
-                mode="run",
-                client=client,
-                summarizer=FakeSummarizer(),
-                classifier=classifier,
+                _config(tmp_path, max_pages=1), mode="run", client=client, reader=reader, grower=FakeGrower()
             )
 
     assert asyncio.run(run()) == 2
-    assert classifier.calls == 2
+    assert reader.calls == 2
     seed = _pages(tmp_path)[HOME]
-    assert seed["status"] == "tag_error"
-    assert seed["tags"] is None
-    assert seed["summary_path"]
-    assert "hors schéma" in seed["error"]
+    assert seed["status"] == "semantic_error"
+    assert seed["intra_tags"] is None and seed["summary_path"] is None
+    assert "inutilisable" in seed["error"]
 
 
 def test_sitemap_and_prefixes_keep_the_crawl_inside_the_section(tmp_path: Path):
@@ -479,7 +469,7 @@ def test_js_fallback_replaces_a_page_whose_html_holds_too_little_text(tmp_path: 
     assert "texte utile" in (tmp_path / page["raw_path"]).read_text(encoding="utf-8")
 
 
-def test_version_1_run_keeps_its_crawl_and_redoes_the_model_work(tmp_path: Path):
+def test_older_runs_keep_their_crawl_and_redo_the_model_work(tmp_path: Path):
     from uzh_crawler.store.crawl_json import load_manifest
 
     page = {"discovered_from": None, "depth": 0, "raw_path": "raw/a.md", "content_hash": "sha256:a"}
@@ -499,19 +489,25 @@ def test_version_1_run_keeps_its_crawl_and_redoes_the_model_work(tmp_path: Path)
     }
     (tmp_path / "crawl.json").write_text(json.dumps(manifest), encoding="utf-8")
     loaded = load_manifest(tmp_path / "crawl.json")
-    assert loaded.config["summary_model"] == "qwen3.5:9b"
+    assert "model" not in loaded.config
     html, office = loaded.pages
-    assert (html.status, html.raw_path, html.tags, html.digest_path) == ("fetched", "raw/a.md", None, None)
+    assert (html.status, html.raw_path, html.intra_tags) == ("fetched", "raw/a.md", None)
     assert (office.status, office.raw_path) == ("discovered", None)
+
+    # Version 2 had a summary stage and a classification stage.
+    manifest["schema_version"] = 2
+    for row, status in zip(manifest["pages"], ("tagged", "summary_error"), strict=True):
+        row.update(status=status, summary_path="summaries/a.md", summary_hash="sha256:s")
+    (tmp_path / "crawl.json").write_text(json.dumps(manifest), encoding="utf-8")
+    for old in load_manifest(tmp_path / "crawl.json").pages:
+        assert (old.status, old.raw_path, old.summary_path) == ("fetched", "raw/a.md", None)
 
 
 def _config(out: Path, *, max_pages: int = 10) -> RunConfig:
     return RunConfig(
         out_dir=out,
         seed_url=HOME,
-        taxonomy_path=TAXONOMY,
-        summary_model="fake-test",
-        classify_model="fake-test",
+        semantic_model="fake-test",
         max_pages=max_pages,
         crawl_concurrency=4,
         llm_concurrency=2,

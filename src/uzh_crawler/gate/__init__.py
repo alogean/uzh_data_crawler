@@ -8,6 +8,6 @@ command, which this package implements:
 - ``changes``: proposals (add, update, move, deprecate), accept and reject.
 - ``read``: tree, show and find, for a person or a model.
 - ``export``: CSV, JSON, Markdown and SKOS Turtle.
-- ``hints``: units that classification could not name, from a run.
+- ``hints``: units a run names and the taxonomy may lack.
 - ``commands``: the command line.
 """

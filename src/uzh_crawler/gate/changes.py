@@ -361,7 +361,7 @@ def accept(taxonomy_path: Path, ids: list[str], today: str) -> tuple[str, str, l
     new = bump(old, level)
     result["version"] = new
     result["modified"] = today
-    taxonomy_from_dict(result)  # classification must still be able to load it
+    taxonomy_from_dict(result)  # it must still load
     stamped = [{"version": new, "date": today, **entry} for entry in entries]
     write_text(taxonomy_path, dump_taxonomy(result))
     pending_file["proposals"] = [proposal for proposal in pending if target(proposal) not in ids]

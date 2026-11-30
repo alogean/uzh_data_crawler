@@ -1,6 +1,6 @@
 # Documentation
 
-`uzh_data_crawler` is the home of **Taxon**, an agent that maintains the taxonomy of the UZH web in [`taxonomy.json`](../taxonomy.json). Four of its skills drive four commands of the `uzh_crawler` package: list the URLs of a site, download them, summarize each document with a local model, and tag each summary with the taxonomy. A fifth, `faq_explorer`, finds the pages of a domain that contain an FAQ. A sixth, `taxon-gate`, keeps the taxonomy itself through the `taxonomy` command. Installation and a first command are in the [README](../README.md) at the repository root.
+`uzh_data_crawler` is the home of **Taxon**, an agent that maintains the taxonomy of the UZH web in [`taxonomy.json`](../taxonomy.json). Three of its skills drive the stages of the `uzh_crawler` package: list the URLs of a site, download them, and make sense of them (`semanticer`: summaries, tags, and the taxonomy of the run). Another, `faq_explorer`, finds the pages of a domain that contain an FAQ. `taxon-gate` keeps the taxonomy itself through the `taxonomy` command. Installation and a first command are in the [README](../README.md) at the repository root.
 
 | Page | Content |
 | --- | --- |
@@ -11,26 +11,25 @@
 | [Scrape performance](scrape-performance.md) | How the speed of `scrape` is measured, how documents are converted in parallel, what was tried |
 | [Scope](scope.md) | Hosts, path prefixes, sitemaps, exclusions, what is downloaded and extracted |
 | [Resume and cache](resume-and-cache.md) | Resuming a run, HTTP cache, when a model call is skipped |
-| [Summarize performance](summarize-performance.md) | The benchmark of `summarize`, its quality guard, the 50 ideas tried |
+| [Semanticer](semanticer.md) | Summaries, intra tags, how `infered_taxonomy.json` grows, how to read and correct it |
+| [Semanticer performance](semanticer-performance.md) | The two benchmarks of the semanticer, what was tried, local models against Haiku |
 | [FAQ explorer](faq.md) | Finding the pages that contain an FAQ: the rule, the model, the files, how it was measured |
-| [Outputs](outputs.md) | `crawl.json`, `urls.txt`, `files/`, `raw/`, `summaries/`, `digests/`, statuses, `validate` |
-| [Tags](tags.md) | Taxonomy contract, the two model calls, tag validation |
+| [Outputs](outputs.md) | `crawl.json`, `urls.txt`, `files/`, `raw/`, `summaries/`, `infered_taxonomy.json`, statuses, `validate` |
 | [Original specification](SPEC-crawl-summary-tags-pipeline.md) | The v1 brief the tool was first built from. The pages above describe what the code does today |
 
 ## How a run works
 
-A run is one directory, `runs/<name>/`, that four stages fill in turn. Each stage reads what the previous one wrote and records its progress in `crawl.json`, so any stage can be run alone, on a few URLs, or again later.
+A run is one directory, `runs/<name>/`, that three stages fill in turn. Each stage reads what the previous one wrote and records its progress in `crawl.json`, so any stage can be run alone, on a few URLs, or again later.
 
 | Stage | Command | Reads | Writes |
 | --- | --- | --- | --- |
 | 1. Crawl | `crawl` | The site: sitemaps and links | `crawl.json`, `urls.txt` |
 | 2. Scrape | `scrape` | The listed URLs | `files/`, `raw/` |
-| 3. Summarize | `summarize` | `raw/` | `summaries/` |
-| 4. Classify | `classify` | `summaries/`, `taxonomy.json` | `digests/` |
+| 3. Semanticer | `semanticer` | `raw/` | `summaries/`, `infered_taxonomy.json` |
 
-`run` chains the four. `faq` is a side reading: it reads `crawl.json` and `raw/` after the scrape and says which pages contain an FAQ, without changing any status ([FAQ explorer](faq.md)). `validate` re-checks a finished run without fetching or calling the model.
+`run` chains the three. `faq` is a side reading: it reads `crawl.json` and `raw/` after the scrape and says which pages contain an FAQ, without changing any status ([FAQ explorer](faq.md)). `validate` re-checks a finished run without fetching or calling the model.
 
-The diagram follows one URL through the four stages. Rounded boxes are the page statuses written to `crawl.json`; cylinders are files.
+The diagram follows one URL through the three stages. Rounded boxes are the page statuses written to `crawl.json`; cylinders are files.
 
 ```mermaid
 flowchart TD
@@ -64,27 +63,19 @@ flowchart TD
     get --> files[("files/&lt;hash&gt;.&lt;ext&gt;<br/>original bytes")]
     fetched --> raw[("raw/&lt;hash&gt;.md<br/>Markdown text")]
 
-    subgraph summarize["3. summarize: local model"]
+    subgraph semanticer["3. semanticer: Claude Haiku"]
         s_need{"Same Markdown,<br/>model and language?"}
-        s_need -- "yes" --> s_reuse["Summary reused"]
-        s_need -- "no" --> s_llm["Ollama: title<br/>and summary"]
-        s_llm -- "ok" --> summarized(["summarized"])
-        s_llm -- "two failures" --> s_err(["summary_error"])
+        s_need -- "yes" --> s_reuse["Summary and<br/>tags reused"]
+        s_need -- "no" --> s_llm["One call: title,<br/>summary, intra tags"]
+        s_llm -- "ok" --> tagged(["tagged"])
+        s_llm -- "two failures" --> s_err(["semantic_error"])
+        tagged --> grow["Grow the taxonomy:<br/>scaffold, twins,<br/>then the model"]
+        s_reuse --> grow
     end
 
     raw --> s_need
-    summarized --> sums[("summaries/&lt;hash&gt;.md")]
-
-    subgraph classify["4. classify: local model"]
-        c_need{"Same summary,<br/>model and taxonomy?"}
-        c_need -- "yes" --> c_reuse["Tags reused"]
-        c_need -- "no" --> c_llm["Ollama: tags from<br/>a closed list of ids"]
-        c_llm -- "valid" --> tagged(["tagged"])
-        c_llm -- "two failures" --> c_err(["tag_error"])
-    end
-
-    sums --> c_need
-    taxonomy[("taxonomy.json")] --> c_llm
+    tagged --> sums[("summaries/&lt;hash&gt;.md<br/>summary and tags")]
+    grow --> inferred[("infered_taxonomy.json")]
     raw --> f_rule
     subgraph faq["faq: side reading"]
         f_rule{"FAQ word<br/>or two questions?"}
@@ -94,13 +85,12 @@ flowchart TD
     f_llm --> f_out[("faq.json, faq_urls.txt,<br/>faq.md")]
     f_no --> f_out
 
-    tagged --> out[("digests/&lt;hash&gt;.md<br/>summary and tags")]
-    tagged -. "missing_unit" .-> hints["taxonomy hints<br/>units with no node"]
-
-    out --> validate["validate"]
+    inferred -. "units" .-> hints["taxonomy hints"]
+    sums --> validate["validate"]
+    inferred --> validate
 ```
 
-The rules behind each decision are in [Scope](scope.md) for crawl and scrape, and in [Resume and cache](resume-and-cache.md) and [Tags](tags.md) for the two model stages.
+The rules behind each decision are in [Scope](scope.md) for crawl and scrape, and in [Semanticer](semanticer.md) and [Resume and cache](resume-and-cache.md) for the semanticer.
 
 ## Code layout
 
@@ -113,18 +103,21 @@ taxonomy.json                  the taxonomy: four axes of nodes, a version
 taxonomy.proposals.json        changes waiting for a person's decision (absent when none)
 taxonomy.history.jsonl         every decision, one line each
 .claude/
-  skills/uzh-*/SKILL.md        its skills: one per stage, and uzh-optimize
+  skills/uzh-crawl, uzh-scrape how to run the first two stages
+  skills/semanticer/SKILL.md   how to run the third, read the inferred taxonomy and correct it
   skills/faq_explorer/SKILL.md how to find the pages of a domain that contain an FAQ
   skills/taxon-gate/SKILL.md   how to read, change and export the taxonomy
-  skills/uzh-optimize/         how to make a stage faster; crawl.md, scrape.md, summarize.md record what was tried
+  skills/uzh-optimize/         how to make a stage faster; one file per stage records what was tried
   agents/taxon.md              Taxon as a subagent, for delegated tasks
 benchmarks/
   crawl_speed.py               measures how fast crawl lists URLs
   scrape_speed.py              measures how fast scrape converts 55 documents
   scrape_urls.txt              the 55 URLs of that test
-  summarize_speed.py           measures how fast summarize is, and whether quality holds
-  summarize_corpus/            the 13 documents of that test
-  summarize_reference/         their reference summaries and checklists, written by a large model
+  semanticer_speed.py          measures how fast documents are read, and whether summaries and tags hold
+  semanticer_corpus/           the 13 documents of that test
+  semanticer_reference/        their reference summaries and checklists, and the tags they need
+  semanticer_taxonomy.py       measures the inferred taxonomy: quality and time
+  semanticer_taxonomy/         the tags of four sites, and what a reader expects of them
   expected_scrape/             the Markdown each of them must give
   faq_accuracy.py              measures whether faq gives the right yes or no
   faq_pages.json               the 92 addresses of that test and their answers
@@ -138,16 +131,16 @@ src/uzh_crawler/
   sections.py         the eight --study-sections URLs and their prefixes
   urls.py             URL normalization, uzh.ch host check
   text.py             Markdown normalization and content hash
-  taxonomy.py         loads taxonomy.json for classification, validates tag ids and cardinalities
+  taxonomy.py         loads taxonomy.json and checks its shape
   gate/               the taxonomy command: every read and write of taxonomy.json
     store.py          the three taxonomy files, versions
     checks.py         the quality rules (RULES)
     changes.py        proposals: add, update, move, deprecate; accept, reject
     read.py           tree, show, find
     export.py         CSV, JSON, Markdown, SKOS Turtle
-    hints.py          units a run could not name
+    hints.py          the units a run names
     commands.py       the taxonomy subcommands
-  validate.py         checks crawl.json, summaries and digests
+  validate.py         checks crawl.json, summaries and infered_taxonomy.json
   crawl/              stage 1
     discover.py       queue, workers, link following, urls.txt
     links.py          title and links of an HTML page (lexbor parser)
@@ -159,22 +152,26 @@ src/uzh_crawler/
     fetch.py          one HTTP exchange: conditional request, size limit, content type; the client built on first use
     extract.py        HTML, PDF, Word and Excel to Markdown
     js_fallback.py    optional Playwright render
-  summarize/          stage 3
-    summarizer.py     the summary call, the stage loop, the summary file format
-    prompt.py         system and user prompts, input truncation
-  classify/           stage 4
-    classifier.py     the classification call and the stage loop
-    schema.py         Pydantic model built from the taxonomy ids
-    prompt.py         system prompt with the list of ids, user prompt
-    render.py         writes and parses a digest file
+  semanticer/         stage 3
+    prompt.py         what is asked about one document, cleaning and cutting
+    tags.py           the five axes, reading the tag lines, the key of a tag
+    pages.py          the call and the loop over documents, the summary file
+    scaffold.yaml     what is known of the UZH: concepts and their names
+    scaffold.py       reads it
+    twins.py          terms that are the same words written differently
+    grow.py           how the tags make the taxonomy grow
+    inferred.py       infered_taxonomy.json: nodes, file, checks
+    edits.py          the infered command: tree, check, apply
   faq/                the faq command, a side reading of the scraped pages
     explorer.py       judges each page, keeps current answers, writes the three report files
     signals.py        the rule: FAQ words, questions found in a text
     prompt.py         the criterion given to the model, the excerpt of a long document
   llm/
-    ollama.py         the Ollama chat call shared by stages 3 and 4 and by faq
+    claude_cli.py     a call to Claude through the claude command (semanticer)
+    ollama.py         a call to Ollama with a JSON schema (faq)
+    errors.py         an answer that cannot be used
   store/
-    crawl_json.py     the manifest: pages, statuses, counters, version 1 upgrade
-    cache_sqlite.py   what each summary and classification was made from
+    crawl_json.py     the manifest: pages, statuses, counters, upgrade of older versions
+    cache_sqlite.py   what each summary was made from
     paths.py          file names inside a run directory
 ```

@@ -8,21 +8,20 @@ The entry point is `python -m uzh_crawler` or `uzh-crawler`. Installation and th
 | --- | --- | --- |
 | `crawl [DOMAIN…]` | Lists every URL of a domain or section | Network |
 | `scrape [URL…]` | Downloads URLs, stores the original files, extracts their text | Network |
-| `summarize [URL…]` | Summarizes the scraped documents | Ollama |
-| `classify [URL…]` | Tags the summaries with the taxonomy | Ollama, `--taxonomy` |
+| `semanticer [URL…]` | Summarizes and tags the scraped documents, then infers the taxonomy of the run | `claude` |
+| `infered ACTION` | Reads, checks and corrects `infered_taxonomy.json`: `tree`, `check`, `apply` | A run |
 | `faq [URL…]` | Says which scraped pages contain an FAQ | Ollama |
-| `run [DOMAIN…]` | Chains the four stages above | All of them |
-| `validate` | Checks `crawl.json`, the summaries and the digests | `--taxonomy` |
+| `run [DOMAIN…]` | Chains `crawl`, `scrape` and `semanticer` | All of them |
+| `validate` | Checks `crawl.json`, the summaries and `infered_taxonomy.json` | A run |
 | `taxonomy ACTION` | Reads, checks, changes and exports the taxonomy: `tree`, `show`, `find`, `check`, `propose`, `pending`, `accept`, `reject`, `history`, `export`, `hints` | `taxonomy.json` |
 
 ```bash
 python -m uzh_crawler crawl phil.uzh.ch --out runs/phil --max-pages 0
 python -m uzh_crawler scrape --out runs/phil
-python -m uzh_crawler summarize --out runs/phil --lang en
-python -m uzh_crawler classify --out runs/phil --taxonomy taxonomy.json
+python -m uzh_crawler semanticer --out runs/phil --lang en
 ```
 
-`scrape`, `summarize`, `classify` and `faq` without URLs work on every page of the run that is ready for that stage and not already done. With URLs they work on those only, and redo them even if a result exists. `scrape URL…` can also start a run directory of its own, without a crawl. `summarize` and `classify` accept only URLs that are already in the run; `faq` accepts only URLs that have a scraped text.
+`scrape`, `semanticer` and `faq` without URLs work on every page of the run that is ready for that stage and not already done. With URLs they work on those only, and redo them even if a result exists. `scrape URL…` can also start a run directory of its own, without a crawl. `semanticer` accepts only URLs that are already in the run; `faq` accepts only URLs that have a scraped text.
 
 `--verbose` on any command prints debug logs. It goes after the command name.
 
@@ -63,20 +62,30 @@ Sitemaps are read by default. The three ways to build the list are compared in [
 
 The scope of the run is the one recorded by `crawl`; `scrape` has no scope options. Which formats are read, and what their Markdown looks like, is in [Scope](scope.md#what-scrape-stores-and-extracts). How fast a scrape is, and why, is in [Scrape performance](scrape-performance.md).
 
-The HTTP client identifies itself as `askUZH-TaxonomyCrawler/0.1 (+local; research)`, follows redirects, and uses a 60-second timeout. `HTTP_PROXY` and `HTTPS_PROXY` apply to `crawl` and `scrape`. Calls to Ollama ignore them.
+The HTTP client identifies itself as `askUZH-TaxonomyCrawler/0.1 (+local; research)`, follows redirects, and uses a 60-second timeout. `HTTP_PROXY` and `HTTPS_PROXY` apply to `crawl` and `scrape`. Calls to Ollama ignore them; the `claude` command reads the environment itself.
 
-## summarize and classify
+## semanticer
 
-| Option | Default | |
+| Option | Default | Effect |
 | --- | --- | --- |
-| `--out` | required | Run directory |
-| `--taxonomy` | `taxonomy.json` | `classify` only |
-| `--model` | `gemma4:e2b` for `summarize`, `qwen3.5:9b` for `classify` | The model for this stage |
-| `--ollama-url` | `http://localhost:11434` | |
-| `--llm-concurrency` | `4` for `summarize`, `2` for `classify` | Parallel model calls |
-| `--lang` | `fr` | `fr`, `de` or `en`. Language of the summary, and of the labels shown to the classification model |
-| `--num-ctx` | `32768` | |
-| `--temperature` | `0.1` | |
+| `--out` | required | Run directory, already scraped |
+| `--model` | `claude-haiku-5-5` | The Claude model |
+| `--llm-concurrency` | `16` | Calls at the same time |
+| `--lang` | `fr` | `fr`, `de` or `en`. Language of the summaries, of the tags and of the taxonomy. With another language than the file's, the taxonomy is made again |
+| `--tags-only` | off | Reads the documents and leaves `infered_taxonomy.json` as it is |
+| `--rebuild` | off | Makes `infered_taxonomy.json` again from the tags. The former file becomes `infered_taxonomy.previous.json` |
+
+What happens to a document and how the taxonomy grows is in [Semanticer](semanticer.md).
+
+## infered
+
+```bash
+python -m uzh_crawler infered tree --out runs/oec --axis themes --min-documents 5
+python -m uzh_crawler infered check --out runs/oec
+python -m uzh_crawler infered apply --out runs/oec --file changes.json
+```
+
+`tree` takes `--axis` and `--min-documents`. `apply` reads a JSON list of changes from `--file` or from standard input. The changes are described in [Semanticer](semanticer.md#correcting-it).
 
 ## faq
 
@@ -96,7 +105,7 @@ How a page is judged, and the files written, are in [FAQ explorer](faq.md).
 
 ## run
 
-`run` accepts the options of all four stages and applies `--model` and `--llm-concurrency` to both model stages; without them each stage keeps its own default. It is the same as running `crawl`, `scrape`, `summarize` and `classify` in turn on one directory, with one difference: its `--max-pages` (500 by default) caps the pages read by the crawl and, separately, the downloads of the scrape. Pass `--max-pages 0` for a complete run.
+`run` accepts the options of the three stages. It is the same as running `crawl`, `scrape` and `semanticer` in turn on one directory, with one difference: its `--max-pages` (500 by default) caps the pages read by the crawl and, separately, the downloads of the scrape. Pass `--max-pages 0` for a complete run.
 
 ## taxonomy
 
@@ -119,8 +128,9 @@ Progress is written to standard error, one line at a time, with the elapsed time
 [crawl 12/340] · lu · https://www.phil.uzh.ch/de/studium.html · écoulé 14s · reste ~6min 12s
 [crawl] 512 URL dans urls.txt · écoulé 3min 02s
 [scrape 40/512] · fetched · https://www.phil.uzh.ch/dam/jcr:…/Wegleitung.pdf · écoulé 21s · reste ~4min 08s
-[summarize 3/120] · résumé · https://www.phil.uzh.ch/de/studium.html · écoulé 1min 02s · reste ~40min 18s
-[classify 3/120] · tags · https://www.phil.uzh.ch/de/studium.html · écoulé 9s · reste ~5min 51s
+[semanticer 3/120] · tags · https://www.phil.uzh.ch/de/studium.html · écoulé 4s · reste ~2min 36s
+[taxonomie 3/28] · themes · 20 termes · 197 nœuds · écoulé 9s · reste ~1min 15s
+[taxonomie] 286 nœuds dans infered_taxonomy.json · écoulé 37s
 [faq 3/24] · FAQ · https://www.int.uzh.ch/de/in/faq.html · écoulé 8s · reste ~56s
 ```
 
@@ -141,21 +151,22 @@ The option help (`--help`) and these progress messages are in French. The words 
 | `déjà classé` | Already `blocked_auth` or `out_of_scope`; not requested again |
 | `lecture des sitemaps` | Reading sitemaps |
 | `modèle en cours` | The model is working on this document |
-| `résumé`, `vide`, `erreur résumé` | Summary written, document too short, summary failed |
-| `tags`, `erreur tags` | Tags written, classification failed |
+| `tags`, `vide`, `erreur` | semanticer: summary and tags written, document too short, failed twice |
+| `termes`, `nœuds` | taxonomie: terms just placed, nodes so far. The total grows when terms are asked again |
+| `aucun terme nouveau` | Every tag has its place; the model was not called |
 | `page(s) lues`, `texte(s) à soumettre à` | faq: pages judged, texts to ask the model about |
 | `FAQ`, `pas de FAQ`, `erreur` | faq: the answer, or a call that failed twice |
-| `rien à recalculer … modèle non rappelé` | Every result is current; the model was not called |
+| `rien à relire … modèle non rappelé` | Every document is current; the model was not called |
 
-The last line of `crawl`, `scrape`, `summarize`, `classify` and `run` gives the counters: `<run_id>: discovered=… fetched_ok=… failed=… summarized=… tagged=…`.
+The last line of `crawl`, `scrape`, `semanticer` and `run` gives the counters: `<run_id>: discovered=… fetched_ok=… failed=… tagged=…`.
 
 ## Exit codes
 
 | Code | Meaning |
 | --- | --- |
-| `0` | Finished, no page in `failed`, `summary_error` or `tag_error`. For `validate` and `taxonomy check`: nothing to report |
-| `1` | Invalid configuration, a run directory that does not match the command, a URL that is not in the run, or Ollama unreachable |
-| `2` | The command finished, but at least one page of the run is `failed`, `summary_error` or `tag_error`. For `validate`: at least one problem. For `taxonomy`: a change or a check refused, see [Taxonomy management](taxonomy.md#exit-codes) |
+| `0` | Finished, no page in `failed` or `semantic_error`. For `validate`, `infered check` and `taxonomy check`: nothing to report |
+| `1` | Invalid configuration, a run directory that does not match the command, a URL that is not in the run, Ollama unreachable, the `claude` command missing, or its subscription limit reached |
+| `2` | The command finished, but at least one page of the run is `failed` or `semantic_error`, or a call for the taxonomy failed twice. For `validate` and `infered`: at least one problem. For `taxonomy`: a change or a check refused, see [Taxonomy management](taxonomy.md#exit-codes) |
 
 For `faq`, code 2 means that a page in `faq.json` has an `error`, and the page statuses play no part.
 

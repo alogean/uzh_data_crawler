@@ -15,7 +15,7 @@ cat runs/int/faq_urls.txt
 
 In Claude Code, the `faq_explorer` skill does the same and checks the result. Ask: *Which pages of int.uzh.ch contain an FAQ?*
 
-The first two commands are the ordinary stages of a run ([how a run works](README.md#how-a-run-works)). `faq` is a side reading: it reads `crawl.json` and the Markdown in `raw/`, and writes its own files. It changes no page status, so it can run before, after or without `summarize` and `classify`.
+The first two commands are the ordinary stages of a run ([how a run works](README.md#how-a-run-works)). `faq` is a side reading: it reads `crawl.json` and the Markdown in `raw/`, and writes its own files. It changes no page status, so it can run before, after or without `semanticer`.
 
 ## What counts as an FAQ
 

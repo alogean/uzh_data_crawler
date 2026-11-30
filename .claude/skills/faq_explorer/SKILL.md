@@ -34,7 +34,7 @@ Ollama must answer with `qwen3.5:9b` pulled (`curl -s localhost:11434/api/tags`)
 1. **Rule, no model.** A page with no FAQ word (FAQ, häufige Fragen, Q&A, …), no `faq` in its address and fewer than two questions is a *no*. On most sites this settles four pages out of five.
 2. **Model.** Every other text goes to `qwen3.5:9b`, which names the kind of its questions with a reason, about 2.5 seconds each. The kind `faq` is a *yes*, every other kind (`interview`, `link`, `form`, `title`, …) a *no*. `faq` means the page itself carries at least two reader questions followed by their answers, under the word FAQ or not. A link to an FAQ elsewhere, an interview, a form, a survey or a list of research questions is a *no*.
 
-The command is resumable and leaves page statuses as they are, so it can run before, after or without `summarize` and `classify`. An answer is asked again only when the text, the model or the criterion changed; `faq --out <run> URL…` asks chosen pages again. Keep the default model: `gemma4:e2b` is four times faster and says *yes* to interviews, study reports and bare links to an FAQ (`docs/faq.md`).
+The command is resumable and leaves page statuses as they are, so it can run before, after or without `semanticer`. An answer is asked again only when the text, the model or the criterion changed; `faq --out <run> URL…` asks chosen pages again. Keep the default model: `gemma4:e2b` is four times faster and says *yes* to interviews, study reports and bare links to an FAQ (`docs/faq.md`).
 
 Done when `waiting` and `errors` are 0 in the `stats` of `faq.json`. Exit code 2 means `errors` is not 0: read the `error` fields, run the command once more, report what still fails.
 

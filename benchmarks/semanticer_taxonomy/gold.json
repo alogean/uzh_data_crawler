@@ -1,0 +1,1643 @@
+{
+ "mnf": {
+  "same": [
+   [
+    "organisation",
+    "MNF",
+    "Mathematisch-naturwissenschaftliche Fakultät",
+    "Faculty of Science",
+    "Faculté des Sciences",
+    "Faculté des sciences mathématiques-naturelles",
+    "Mathematisch-naturwissenschaftliche Fakultät (MNF)",
+    "Faculty of Science (MNF)"
+   ],
+   [
+    "organisation",
+    "Université de Zurich",
+    "Universität Zürich",
+    "University of Zurich",
+    "UZH",
+    "Université de Zurich (UZH)"
+   ],
+   [
+    "organisation",
+    "ETH Zürich",
+    "ETHZ"
+   ],
+   [
+    "organisation",
+    "Institut de Physique",
+    "Physik-Institut",
+    "Institut für Physik"
+   ],
+   [
+    "organisation",
+    "SNSF",
+    "Fonds National Suisse"
+   ],
+   [
+    "organisation",
+    "Institut für Neuroinformatik",
+    "Institut pour Neuroinformatique"
+   ],
+   [
+    "organisation",
+    "Institut für Chemie",
+    "Département de Chimie"
+   ],
+   [
+    "organisation",
+    "Département de Géographie",
+    "Institut pour Géographie"
+   ],
+   [
+    "organisation",
+    "Life Science Zurich Graduate School",
+    "Life Science Zurich Graduate School (LSZGS)"
+   ],
+   [
+    "organisation",
+    "Neuroscience Center Zurich (ZNZ)",
+    "Center for Neurosciences Zurich (ZNZ)"
+   ],
+   [
+    "organisation",
+    "Dekanat",
+    "Dean's Office",
+    "Office of the Dean"
+   ],
+   [
+    "organisation",
+    "Institut für Mathematische Modellierung und Machine Learning",
+    "Department of Mathematical Modeling and Machine Learning"
+   ],
+   [
+    "publics",
+    "Grand public",
+    "Public général"
+   ],
+   [
+    "publics",
+    "Étudiants doctorants",
+    "Étudiants doctoraux"
+   ],
+   [
+    "types_document",
+    "Annexe à la réglementation",
+    "Annexe au règlement"
+   ],
+   [
+    "types_document",
+    "Règlement",
+    "Studienordnung"
+   ],
+   [
+    "offre_etudes",
+    "Bachelor",
+    "Bachelorprogramme"
+   ],
+   [
+    "offre_etudes",
+    "Master",
+    "Masterprogramme"
+   ],
+   [
+    "offre_etudes",
+    "Doctorat",
+    "PhD Programme"
+   ],
+   [
+    "offre_etudes",
+    "Major",
+    "Major-Studienprogramm"
+   ],
+   [
+    "themes",
+    "Analyse de données",
+    "Data analysis"
+   ],
+   [
+    "themes",
+    "Apprentissage automatique",
+    "Machine Learning"
+   ],
+   [
+    "themes",
+    "Interdisciplinarité",
+    "Recherche interdisciplinaire"
+   ],
+   [
+    "themes",
+    "Biologie végétale",
+    "Biologie des plantes",
+    "Sciences végétales"
+   ],
+   [
+    "themes",
+    "Équilibre travail-vie",
+    "Équilibre travail-vie personnelle"
+   ],
+   [
+    "themes",
+    "Sciences de l'environnement",
+    "Sciences environnementales"
+   ],
+   [
+    "themes",
+    "Oscillations de neutrinos",
+    "Oscillations des neutrinos"
+   ],
+   [
+    "themes",
+    "Égalité des genres",
+    "Égalité"
+   ]
+  ],
+  "different": [
+   [
+    "offre_etudes",
+    "Bachelor",
+    "Master"
+   ],
+   [
+    "offre_etudes",
+    "Master",
+    "Doctorat"
+   ],
+   [
+    "offre_etudes",
+    "Minor",
+    "Major"
+   ],
+   [
+    "offre_etudes",
+    "Doctorat",
+    "Habilitation"
+   ],
+   [
+    "organisation",
+    "MNF",
+    "Wirtschaftswissenschaftliche Fakultät"
+   ],
+   [
+    "organisation",
+    "Institut für Mathematik",
+    "Institut für Chemie"
+   ],
+   [
+    "organisation",
+    "Université de Zurich",
+    "ETH Zürich"
+   ],
+   [
+    "organisation",
+    "Université de Zurich",
+    "MNF"
+   ],
+   [
+    "organisation",
+    "Universität Basel",
+    "Universität Zürich"
+   ],
+   [
+    "organisation",
+    "Institut für Neuroinformatik",
+    "Institut für Neuropathologie"
+   ],
+   [
+    "organisation",
+    "Dekanat",
+    "MNF"
+   ],
+   [
+    "organisation",
+    "Institut für Evolutionsbiologie und Umweltwissenschaften",
+    "Institut of Systematic and Evolutionary Botany"
+   ],
+   [
+    "publics",
+    "Étudiants",
+    "Chercheurs"
+   ],
+   [
+    "publics",
+    "Étudiants",
+    "Grand public"
+   ],
+   [
+    "publics",
+    "Professeurs",
+    "Personnel"
+   ],
+   [
+    "publics",
+    "Candidats au Doctorat",
+    "Étudiants de Master"
+   ],
+   [
+    "types_document",
+    "Actualité",
+    "Règlement"
+   ],
+   [
+    "types_document",
+    "Biographie",
+    "Article"
+   ],
+   [
+    "types_document",
+    "Offre d'emploi",
+    "Règlement"
+   ],
+   [
+    "types_document",
+    "Guide",
+    "Événement"
+   ],
+   [
+    "themes",
+    "Biologie",
+    "Chimie"
+   ],
+   [
+    "themes",
+    "Biologie",
+    "Physique"
+   ],
+   [
+    "themes",
+    "Astronomie",
+    "Biologie"
+   ],
+   [
+    "themes",
+    "Génétique",
+    "Écologie"
+   ],
+   [
+    "themes",
+    "Botanique",
+    "Zoologie"
+   ],
+   [
+    "themes",
+    "Admission",
+    "Inscription au semestre"
+   ],
+   [
+    "themes",
+    "Géologie",
+    "Géographie"
+   ],
+   [
+    "themes",
+    "Mathématiques",
+    "Physique"
+   ],
+   [
+    "themes",
+    "Durabilité",
+    "Biodiversité"
+   ],
+   [
+    "themes",
+    "Éthique",
+    "Intelligence artificielle"
+   ],
+   [
+    "themes",
+    "Examens en ligne",
+    "Recours"
+   ],
+   [
+    "themes",
+    "Immunologie",
+    "Neurosciences"
+   ],
+   [
+    "themes",
+    "Finance quantitative",
+    "Gestion des risques"
+   ],
+   [
+    "themes",
+    "Enseignement",
+    "Recherche"
+   ],
+   [
+    "themes",
+    "Paléontologie",
+    "Biochimie"
+   ]
+  ],
+  "under": {
+   "organisation": {
+    "Institut für Chemie": "mnf|naturwiss|faculte des sciences",
+    "Institut für Evolutionsbiologie und Umweltwissenschaften": "mnf|naturwiss|faculte des sciences",
+    "Institut de Physique": "mnf|naturwiss|faculte des sciences",
+    "Département de Géographie": "mnf|naturwiss|faculte des sciences",
+    "MNF": "faculte|fakultat",
+    "Indian Institute of Science": "partenaire|extern|autre",
+    "American Association for the Advancement of Science (AAAS)": "partenaire|extern|autre|societ|associat",
+    "ETH Zürich": "partenaire|extern|autre|hautes ecoles",
+    "SNSF": "partenaire|extern|autre|financ|encourag",
+    "Universitätsleitung": "direction|uzh|universit|services|gouvern",
+    "Studiendekanat": "decanat|dekanat|facult|service",
+    "UZH Sustainability Team": "service|uzh|universit|durab|central"
+   },
+   "publics": {
+    "Étudiants de Master": "etudiant",
+    "Étudiants doctorants": "doctor",
+    "Professeurs de la MNF": "prof|personnel|enseign|corps",
+    "Futurs étudiants": "candidat|futur|interess",
+    "Candidats Master": "candidat|futur",
+    "Enseignants": "enseign|personnel|corps",
+    "Jeunes chercheurs": "cherch",
+    "Touristes": "public|visit",
+    "Membres de la commission de promotion": "membre|commission|organe|personnel|interne|communaute"
+   },
+   "types_document": {
+    "Catalogue de modules": "catalog|offre|etude|programme|liste",
+    "Directives": "regle|norm|jurid|officiel|directive",
+    "Annexe au règlement": "regle|norm|jurid|officiel",
+    "Article scientifique": "article|publi|contenu|texte|actualit",
+    "Atelier": "evenement|activit|manifest|agenda",
+    "Conférence": "evenement|manifest|activit|agenda",
+    "Biographie": "personne|portrait|biogr|profil",
+    "Offre d'emploi": "emploi|annonce|offre",
+    "Calendrier des cours": "calendr|agenda|horaire|planif"
+   },
+   "offre_etudes": {
+    "Minor": "major|minor|program|structure|branche",
+    "Fast-Track": "doctor|master|program|parcours|structure|forme"
+   },
+   "themes": {
+    "Photosynthèse et vision": "biolog|vivant|vie\\b|animal|plante",
+    "Biologie des lémuriens": "biolog|vivant|vie\\b|animal|plante",
+    "Comportements animaux": "biolog|vivant|vie\\b|animal|plante",
+    "Suivi des mércats": "biolog|vivant|vie\\b|animal|plante",
+    "Fragilaria crotonensis": "biolog|vivant|vie\\b|animal|plante",
+    "Phytoplancton": "biolog|vivant|vie\\b|animal|plante",
+    "Génétique": "biolog|vivant|vie\\b|animal|plante",
+    "Cristallisation protéique": "biolog|vivant|vie\\b|animal|plante|chim",
+    "Résistance des plantes": "biolog|vivant|vie\\b|animal|plante|agri",
+    "Immunologie": "biolog|vivant|vie\\b|animal|plante|medec|sante|clinique|biomed",
+    "Histologie du côlon": "biolog|vivant|vie\\b|animal|plante|medec|sante|clinique|biomed",
+    "Microscopie multispectrale": "biolog|vivant|vie\\b|animal|plante|recherche|scientifi|medec|sante|clinique|biomed",
+    "Bosons": "physique|astro",
+    "Quarks": "physique|astro",
+    "Antimatière": "physique|astro",
+    "Matière noire": "physique|astro",
+    "Exoplanètes": "physique|astro",
+    "Supraconductivité": "physique|astro",
+    "Chambre à brouillard": "physique|astro",
+    "Théorie atomique": "physique|astro",
+    "Univers": "physique|astro",
+    "Volcanisme": "geo|terre|environ",
+    "Sédimentologie": "geo|terre|environ",
+    "Hydrologie": "geo|terre|environ",
+    "Cartographie": "geo|terre|environ",
+    "Solfatare": "geo|terre|environ",
+    "Climatologie et glaciers": "geo|terre|environ",
+    "Paysages arctiques": "geo|terre|environ|natur",
+    "Réduction des émissions": "durab|environ|climat",
+    "Changement climatique": "durab|environ|climat|geo|terre|environ",
+    "Perte d'habitat": "durab|environ|climat|biolog|vivant|vie\\b|animal|plante",
+    "Synthèse de molécules": "chim",
+    "Chimie organique": "chim",
+    "Mesure du pH": "chim|labo",
+    "Chou rouge": "chim|labo|experi|biolog",
+    "Théorie des graphes": "math|statisti|informati|donnees|calcul",
+    "Machine Learning": "math|statisti|informati|donnees|calcul",
+    "Algorithmes": "math|statisti|informati|donnees|calcul",
+    "Programmation": "math|statisti|informati|donnees|calcul",
+    "Biostatistique": "math|statisti|informati|donnees|calcul|medec|sante|clinique|biomed",
+    "Bases de données": "math|statisti|informati|donnees|calcul",
+    "Épidémiologie": "medec|sante|clinique|biomed",
+    "Santé publique": "medec|sante|clinique|biomed",
+    "Biologie du cancer": "medec|sante|clinique|biomed|biolog|vivant|vie\\b|animal|plante",
+    "Traduction clinique": "medec|sante|clinique|biomed",
+    "Sciences du cerveau": "neuro|cerveau",
+    "Technologie neuronale": "neuro|cerveau",
+    "Caractérisation des troubles mentaux": "medec|sante|clinique|biomed|neuro|cerveau",
+    "Gestion des risques": "econom|finance|gestion|entrepr",
+    "Marchés financiers": "econom|finance|gestion|entrepr",
+    "Entrepreneuriat": "econom|finance|gestion|entrepr|carriere|emploi|professi|personnel|travail|innov",
+    "Industrie pharmaceutique": "econom|finance|gestion|entrepr|medec|sante|clinique|biomed|indus|innov",
+    "Examens en ligne": "examen|evaluation|prestation|diplome|notation|etude|enseign|formation|curs|academi",
+    "Reprise d'examen": "examen|evaluation|prestation|diplome|notation",
+    "Règles de notation": "examen|evaluation|prestation|diplome|notation",
+    "Mémoire de Master": "examen|evaluation|prestation|diplome|notation|etude|enseign|formation|curs|academi|travail",
+    "Soutenance de thèse": "doctor|these|examen|evaluation|prestation|diplome|notation",
+    "Combinaison Major/Minor": "etude|enseign|formation|curs|academi",
+    "Planification des modules": "etude|enseign|formation|curs|academi",
+    "Crédits ECTS": "etude|enseign|formation|curs|academi|examen|evaluation|prestation|diplome|notation",
+    "Admission Master": "admission|inscription|immatric|administration|formalit",
+    "Délais d'admission": "admission|inscription|immatric|administration|formalit",
+    "Réservation de modules": "etude|enseign|formation|curs|academi|admission|inscription|immatric|administration|formalit",
+    "Comité doctoral": "doctor",
+    "Conciliation sport-études": "etude|enseign|formation|curs|academi|vie |campus|service|social|bien-etre|sport|logement|egalit",
+    "Absence maladie": "etude|enseign|formation|curs|academi|examen|evaluation|prestation|diplome|notation|admission|inscription|immatric|administration|formalit",
+    "Procédure d'habilitation": "gouvern|organis|administ|personnel|professeur|carriere|reglement|employ",
+    "Promotion des professeurs": "gouvern|organis|administ|personnel|professeur|carriere|reglement|employ",
+    "Conflits d'intérêts": "gouvern|organis|administ|personnel|professeur|carriere|reglement|employ|ethi|integrit",
+    "Assemblée de la Faculté": "gouvern|organis|administ|personnel|professeur|carriere|reglement|employ",
+    "Conditions de réemploi": "gouvern|organis|administ|personnel|professeur|carriere|reglement|employ",
+    "Durée des contrats": "gouvern|organis|administ|personnel|professeur|carriere|reglement|employ",
+    "Processus de recrutement": "gouvern|organis|administ|personnel|professeur|carriere|reglement|employ",
+    "Biais de genre": "egalite|diversit|inclusion|genre",
+    "Prévention de la discrimination": "egalite|diversit|inclusion|genre",
+    "Leadership féminin": "egalite|diversit|inclusion|genre|carriere|emploi|professi|personnel|travail",
+    "Défis de carrière": "carriere|emploi|professi|personnel|travail",
+    "Réseautage professionnel": "carriere|emploi|professi|personnel|travail",
+    "Prix académiques": "prix|distinct|reconnaiss|honneur",
+    "Campus Irchel": "campus|lieu|infrastr|batiment",
+    "Localisations des bâtiments": "campus|lieu|infrastr|batiment",
+    "Service civil": "service|milit|etude|enseign|formation|curs|academi|admission|inscription|immatric|administration|formalit",
+    "Droits d'auteur": "droit|jurid|legal|ethi|integrit",
+    "Protection des données": "droit|jurid|legal|protec|donnees|infor",
+    "Minor Days": "event|evenement|manifest|etude|enseign|formation|curs|academi",
+    "Exposition de posters": "evenement|manifest|commun|recherche|scientifi",
+    "Financement tiers": "financ|recherche|scientifi"
+   }
+  }
+ },
+ "students": {
+  "same": [
+   [
+    "organisation",
+    "Université de Zurich",
+    "UZH",
+    "Universität Zürich"
+   ],
+   [
+    "organisation",
+    "Faculté de Droit",
+    "Rechtswissenschaftliche Fakultät",
+    "Faculté des sciences juridiques"
+   ],
+   [
+    "organisation",
+    "Faculté des sciences économiques",
+    "Wirtschaftswissenschaftliche Fakultät",
+    "Faculté d'Économie"
+   ],
+   [
+    "organisation",
+    "Faculté Vétérinaire",
+    "Faculté de Médecine Vétérinaire",
+    "Faculté Vétisusse"
+   ],
+   [
+    "organisation",
+    "Faculté Philosophique",
+    "Philosophische Fakultät"
+   ],
+   [
+    "organisation",
+    "Faculté Théologique et des Sciences Religieuses",
+    "Faculté de Théologie",
+    "Faculté de Théologie et de la Religion"
+   ],
+   [
+    "organisation",
+    "Universitätsbibliothek",
+    "Bibliothèque Universitaire",
+    "Bibliothèque Universitaire (UB)",
+    "University Library Zurich"
+   ],
+   [
+    "organisation",
+    "VSUZH",
+    "Association étudiante VSUZH"
+   ],
+   [
+    "organisation",
+    "ETH Zurich",
+    "ETH"
+   ],
+   [
+    "organisation",
+    "Zentralbibliothek",
+    "Bibliothèque Centrale"
+   ],
+   [
+    "organisation",
+    "Student Administration Office",
+    "Bureau de l'administration des étudiants",
+    "University of Zurich Student Administration Office"
+   ],
+   [
+    "organisation",
+    "Centrale Studienberatung",
+    "Student Advisory Services"
+   ],
+   [
+    "organisation",
+    "Abteilung Studierende",
+    "Département Étudiants",
+    "Bureau des affaires étudiantes",
+    "Office of Student Affairs"
+   ],
+   [
+    "organisation",
+    "Fachstelle Studium und Behinderung",
+    "Disability Office"
+   ],
+   [
+    "organisation",
+    "Kanzlei",
+    "Chancellerie"
+   ],
+   [
+    "organisation",
+    "School for Transdisciplinary Studies",
+    "École des Études Transdisciplinaires (STS)"
+   ],
+   [
+    "publics",
+    "Candidats au doctorat",
+    "Candidats aux études doctorales"
+   ],
+   [
+    "publics",
+    "Membres de l'UZH",
+    "Membres de l'université",
+    "Tous les membres de l'université"
+   ],
+   [
+    "publics",
+    "Grand public",
+    "Public en général"
+   ],
+   [
+    "types_document",
+    "FAQ",
+    "Foire Aux Questions"
+   ],
+   [
+    "offre_etudes",
+    "Licentiate",
+    "Licence"
+   ],
+   [
+    "themes",
+    "Exmatriculation",
+    "Exmatrikulation"
+   ],
+   [
+    "themes",
+    "Carte UZH",
+    "Carte étudiante"
+   ],
+   [
+    "themes",
+    "Sports",
+    "Cours sportifs"
+   ],
+   [
+    "themes",
+    "Compensation des désavantages",
+    "Compensation des inconvénients"
+   ],
+   [
+    "themes",
+    "Frais de semestre",
+    "Frais semestriels",
+    "Frais de scolarité"
+   ],
+   [
+    "themes",
+    "Diplômes",
+    "Diplômes académiques"
+   ],
+   [
+    "themes",
+    "Congé",
+    "Congé d'absence"
+   ],
+   [
+    "themes",
+    "Durabilité",
+    "Développement durable"
+   ],
+   [
+    "themes",
+    "Neutralité climatique",
+    "Neutralité carbone"
+   ],
+   [
+    "themes",
+    "Navette",
+    "Navette gratuite"
+   ],
+   [
+    "themes",
+    "Organisations étudiantes",
+    "Associations étudiantes"
+   ],
+   [
+    "themes",
+    "Logement",
+    "Hébergement"
+   ],
+   [
+    "themes",
+    "Changement de cursus",
+    "Changement de programme"
+   ],
+   [
+    "themes",
+    "Réservation de modules",
+    "Booking of modules"
+   ]
+  ],
+  "different": [
+   [
+    "offre_etudes",
+    "Bachelor",
+    "Master"
+   ],
+   [
+    "offre_etudes",
+    "Master",
+    "Doctorat"
+   ],
+   [
+    "offre_etudes",
+    "Master",
+    "Formation continue"
+   ],
+   [
+    "organisation",
+    "Faculté de Médecine",
+    "Faculté de Droit"
+   ],
+   [
+    "organisation",
+    "Université de Zurich",
+    "Faculté de Médecine"
+   ],
+   [
+    "organisation",
+    "Faculté de Médecine",
+    "Faculté Vétérinaire"
+   ],
+   [
+    "organisation",
+    "ETH Zurich",
+    "Université de Zurich"
+   ],
+   [
+    "organisation",
+    "ZHAW",
+    "ZHdK"
+   ],
+   [
+    "organisation",
+    "Zentralbibliothek",
+    "Universitätsbibliothek"
+   ],
+   [
+    "organisation",
+    "VSUZH",
+    "Diplombüro"
+   ],
+   [
+    "organisation",
+    "Language Center",
+    "Admissions Office"
+   ],
+   [
+    "organisation",
+    "Campus Oerlikon",
+    "Campus Schlieren"
+   ],
+   [
+    "publics",
+    "Étudiants",
+    "Personnel"
+   ],
+   [
+    "publics",
+    "Nouveaux étudiants",
+    "Anciens élèves"
+   ],
+   [
+    "publics",
+    "Auditeurs",
+    "Visiteurs"
+   ],
+   [
+    "types_document",
+    "Formulaire",
+    "FAQ"
+   ],
+   [
+    "types_document",
+    "Règlement",
+    "Information"
+   ],
+   [
+    "types_document",
+    "Carte du campus",
+    "Calendrier"
+   ],
+   [
+    "types_document",
+    "Offre d'emploi",
+    "Actualité"
+   ],
+   [
+    "themes",
+    "Admission",
+    "Exmatriculation"
+   ],
+   [
+    "themes",
+    "Inscription",
+    "Admission"
+   ],
+   [
+    "themes",
+    "Bourses",
+    "Frais de semestre"
+   ],
+   [
+    "themes",
+    "Logement",
+    "Sports"
+   ],
+   [
+    "themes",
+    "Service militaire",
+    "Service civil"
+   ],
+   [
+    "themes",
+    "Examens",
+    "Réservation de modules"
+   ],
+   [
+    "themes",
+    "Santé mentale",
+    "Assurance maladie"
+   ],
+   [
+    "themes",
+    "Relevé de notes",
+    "Carte UZH"
+   ],
+   [
+    "themes",
+    "Harcèlement sexuel",
+    "Accessibilité"
+   ],
+   [
+    "themes",
+    "Campus Irchel",
+    "Campus Oerlikon"
+   ],
+   [
+    "themes",
+    "Annulation de modules",
+    "Réservation de modules"
+   ],
+   [
+    "themes",
+    "Crédits ECTS",
+    "Diplômes"
+   ],
+   [
+    "themes",
+    "Mentorat",
+    "Logement"
+   ]
+  ],
+  "under": {
+   "organisation": {
+    "Faculté de Médecine": "faculte|fakult",
+    "Career Services de l'UZH": "service|central|etudiant",
+    "Housing Office of University / ETH Zurich": "service|central|logement|partenaire|extern",
+    "Academic Sports Association Zurich (ASVZ)": "sport|partenaire|extern|associat|service",
+    "ZHAW": "partenaire|extern|autre|ecole",
+    "Student Housing Cooperative (WOKO)": "partenaire|extern|logement|autre|associat",
+    "Association étudiante": "associat|organis|etudiant",
+    "Academic Alpine Club Zurich AACZ": "associat|club|partenaire|extern|sport",
+    "Language Center": "service|central|centre",
+    "Sustainability Hub": "service|central|durab|uzh"
+   },
+   "publics": {
+    "Nouveaux étudiants": "etudiant",
+    "Étudiants internationaux": "etudiant",
+    "Nouveaux étudiants en Master": "etudiant",
+    "Étudiants avec handicaps ou maladies chroniques": "etudiant",
+    "Candidats étrangers": "candidat|futur",
+    "Collaborateurs universitaires": "personnel|collab|employ",
+    "Anciens élèves": "alumni|ancien|diplom",
+    "Visiteurs": "public|visit|extern"
+   },
+   "types_document": {
+    "Carte du campus": "plan|carte",
+    "Procédure d'admission": "procedure|guide|demarche|instruc|mode",
+    "Symposium": "evenement|manifest|agenda",
+    "Information sur les locaux": "informa",
+    "Délais": "calend|delai|agenda|horaire|informa",
+    "Demande de congé": "formulaire|demande"
+   },
+   "offre_etudes": {
+    "Diplôme d'Enseignement": "enseign|diplome|formation",
+    "Première année": "bachelor|annee|assessment|parcours|niveau|structure"
+   },
+   "themes": {
+    "Bourses d'études": "financ|bourse|frais|cout|taxe",
+    "Paiement des frais": "financ|bourse|frais|cout|taxe|admission|inscription|immatric|administration|formalit",
+    "Remboursement": "financ|bourse|frais|cout|taxe|admission|inscription|immatric|administration|formalit",
+    "Logement abordable": "logement|vie |service|campus",
+    "Conseils pour trouver un appartement": "logement|vie |service|campus",
+    "Activités sportives": "sport|vie |campus|service|social|bien-etre|sport|logement",
+    "Fitness": "sport|vie |campus|service|social|bien-etre|sport|logement",
+    "Gestion du stress": "sante|bien|soutien|conseil|apprent",
+    "Soutien psychologique": "sante|bien|soutien|conseil",
+    "Assurance maladie": "assur|social|vie |campus|service|social|bien-etre|sport|logement|financ|bourse|frais|cout|taxe",
+    "Harcèlement sexuel": "protec|egalit|harc|integrit|discrim|soutien|conseil|egalite|diversit|inclusion|genre",
+    "Soutien aux personnes LGBTQIA+": "egalite|diversit|inclusion|genre",
+    "Déficiences spécifiques": "egalite|diversit|inclusion|genre|handicap|access",
+    "Campus Irchel": "campus|lieu|infrastr",
+    "Connexion des campus": "campus|lieu|transp",
+    "Navette gratuite": "transp|campus|mobil",
+    "Plan du campus": "campus|lieu",
+    "Services bibliothèques": "bibli|service|ressour",
+    "Emprunt": "bibli|ressour",
+    "Catalogue de cours": "etude|enseign|formation|curs|academi",
+    "Niveau C1": "langue",
+    "Certificat de langue": "langue",
+    "Exmatriculation": "admission|inscription|immatric|administration|formalit|etude|enseign|formation|curs|academi",
+    "Relevé de notes": "examen|evaluation|prestation|diplome|notation|admission|inscription|immatric|administration|formalit|attest|document",
+    "Attestations": "attest|document|admission|inscription|immatric|administration|formalit",
+    "Vérification des diplômes": "examen|evaluation|prestation|diplome|notation|attest|document|admission|inscription|immatric|administration|formalit",
+    "Inscription à la thèse": "doctor|these",
+    "Admission doctorale": "doctor|admiss",
+    "Mobilité suisse": "mobil|internat|echange",
+    "Échange universitaire": "mobil|internat|echange",
+    "Étudiants d'échange": "mobil|internat|echange",
+    "Neutralité climatique": "durab|environ|climat",
+    "Opérations durables": "durab|environ|climat",
+    "Procrastination": "apprent|etude|conseil|method",
+    "Techniques d'apprentissage": "apprent|etude|method",
+    "Gestion du temps": "apprent|etude|method|conseil",
+    "Recherche d'emploi": "carriere|emploi|professi|personnel|travail",
+    "Stages": "carriere|emploi|professi|personnel|travail",
+    "Emplois étudiants": "carriere|emploi|professi|personnel|travail",
+    "Identité de genre": "egalite|diversit|inclusion|genre|admission|inscription|immatric|administration|formalit",
+    "Signalement des irrégularités": "droit|jurid|protec|integrit|legal|gouv|egalite|diversit|inclusion|genre",
+    "Protection des données": "droit|jurid|legal|protec|donnees|inform",
+    "Service militaire": "milit|service|admission|inscription|immatric|administration|formalit|etude|enseign|formation|curs|academi",
+    "Calendrier des cours": "calend|etude|enseign|formation|curs|academi",
+    "Portail Étudiant": "inform|numer|outil|service",
+    "Application UZH": "inform|numer|outil|service",
+    "Support technique": "inform|numer|outil|service|technique",
+    "Prérequis académiques": "etude|enseign|formation|curs|academi|admission|inscription|immatric|administration|formalit",
+    "Attribution des crédits ECTS": "etude|enseign|formation|curs|academi|examen|evaluation|prestation|diplome|notation",
+    "Informatique économique": "inform|econom|discipl|science",
+    "Géographie": "geo|science|discipl",
+    "Médecine vétérinaire": "medec|sante|clinique|biomed|veter",
+    "Associations étudiantes": "associat|vie |engag|particip"
+   }
+  }
+ },
+ "grc": {
+  "same": [
+   [
+    "organisation",
+    "Faculté Théologique et des Sciences Religieuses (TRF)",
+    "Faculté de Théologie et de l'Étude de la Religion"
+   ],
+   [
+    "organisation",
+    "Graduate Campus (GRC)",
+    "Graduate Campus für Early Career Researchers",
+    "Graduate Campus de l'Université de Zurich"
+   ],
+   [
+    "organisation",
+    "Stiftung Mercator Schweiz",
+    "Mercator Foundation Switzerland"
+   ],
+   [
+    "organisation",
+    "Abteilung Égalité, Diversité, Inclusion (EDI)",
+    "UZH Equality, Diversity, Inclusion (EDI)"
+   ],
+   [
+    "organisation",
+    "University College Dublin",
+    "Université de Dublin"
+   ],
+   [
+    "organisation",
+    "Université de Fribourg",
+    "Universität Freiburg i. Ue"
+   ],
+   [
+    "organisation",
+    "KU Leuven Institutes for the Future",
+    "KU Leuven Institute for the Future Program (Draft)"
+   ],
+   [
+    "organisation",
+    "Faculté des Affaires, Économie et Informatique",
+    "Faculté des Sciences Économiques (WWF)"
+   ],
+   [
+    "organisation",
+    "Institut für Anthropologie et Sciences Culturelles",
+    "Département d'Anthropologie sociale et études culturelles",
+    "ISEK – Social and Cultural Anthropology"
+   ],
+   [
+    "publics",
+    "Chercheurs postdoctoraux",
+    "Chercheurs post-doctoraux",
+    "Chercheurs postdoctorants",
+    "Chercheurs en postdoctorat"
+   ],
+   [
+    "publics",
+    "Chercheurs doctoraux",
+    "Chercheurs doctoraux de l'UZH"
+   ],
+   [
+    "publics",
+    "Chercheurs juniors",
+    "Chercheurs en début de carrière"
+   ],
+   [
+    "types_document",
+    "Curriculum Vita",
+    "Curriculum vitae"
+   ],
+   [
+    "types_document",
+    "Appel à subvention",
+    "Appel à candidatures"
+   ],
+   [
+    "offre_etudes",
+    "Postdoctorants",
+    "Recherche post-doctorale"
+   ],
+   [
+    "themes",
+    "Prix Mercator",
+    "Mercator Awards"
+   ],
+   [
+    "themes",
+    "Prix FAN",
+    "FAN Awards"
+   ],
+   [
+    "themes",
+    "Approches transdisciplinaires",
+    "Collaboration transdisciplinaire"
+   ],
+   [
+    "themes",
+    "Compétition de thèse",
+    "3MT®"
+   ],
+   [
+    "themes",
+    "Budgetisation",
+    "Gestion budgétaire"
+   ],
+   [
+    "themes",
+    "Supervision des doctorants",
+    "Encadrement"
+   ],
+   [
+    "themes",
+    "Relations avec les superviseurs",
+    "Relations étudiant-superviseur"
+   ],
+   [
+    "themes",
+    "Qualité",
+    "Garantie de la qualité"
+   ],
+   [
+    "themes",
+    "Parcours de carrière",
+    "Suivi de carrière"
+   ],
+   [
+    "themes",
+    "Visibilité de la recherche",
+    "Visibilité scientifique"
+   ]
+  ],
+  "different": [
+   [
+    "organisation",
+    "Université de Fribourg",
+    "Université de Lausanne"
+   ],
+   [
+    "organisation",
+    "KU Leuven Institutes for the Future",
+    "Université de Dublin"
+   ],
+   [
+    "organisation",
+    "Institut Géographique",
+    "Institut de Droit"
+   ],
+   [
+    "organisation",
+    "Kunsthalle Zürich",
+    "Museum für Gestaltung Zürich"
+   ],
+   [
+    "organisation",
+    "Faculté de Psychologie",
+    "Faculté Médicale (MeF)"
+   ],
+   [
+    "organisation",
+    "Institut de l'Éducation",
+    "Département de Psychologie"
+   ],
+   [
+    "publics",
+    "Chercheurs juniors",
+    "Membres du jury"
+   ],
+   [
+    "publics",
+    "Doctorants du monde entier",
+    "Artistes"
+   ],
+   [
+    "publics",
+    "Paysans",
+    "Artistes"
+   ],
+   [
+    "publics",
+    "Femmes",
+    "Responsables"
+   ],
+   [
+    "types_document",
+    "Enquête",
+    "Galerie d'images"
+   ],
+   [
+    "types_document",
+    "Code de conduite",
+    "Festival"
+   ],
+   [
+    "themes",
+    "Job Shadowing",
+    "Conseils en cas de conflit"
+   ],
+   [
+    "themes",
+    "Immunothérapie",
+    "Droit financier"
+   ],
+   [
+    "themes",
+    "Littérature chinoise",
+    "Politique et religion"
+   ],
+   [
+    "themes",
+    "Prix Mercator",
+    "Prix FAN"
+   ],
+   [
+    "themes",
+    "Médiation",
+    "Supervision des doctorants"
+   ],
+   [
+    "themes",
+    "Esthétique",
+    "Justice"
+   ],
+   [
+    "themes",
+    "Coûts du personnel",
+    "Frais de déplacement"
+   ],
+   [
+    "themes",
+    "Agriculture biologique",
+    "Structure de Cas9"
+   ],
+   [
+    "themes",
+    "Qualité scientifique",
+    "Transparence"
+   ]
+  ],
+  "under": {
+   "organisation": {
+    "Faculté des Sciences Juridiques (RWF)": "faculte|fakultat",
+    "Faculté Médicale (MeF)": "faculte|fakultat",
+    "Institut Géographique": "faculte|fakultat",
+    "Institut de Pathologie et Pathologie Moléculaire": "faculte|fakultat",
+    "Institut Biochimique de l'Université de Zurich": "faculte|fakultat",
+    "Département de Psychologie": "faculte|fakultat",
+    "Institut de l'Éducation": "faculte|fakultat",
+    "Institut de Droit": "faculte|fakultat",
+    "Département d'Administration des Affaires": "faculte|fakultat",
+    "Département de Chimie de l'Université de Zurich": "faculte|fakultat",
+    "Institut de Communication et Recherche sur les Médias": "faculte|fakultat",
+    "Université de Fribourg": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "Università della Svizzera italiana": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "Stiftung Mercator Schweiz": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "KU Leuven Institutes for the Future": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "Una Europa": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "Kunsthalle Zürich": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "League of European Research Universities (LERU)": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "CBM Switzerland": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "University College Dublin": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "UZH Career Services": "service",
+    "Psychologische Beratungsstelle UZH": "service",
+    "UZH Continuing Education": "service",
+    "Open Science Services": "service|biblioth",
+    "Geschäftsstelle du Graduate Campus": "graduate|ecole",
+    "Graduate Campus Research and Grants Office": "graduate|ecole|service",
+    "Association of Academic Mid-Level Faculty (VAUZ)": "associat",
+    "Prorektorat Forschung": "direct|organe|service",
+    "Graduate Campus Board of Directors": "direct|organe|graduate|commission",
+    "Comité d'attribution GRC": "direct|organe|commission|graduate"
+   },
+   "publics": {
+    "Chercheurs postdoctoraux": "postdoc|cherch",
+    "Oberassistants": "postdoc|cherch|releve|enseign|personnel",
+    "Chercheurs doctoraux": "doctor|cherch",
+    "Candidats doctoraux avancés": "doctor",
+    "Public non spécialiste": "public",
+    "Personnel de recherche": "personnel|cherch",
+    "Assistants seniors": "postdoc|releve|cherch|enseign|personnel",
+    "Membres du jury": "membre|commission|expert|profession",
+    "Personnel affilié à l'UZH": "personnel|membre",
+    "Curieux": "public",
+    "Personnel de supervision": "enseign|personnel|prof|cherch|superv"
+   },
+   "types_document": {
+    "Code de conduite": "regle|officiel|directive",
+    "Article académique": "article|publi",
+    "Galerie d'images": "image|media|photo|publi",
+    "Festival": "evenement|actual",
+    "Curriculum Vita": "portrait|profil|liste",
+    "Conditions de participation": "regle|officiel|guide|demarch|procedure|appel|inform",
+    "Appel à subvention": "appel|actual|evenement",
+    "Enquête": "rapport|publi|etude|formulaire"
+   },
+   "themes": {
+    "Job Shadowing": "carriere|emploi",
+    "Entretiens de carrière": "carriere|emploi",
+    "Développement professionnel": "carriere|emploi|competence",
+    "Transition professionnelle": "carriere|emploi",
+    "Exploration de carrière": "carriere|emploi",
+    "Parcours de carrière": "carriere|emploi",
+    "Conditions d'emploi": "carriere|emploi|personnel",
+    "Relations avec les superviseurs": "doctor|conseil|soutien",
+    "Trouver un superviseur": "doctor",
+    "Organisation du projet doctoral": "doctor",
+    "Supervision des doctorants": "doctor",
+    "Changement de superviseur": "doctor",
+    "Exigences de la promotion": "doctor|profess|diplome",
+    "Éducation doctorale": "doctor",
+    "Développement des programmes de doctorat": "doctor|qualit",
+    "Médiation": "conseil|soutien|conflit|droit",
+    "Prévention des conflits": "conseil|soutien|conflit|droit|discrim|personnel",
+    "Coaching par les pairs": "conseil|soutien|coach|mentor|carriere|emploi",
+    "Prix Mercator": "prix",
+    "Prix FAN": "prix",
+    "Prix du Public": "prix",
+    "Remise de prix": "prix|evenement",
+    "Compétitions 3MT": "communic|prix|evenement|doctor",
+    "Subventions de voyage": "financ",
+    "Coûts du personnel": "financ|budget|personnel",
+    "Budgetisation": "financ|budget",
+    "Frais de déplacement": "financ|frais|budget",
+    "Coûts de publication": "financ|budget|publi",
+    "Immunothérapie": "medec|sante|immun",
+    "Angiogenèse": "medec|biolog|sante",
+    "Structure de Cas9": "biolog|chim",
+    "Ingénierie du génome": "biolog",
+    "Résistances antimicrobiennes": "sante|medec",
+    "Systèmes de santé": "sante|medec",
+    "Sciences cliniques": "medec|sante",
+    "Éthique biomédicale": "ethi|medec",
+    "Effets secondaires": "medec|sante",
+    "Droit financier": "droit|financ",
+    "Droit et commerce": "droit|econom",
+    "Algorithmes réglementaires": "droit|inform|intellig|regl",
+    "Efficacité des marchés": "econom|financ",
+    "Analyse financière": "financ|econom",
+    "Prévision du marché": "financ|econom",
+    "Argent": "financ|econom|social",
+    "Littérature chinoise": "litter|langue",
+    "Politique et religion": "politi|relig",
+    "Esthétique": "art|philos",
+    "Pratiques religieuses non-chrétiennes": "relig|theolog",
+    "Spiritualité alternative": "relig|theolog",
+    "Critique historique": "hist",
+    "Psychologie des médias": "psycho|media",
+    "Promotion des médias à l'école": "media|educ",
+    "Art et pratique artistique": "art",
+    "Cultures du savoir": "cultur|social|histoire|anthro|philos|humain|recherche",
+    "Technologie agricole": "botan|agri|biolog|environ|indus|techn",
+    "Agriculture biologique": "botan|agri|biolog|environ|durab",
+    "Recherche géographique": "geogr",
+    "Traduction automatique": "intell|inform|langue",
+    "Mobile Internet": "inform|numer|techn|media",
+    "Astrophysique et Cosmologie": "astro",
+    "Objectifs de Développement Durable": "durab",
+    "Approches transdisciplinaires": "interdis|transdis",
+    "Recherche appliquée": "recherche",
+    "Politique de recherche": "recherche|gouvern|organis|direct|qualit",
+    "Garantie de la qualité": "qualit",
+    "Évaluation des programmes": "qualit|evalu",
+    "Intégrité": "integr|ethi",
+    "Réseau international": "reseau|internat",
+    "Compétences en anglais": "langue",
+    "Frais": "frais"
+   }
+  }
+ },
+ "int": {
+  "same": [
+   [
+    "organisation",
+    "Abteilung Global Student Experience",
+    "Département Global Student Experience",
+    "GSE",
+    "Global Student Experience (GSE)"
+   ],
+   [
+    "organisation",
+    "Sprachenzentrum de l'UZH",
+    "ETH/UZH Sprachenzentrum",
+    "Centre linguistique de l'UZH et de l'ETH Zurich"
+   ],
+   [
+    "organisation",
+    "Swiss-European Mobility Programme",
+    "SEMP",
+    "Programme de Mobilité Suisse-Européenne (SEMP)"
+   ],
+   [
+    "organisation",
+    "Kompetenzzentrum Menschenrechte der Universität Zürich",
+    "Centre pour les droits humains"
+   ],
+   [
+    "organisation",
+    "Powercoders",
+    "Powercoders.org",
+    "Programme Powercoders"
+   ],
+   [
+    "organisation",
+    "Scholars at Risk",
+    "Scholars at Risk (SAR)"
+   ],
+   [
+    "organisation",
+    "Swiss Institute for Foreign Affairs",
+    "Schweizerisches Institut für Auslandforschung (SIAF)"
+   ],
+   [
+    "organisation",
+    "Eidgenössische Stipendienkommission",
+    "Commission fédérale pour les bourses"
+   ],
+   [
+    "organisation",
+    "Geschäftsstelle Explore",
+    "Explore"
+   ],
+   [
+    "organisation",
+    "NCBI",
+    "NCBI Schweiz"
+   ],
+   [
+    "organisation",
+    "Zulassungsstelle UZH",
+    "Admissions Office"
+   ],
+   [
+    "organisation",
+    "Abteilung Sicherheit und Umwelt",
+    "Safety, Security and Environment"
+   ],
+   [
+    "publics",
+    "Personnes réfugiées",
+    "Personnes réfugiées et migrantes",
+    "Réfugiés"
+   ],
+   [
+    "publics",
+    "Femmes réfugiées",
+    "Femmes migrantes et réfugiées"
+   ],
+   [
+    "publics",
+    "Personnel de l'Université de Zurich",
+    "Personnel"
+   ],
+   [
+    "publics",
+    "Étudiants échangeants",
+    "Échange étudiants"
+   ],
+   [
+    "themes",
+    "Cours d'allemand",
+    "Cours de langue allemande",
+    "Formation en allemand"
+   ],
+   [
+    "themes",
+    "Programme Explore",
+    "Explore"
+   ],
+   [
+    "themes",
+    "Soutien aux réfugiés",
+    "Aide aux réfugiés"
+   ],
+   [
+    "themes",
+    "Marché du travail suisse",
+    "Marché de l'emploi suisse"
+   ],
+   [
+    "themes",
+    "Orientation universitaire",
+    "Orientation académique"
+   ],
+   [
+    "themes",
+    "Visa et permis de séjour",
+    "Procédure de visa"
+   ],
+   [
+    "themes",
+    "Aide financière",
+    "Subvention financière"
+   ],
+   [
+    "themes",
+    "Mobilité internationale",
+    "Mobilité"
+   ],
+   [
+    "themes",
+    "Accès à l'enseignement supérieur",
+    "Accès à l'université"
+   ],
+   [
+    "themes",
+    "Intégration professionnelle",
+    "Insertion professionnelle IT"
+   ]
+  ],
+  "different": [
+   [
+    "organisation",
+    "UNHCR",
+    "NCBI"
+   ],
+   [
+    "organisation",
+    "Powercoders",
+    "Explore"
+   ],
+   [
+    "organisation",
+    "UZH Mensen",
+    "Zulassungsstelle UZH"
+   ],
+   [
+    "organisation",
+    "Swissuniversities",
+    "Commission Européenne"
+   ],
+   [
+    "organisation",
+    "Département Juridique",
+    "Bureau du handicap"
+   ],
+   [
+    "organisation",
+    "SRK Kanton Zürich",
+    "HEKS MosaiQ"
+   ],
+   [
+    "publics",
+    "Boursiers",
+    "Migrants"
+   ],
+   [
+    "publics",
+    "Philanthropes",
+    "Décideurs"
+   ],
+   [
+    "publics",
+    "Personnel enseignant",
+    "Personnel administratif et technique"
+   ],
+   [
+    "publics",
+    "Universités partenaires",
+    "Artistes"
+   ],
+   [
+    "types_document",
+    "Factsheet",
+    "Campagne"
+   ],
+   [
+    "types_document",
+    "Accord",
+    "Candidature"
+   ],
+   [
+    "themes",
+    "Liberté académique",
+    "Droit international humanitaire"
+   ],
+   [
+    "themes",
+    "Recyclage",
+    "Alimentation"
+   ],
+   [
+    "themes",
+    "Rhétorique",
+    "Lobbying"
+   ],
+   [
+    "themes",
+    "Programme Explore",
+    "Programme Powercoders"
+   ],
+   [
+    "themes",
+    "Accord d'apprentissage",
+    "Système ECTS"
+   ],
+   [
+    "themes",
+    "Langues minoritaires",
+    "Cours d'allemand"
+   ],
+   [
+    "themes",
+    "Coronavirus",
+    "Visa et permis de séjour"
+   ],
+   [
+    "themes",
+    "Crimes de guerre",
+    "Politique migratoire"
+   ],
+   [
+    "themes",
+    "Rwanda",
+    "Japon"
+   ]
+  ],
+  "under": {
+   "organisation": {
+    "Abteilung Global Student Experience": "service|internat",
+    "Informatikdienste der Universität": "service|inform",
+    "Sprachenzentrum de l'UZH": "service|langue",
+    "Zulassungsstelle UZH": "service|admiss",
+    "Département Juridique": "service|jurid",
+    "Bureau du handicap": "service|handicap",
+    "UZH Mensen": "service|central",
+    "Service des affaires mondiales": "service|internat",
+    "Abteilung Sicherheit und Umwelt": "service|secur",
+    "Faculté des Affaires, Économie et Informatique": "faculte|fakultat",
+    "Faculté des Arts et Sciences Sociales": "faculte|fakultat",
+    "Séminaire des sciences religieuses de l'UZH": "faculte|fakultat",
+    "Institut für Völkerkunde": "faculte|fakultat|institut",
+    "UNHCR": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "Powercoders": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "NCBI": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "HEKS MosaiQ": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "Scholars at Risk": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "Open Society Foundations": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "Swissuniversities": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "Commission Européenne": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "VPOD": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "SRK Kanton Zürich": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "Académies des sciences Schweiz": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "European University Association (EUA)": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat",
+    "Biz Oerlikon": "partenaire|extern|autre|haute|societe|financ|autorite|entrepris|associat|service",
+    "Nccr on the move": "centre|pole|recherche|partenaire|extern",
+    "ESN Zurich": "associat|extern|partenaire",
+    "Kompetenzzentrum Menschenrechte der Universität Zürich": "centre|facult|ecole"
+   },
+   "publics": {
+    "Étudiants entrants": "etudiant",
+    "Personnes réfugiées et migrantes": "refug|migr",
+    "Femmes réfugiées": "refug|migr",
+    "Demandeurs d'asile et réfugiés": "refug|migr",
+    "Doctorants ukrainiens": "doctor|refug",
+    "Personnel enseignant": "enseign|personnel",
+    "Personnel administratif et technique": "personnel",
+    "Citoyens": "public",
+    "Chercheurs menacés": "cherch|refug",
+    "Universités partenaires": "partenaire|profession|institution",
+    "Boursiers": "etudiant|bours|cherch|candid",
+    "Étudiants demandeurs d'asile": "refug|etudiant",
+    "Anciens participants": "alumni|ancien|particip",
+    "Visiteurs du site web": "public",
+    "Décideurs": "profession|public|decid"
+   },
+   "types_document": {
+    "Annonce": "actual|evenem|annonce|inform",
+    "Factsheet": "guide|fiche|inform",
+    "Déclaration de politique": "regle|officiel|princip|politi",
+    "Accord": "regle|officiel|accord|contrat",
+    "Bourse de recherche": "appel|bourse|financ",
+    "Cours en ligne": "cours|enseign",
+    "Campagne": "actual|evenem|campagne|communic"
+   },
+   "themes": {
+    "Mobilité internationale": "mobil|echange|internat",
+    "Procédure de visa": "visa|assur|droit|sejour|admin|mobil|admiss",
+    "Permis de travail": "visa|assur|droit|sejour|emploi|carriere|personnel",
+    "Conventions d'échange": "mobil|echange|internat",
+    "Accord d'apprentissage": "mobil|echange|internat|credit|module",
+    "Mobilité européenne": "mobil|echange|internat",
+    "Séminaires d'été": "mobil|echange|internat|module|cours|etude|event|evenem",
+    "Soutien aux réfugiés": "refug|migra|diversit|egalit",
+    "Programme pour réfugiés": "refug|migra|diversit|egalit",
+    "Aide aux réfugiés": "refug|migra|diversit|egalit",
+    "Politique migratoire": "refug|migra|diversit|egalit|politi",
+    "Programmes d'intégration": "refug|migra|diversit|egalit|accueil|integr",
+    "Expériences des réfugiés": "refug|migra|diversit|egalit",
+    "Immigration": "refug|migra|diversit|egalit",
+    "Fuite climatique": "refug|migra|diversit|egalit|climat",
+    "Concept de réfugié": "refug|migra|diversit|egalit|droit",
+    "Migration et mobilité": "refug|migra|diversit|egalit|mobil|echange|internat",
+    "Cours d'allemand": "langue",
+    "Développement des compétences linguistiques": "langue",
+    "Langues minoritaires": "langue",
+    "Identité linguistique": "langue",
+    "Système ECTS": "credit",
+    "Sélection de cours": "module|cours",
+    "Prérequis d'échange": "mobil|echange|internat|admiss",
+    "Préparation aux études": "etude|accueil|choix|admiss|refug",
+    "Préparation examens": "examen|apprent",
+    "Formation informatique": "inform|competence|formation",
+    "Aide financière": "financ|bourse|frais",
+    "Montant de la bourse": "financ|bourse|frais",
+    "Aide sociale": "social|assur|soutien|conseil|politi|financ",
+    "Marché du travail suisse": "carriere|emploi",
+    "Insertion professionnelle IT": "carriere|emploi",
+    "Aide à l'emploi": "carriere|emploi",
+    "Orientation professionnelle": "carriere|emploi|choix|orient",
+    "Carrières numériques": "carriere|emploi",
+    "Droit international humanitaire": "droit",
+    "Crimes de guerre": "droit|politi|guerre|hist",
+    "Documentation de la guerre": "politi|hist|guerre",
+    "Liberté académique": "ethi|droit|gouvern|recherche|organis|politi",
+    "Rhétorique": "langue|communic|competence|litter",
+    "Lobbying": "politi",
+    "Débat politique": "politi",
+    "Conflit culturel": "social|cultur|anthrop|politi",
+    "Antiquité": "hist",
+    "Ethnopoétique": "anthrop|litter|langue|cultur|ethno",
+    "Psychologie évolutive": "psycho",
+    "Interventions psychologiques": "psycho|sante",
+    "Recyclage": "durab|environ",
+    "Seconde main": "durab|environ",
+    "Énergie": "durab|environ|climat|physi",
+    "Coronavirus": "sante",
+    "Mesures sanitaires": "sante",
+    "Transformation numérique": "numer|inform",
+    "Maintenance technique": "numer|inform|techn",
+    "Gestion du contenu": "numer|inform|communic|organis",
+    "Processus de candidature": "admiss|candid"
+   }
+  }
+ }
+}

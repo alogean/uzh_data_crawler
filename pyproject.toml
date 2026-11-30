@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "uzh-crawler"
 version = "0.1.0"
-description = "Crawl the UZH web, summarize pages with a local LLM, and assign closed taxonomy tags."
+description = "Crawl the UZH web, summarize and tag pages with local models, and infer a taxonomy from what they say."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -29,6 +29,9 @@ uzh-crawler = "uzh_crawler.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"uzh_crawler.semanticer" = ["*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

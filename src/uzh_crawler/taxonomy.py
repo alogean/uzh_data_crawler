@@ -6,17 +6,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REQUIRED_AXES = ("organisation", "publics", "types_document", "offre_etudes")
-# A retired node stays in the file, so that old tags keep their meaning, but is
-# no longer offered to classification.
+# A retired node stays in the file, so that what used it keeps its meaning.
 DEPRECATED = "deprecated"
 
 
 class TaxonomyError(ValueError):
     """taxonomy.json cannot be loaded or does not match the v1 contract."""
-
-
-class TagValidationError(TaxonomyError):
-    """A tag id is missing, duplicated in the wrong shape, or absent from the taxonomy."""
 
 
 @dataclass(frozen=True)
@@ -38,22 +33,6 @@ class TaxonomyNode:
         return self.labels.get(lang) or self.labels.get("fr") or self.labels.get("en") or self.id
 
 
-@dataclass(frozen=True)
-class Tags:
-    organisation: str
-    publics: tuple[str, ...]
-    types_document: str
-    offre_etudes: tuple[str, ...]
-
-    def as_dict(self) -> dict:
-        return {
-            "organisation": self.organisation,
-            "publics": list(self.publics),
-            "types_document": self.types_document,
-            "offre_etudes": list(self.offre_etudes),
-        }
-
-
 @dataclass
 class Taxonomy:
     schema_version: int
@@ -62,7 +41,7 @@ class Taxonomy:
     source_path: str | None = None
 
     def ids(self, axis_id: str) -> tuple[str, ...]:
-        """The ids classification may use: every node of the axis that is not deprecated."""
+        """Every node of the axis that is not deprecated."""
         self._require_axis(axis_id)
         return tuple(node.id for node in self.axes[axis_id] if node.active)
 
@@ -92,59 +71,6 @@ class Taxonomy:
     def _require_axis(self, axis_id: str) -> None:
         if axis_id not in self.axes:
             raise TaxonomyError(f"unknown axis: {axis_id}")
-
-    def validate_tags(self, raw: dict | None) -> Tags:
-        if not isinstance(raw, dict):
-            raise TagValidationError("tags must be an object")
-        retired = self.retired()
-        organisation = _one_id(
-            raw.get("organisation"), self.id_set("organisation"), "organisation", retired
-        )
-        publics = _many_ids(
-            raw.get("publics"), self.id_set("publics"), "publics", retired, minimum=1
-        )
-        types_document = _one_id(
-            raw.get("types_document"), self.id_set("types_document"), "types_document", retired
-        )
-        offre_etudes = _many_ids(
-            raw.get("offre_etudes", []),
-            self.id_set("offre_etudes"),
-            "offre_etudes",
-            retired,
-            minimum=0,
-        )
-        return Tags(organisation, tuple(publics), types_document, tuple(offre_etudes))
-
-
-def _not_allowed(field: str, value: object, retired: dict[str, tuple[str, ...]]) -> TagValidationError:
-    if isinstance(value, str) and value in retired:
-        replacement = ", ".join(retired[value]) or "no replacement"
-        return TagValidationError(
-            f"{field} id is deprecated: {value} (replaced by {replacement}); classify again"
-        )
-    return TagValidationError(f"{field} id not in taxonomy: {value!r}")
-
-
-def _one_id(value: object, allowed: set[str], field: str, retired: dict) -> str:
-    if not isinstance(value, str) or not value:
-        raise TagValidationError(f"{field} must be a single id")
-    if value not in allowed:
-        raise _not_allowed(field, value, retired)
-    return value
-
-
-def _many_ids(value: object, allowed: set[str], field: str, retired: dict, minimum: int) -> list[str]:
-    if not isinstance(value, list):
-        raise TagValidationError(f"{field} must be a list of ids")
-    seen: list[str] = []
-    for item in value:
-        if not isinstance(item, str) or item not in allowed:
-            raise _not_allowed(field, item, retired)
-        if item not in seen:
-            seen.append(item)
-    if len(seen) < minimum:
-        raise TagValidationError(f"{field} requires at least {minimum} id")
-    return seen
 
 
 def load_taxonomy(path: Path) -> Taxonomy:

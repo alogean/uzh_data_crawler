@@ -1,7 +1,7 @@
 """Scraping: download a URL, keep the original file, and extract its text.
 
 ``files/`` holds the bytes as served. ``raw/`` holds the Markdown extracted
-from them, which is what the summary stage reads.
+from them, which is what the semanticer reads.
 """
 
 from __future__ import annotations
@@ -165,12 +165,12 @@ async def scrape_pages(
         page.error = converted.error
         if converted.length < MIN_USEFUL_CHARS:
             page.status = "empty"
-            page.clear_summary()
+            page.clear_semantics()
         elif page.content_hash == converted.content_hash:
             page.status = page.settled_status()
         else:
             page.status = "fetched"
-            page.clear_summary()
+            page.clear_semantics()
         page.content_hash = converted.content_hash
         return shown or page.status
 

@@ -1,6 +1,6 @@
 ---
 name: taxon-gate
-description: Read, check, change and export the UZH taxonomy (taxonomy.json) through its gate, the `taxonomy` command. Use to look up a node, propose adding, renaming, moving or retiring a node, turn a run's missing units into proposals, accept or reject proposals the user named, check the taxonomy's quality, export it as CSV, JSON, Markdown or SKOS Turtle, or change the gate's own code and rules.
+description: Read, check, change and export the UZH taxonomy (taxonomy.json) through its gate, the `taxonomy` command. Use to look up a node, propose adding, renaming, moving or retiring a node, turn the units a run names into proposals, accept or reject proposals the user named, check the taxonomy's quality, export it as CSV, JSON, Markdown or SKOS Turtle, or change the gate's own code and rules.
 ---
 
 # Taxon gate: the one way in and out of the taxonomy
@@ -43,15 +43,15 @@ One proposal is one change to one node: `add`, `update` (labels, alt_labels, def
 
 Done when `taxonomy check` prints `taxonomy: ok` and every proposal the request called for is pending.
 
-## From a run's missing units
+## From the units of a run
 
-`taxonomy hints --out runs/<name>` groups the units classification could not name: pages, the node they fell back to, hosts, examples, and `matches`, the nodes whose label is already that name. For each unit with several pages: a match becomes an `update` (alternative label); otherwise confirm the unit on two or three digests and its home page under `raw/`, then propose an `add`. A unit with one page waits for more warrant.
+`taxonomy hints --out runs/<name>` lists the units and partners of the run's `infered_taxonomy.json` (written by the `semanticer` skill): pages, other names, where they stand in that tree, hosts, examples, and `matches`, the nodes of `taxonomy.json` that already carry one of those names. A unit with matches exists: propose an `update` only when a name it goes by is missing. For a unit of the UZH without match and with several pages, confirm it on two or three summaries and its home page under `raw/`, then propose an `add`. A partner outside the UZH is no node. A unit with one page waits for more warrant.
 
 The other three axes (`publics`, `types_document`, `offre_etudes`) have no hint. Propose a node there when you see a recurring kind of page that every existing id describes badly, with those pages as evidence.
 
 ## Deciding: accept and reject
 
-`taxonomy accept ID…` runs only for ids the user named in their own message. It applies them in file order, raises the version (`deprecate` major, `add` and `move` minor, `update` patch) and writes the history. Report the accepted ids, the version line it prints, and that the next `classify` tags every page again. Group the user's decisions into one accept where you can: each accept costs one full reclassification.
+`taxonomy accept ID…` runs only for ids the user named in their own message. It applies them in file order, raises the version (`deprecate` major, `add` and `move` minor, `update` patch) and writes the history. Report the accepted ids and the version line it prints.
 
 `taxonomy reject ID… --reason "…"` removes proposals the user turned down, with their reason in English. The taxonomy does not change.
 

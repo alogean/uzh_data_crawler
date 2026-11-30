@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-from uzh_crawler.summarize.prompt import clean_for_llm
+from uzh_crawler.semanticer.prompt import clean_for_llm
 
 # What the questions of a document can be. The model names the kind and the code
 # turns it into yes or no: asked for a yes or no directly, it recognised an

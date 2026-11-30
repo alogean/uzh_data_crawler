@@ -31,7 +31,7 @@ Anything else is stored and not read: old `.doc` and `.xls` files, PowerPoint, i
 ## What it writes
 
 - `files/<hash>.<ext>`: the original bytes (`.html`, `.pdf`, `.docx`, `.xlsx`, …). `<hash>` is the first 16 hex characters of the SHA-256 of the URL; the page's `file_path` in `crawl.json` gives the exact name.
-- `raw/<hash>.md`: the text as Markdown. This is what the summary stage reads.
+- `raw/<hash>.md`: the text as Markdown. This is what the semanticer reads.
 - `raw/<hash>.links.txt`: the links of an HTML page.
 
 ## Statuses it sets

@@ -1,20 +1,21 @@
 ---
 name: uzh-optimize
-description: Make a stage of the UZH pipeline faster — measure it with its benchmark, try one idea at a time, keep what the numbers support, record the rest. Use when asked to optimise, speed up, benchmark or profile crawl, scrape or summarize, or before changing code under src/uzh_crawler/ for speed. Holds the record of what already worked and what did not.
+description: Make a stage of the UZH pipeline faster — measure it with its benchmark, try one idea at a time, keep what the numbers support, record the rest. Use when asked to optimise, speed up, benchmark or profile crawl, scrape or semanticer, or before changing code under src/uzh_crawler/ for speed. Holds the record of what already worked and what did not.
 ---
 
 # Optimize: make a stage faster, and remember what was tried
 
-Three stages have been optimised so far: `crawl` (4.64 s → 0.24 s) and `scrape` (1.26 s → 0.17 s), twenty measured iterations each, and `summarize` (381 s → 30 s), fifty. This skill holds the method they shared and what each one taught.
+Three stages have been optimised so far: `crawl` (4.64 s → 0.24 s) and `scrape` (1.26 s → 0.17 s), twenty measured iterations each, and the semanticer. The summaries of the semanticer were first a stage of their own, tuned locally in fifty iterations (381 s → 30 s); with the tags and the taxonomy added, 32 more led to Claude Haiku (8 s). This skill holds the method they shared and what each one taught.
 
 | File | Read it when |
 | --- | --- |
 | This file | Always: the method, and the lessons that held for both stages |
 | [crawl.md](crawl.md) | Before touching the speed of `crawl` |
 | [scrape.md](scrape.md) | Before touching the speed of `scrape` |
-| [summarize.md](summarize.md) | Before touching the speed of `summarize`, its prompt or its model |
+| [semanticer.md](semanticer.md) | Before touching the speed, the prompts, the model or the scaffold of `semanticer` |
+| [summarize.md](summarize.md) | When going back to a local model for summaries: what the fifty local iterations taught |
 
-The stage files are the memory: what is in the code and why, what was rejected and must not be retried as is, the traps met on the way. Read the one for your stage before proposing an idea. The full story with every measurement, written for a human reader, is in `docs/crawl-performance.md`, `docs/scrape-performance.md` and `docs/summarize-performance.md`.
+The stage files are the memory: what is in the code and why, what was rejected and must not be retried as is, the traps met on the way. Read the one for your stage before proposing an idea. The full story with every measurement, written for a human reader, is in `docs/crawl-performance.md`, `docs/scrape-performance.md` and `docs/semanticer-performance.md`.
 
 ## The loop
 
@@ -23,7 +24,8 @@ The stage files are the memory: what is in the code and why, what was rejected a
    ```bash
    .venv/bin/python benchmarks/crawl_speed.py      # must list exactly the expected URLs
    .venv/bin/python benchmarks/scrape_speed.py     # must give the same words; reports WRONG otherwise
-   .venv/bin/python benchmarks/summarize_speed.py  # needs Ollama; must keep the facts of the reference
+   .venv/bin/python benchmarks/semanticer_speed.py     # calls Claude; must keep the facts and tags of the reference
+   .venv/bin/python benchmarks/semanticer_taxonomy.py  # calls Claude; the score must hold
    ```
 
    A stage without a benchmark gets one first, written before any change so that the reference comes from the untouched code.

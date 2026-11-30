@@ -1,23 +1,25 @@
-"""Summarize speed benchmark: how long does it take to summarize 13 UZH documents?
+"""Semanticer speed benchmark: how long does it take to summarize and tag 13 UZH documents?
 
-The documents are fixed: summarize_corpus/ holds the Markdown of 13 very
+The documents are fixed: semanticer_corpus/ holds the Markdown of 13 very
 different pages and files (691 to 459,000 characters, German and English).
-summarize_reference/ holds, for each of them, the summary written by a large
+semanticer_reference/ holds, for each of them, the summary written by a large
 model (Claude Fable) and the checklist of facts a good summary must contain.
+semanticer_reference/tags.json holds, for each axis, the tags a document needs
+and the ones it may have. A tag outside both is wrong (subjects: not judged).
 
-    .venv/bin/python benchmarks/summarize_speed.py                      # 3 runs, median
-    .venv/bin/python benchmarks/summarize_speed.py --label "my idea"    # and record it
-    .venv/bin/python benchmarks/summarize_speed.py -- --model qwen3.5:4b --llm-concurrency 4
-    .venv/bin/python benchmarks/summarize_speed.py --score-reference    # check the checklist itself
+    .venv/bin/python benchmarks/semanticer_speed.py                      # 3 runs, median
+    .venv/bin/python benchmarks/semanticer_speed.py --label "my idea"    # and record it
+    .venv/bin/python benchmarks/semanticer_speed.py -- --llm-concurrency 8
+    .venv/bin/python benchmarks/semanticer_speed.py --score-reference    # check the checklist itself
 
-The time is the wall-clock time of the real `summarize` command, once the model
-is loaded: before each run the model is unloaded, which empties Ollama's prompt
-cache, then a short warm-up document is summarized and not timed.
+The time is the wall-clock time of the real `semanticer` command with
+`--tags-only` (the taxonomy has its own benchmark, semanticer_taxonomy.py). The
+calls go to Claude on your subscription: the network and the hour count.
 
 A run only counts when it passes the quality guard: every document summarized,
-in French, with enough of the checklist facts and no more invented numbers than
-the limit. A change cannot get faster by saying less or by making things up.
-The summaries of the last run are kept in .cache/summarize-last/ to be read.
+in French, with enough of the checklist facts, no more invented numbers than
+the limit, and tags that are right often enough. A change cannot get faster by saying less or by making things up.
+The summaries of the last run are kept in .cache/semanticer-last/ to be read.
 """
 
 from __future__ import annotations
@@ -33,21 +35,21 @@ import sys
 import tempfile
 import time
 import unicodedata
-import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-CORPUS = HERE / "summarize_corpus"
-REFERENCE = HERE / "summarize_reference"
+CORPUS = HERE / "semanticer_corpus"
+REFERENCE = HERE / "semanticer_reference"
 RESULTS = HERE / "results.jsonl"
-LAST = HERE / ".cache" / "summarize-last"
+LAST = HERE / ".cache" / "semanticer-last"
 DEFAULT_COMMAND = [sys.executable, "-m", "uzh_crawler"]
-DEFAULT_MODEL = "gemma4:e2b"  # the default of the command
 
-# The quality guard. See docs/summarize-performance.md for how they were chosen.
+# The quality guard. See docs/semanticer-performance.md for how they were chosen.
 MIN_COVERAGE = 0.70  # mean weighted share of the checklist facts found
 MIN_DOC_COVERAGE = 0.30  # the same for the worst document
+MIN_TAG_RECALL = 0.75  # share of the needed tags found
+MIN_TAG_PRECISION = 0.75  # share of the tags that are needed or allowed
 MAX_UNSUPPORTED = 4  # numbers written in the summaries and absent from the documents
 
 _FRENCH = {"le", "la", "les", "des", "est", "une", "pour", "et", "dans", "sur", "du", "aux", "avec", "par"}
@@ -58,6 +60,9 @@ def fold(text: str) -> str:
     """Lower case without accents, the form the checklist patterns are written for."""
     decomposed = unicodedata.normalize("NFKD", text.lower().replace("ß", "ss"))
     return "".join(char for char in decomposed if not unicodedata.combining(char))
+
+
+TAGS = json.loads((REFERENCE / "tags.json").read_text(encoding="utf-8"))
 
 
 def documents() -> list[dict]:
@@ -80,6 +85,28 @@ def coverage(name: str, title: str, summary: str) -> tuple[float, list[str]]:
         else:
             missing.append(fact["label"])
     return found / total, missing
+
+
+def judge_tags(name: str, tags: dict) -> tuple[int, int, int, int, list[str]]:
+    """Needed tags found, needed tags, right tags, judged tags, and what is wrong."""
+    found = needed = right = judged = 0
+    problems = []
+    for axis, gold in TAGS[name].items():
+        labels = [fold(label) for label in (tags or {}).get(axis, [])]
+        for pattern in gold["need"]:
+            needed += 1
+            if any(re.search(pattern, label) for label in labels):
+                found += 1
+            else:
+                problems.append(f"missing {axis}: {pattern}")
+        if "allow" in gold:
+            for label in labels:
+                judged += 1
+                if any(re.search(pattern, label) for pattern in (*gold["need"], *gold["allow"])):
+                    right += 1
+                else:
+                    problems.append(f"wrong {axis}: {label}")
+    return found, needed, right, judged, problems
 
 
 def unsupported_numbers(source: str, summary: str) -> list[str]:
@@ -122,35 +149,12 @@ def write_run(out: Path, docs: list[dict]) -> None:
     save_manifest(out / "crawl.json", manifest)
 
 
-def summarize(command: list[str], out: Path, extra: list[str]) -> tuple[float, str]:
+def semanticer(command: list[str], out: Path, extra: list[str]) -> tuple[float, str]:
     started = time.perf_counter()
     done = subprocess.run(
-        [*command, "summarize", "--out", str(out), *extra], cwd=ROOT, capture_output=True, text=True
+        [*command, "semanticer", "--tags-only", "--out", str(out), *extra], cwd=ROOT, capture_output=True, text=True
     )
     return time.perf_counter() - started, done.stderr
-
-
-def unload(extra: list[str]) -> None:
-    """Unload the model, so that no run reads prompts Ollama cached during an earlier one."""
-    options = dict(zip(extra, extra[1:]))
-    model = options.get("--model", DEFAULT_MODEL)
-    base = options.get("--ollama-url", "http://localhost:11434").rstrip("/")
-    body = json.dumps({"model": model, "keep_alive": 0}).encode()
-    urllib.request.urlopen(f"{base}/api/generate", data=body, timeout=60).read()
-    for _ in range(100):
-        loaded = json.load(urllib.request.urlopen(f"{base}/api/ps", timeout=10))["models"]
-        if model not in [entry["name"] for entry in loaded]:
-            return
-        time.sleep(0.2)
-
-
-def warm_up(command: list[str], extra: list[str], directory: Path) -> None:
-    """Load the model, with the same options, on a document that is not measured."""
-    unload(extra)
-    text = "# Bibliothek\n\n" + "Die Bibliothek des Instituts ist von Montag bis Freitag geöffnet. " * 8
-    out = directory / "warmup"
-    write_run(out, [{"name": "warmup", "url": "https://www.uzh.ch/warmup.html", "markdown": text}])
-    summarize(command, out, extra)
 
 
 def check(out: Path, docs: list[dict]) -> dict:
@@ -161,18 +165,24 @@ def check(out: Path, docs: list[dict]) -> dict:
     problems: list[str] = []
     invented: dict[str, list[str]] = {}
     words = 0
+    tag_counts = [0, 0, 0, 0]
     shutil.rmtree(LAST, ignore_errors=True)
     LAST.mkdir(parents=True)
     for doc in docs:
         name = doc["name"]
         page = pages[doc["url"]]
-        if page.get("status") != "summarized":
-            problems.append(f"not summarized: {name} ({page.get('status')}: {page.get('error')})")
+        if page.get("status") != "tagged":
+            problems.append(f"not tagged: {name} ({page.get('status')}: {page.get('error')})")
             scores[name] = 0.0
             continue
         document = (out / page["summary_path"]).read_text(encoding="utf-8")
         (LAST / f"{name}.md").write_text(document, encoding="utf-8")
         body = document.split("\n---\n", 1)[1]
+        *counts, wrong = judge_tags(name, page["intra_tags"])
+        tag_counts = [a + b for a, b in zip(tag_counts, counts)]
+        (LAST / f"{name}.tags.txt").write_text(
+            json.dumps(page["intra_tags"], ensure_ascii=False, indent=1) + "\n" + "\n".join(wrong), encoding="utf-8"
+        )
         words += len(body.split())
         scores[name], missing = coverage(name, page["title"], body)
         (LAST / f"{name}.missing.txt").write_text("\n".join(missing), encoding="utf-8")
@@ -185,7 +195,13 @@ def check(out: Path, docs: list[dict]) -> dict:
     mean = statistics.mean(scores.values())
     worst = min(scores, key=scores.get)
     count = sum(len(numbers) for numbers in invented.values())
+    recall = tag_counts[0] / max(tag_counts[1], 1)
+    precision = tag_counts[2] / max(tag_counts[3], 1)
     if len(scores) == len(documents()):
+        if recall < MIN_TAG_RECALL:
+            problems.append(f"tag recall {recall:.3f} < {MIN_TAG_RECALL}")
+        if precision < MIN_TAG_PRECISION:
+            problems.append(f"tag precision {precision:.3f} < {MIN_TAG_PRECISION}")
         if mean < MIN_COVERAGE:
             problems.append(f"coverage {mean:.3f} < {MIN_COVERAGE}")
         if scores[worst] < MIN_DOC_COVERAGE:
@@ -195,6 +211,7 @@ def check(out: Path, docs: list[dict]) -> dict:
     return {
         "coverage": round(mean, 3), "worst": round(scores[worst], 3), "worst_doc": worst,
         "unsupported": count, "words": words, "problems": problems,
+        "tag_recall": round(recall, 3), "tag_precision": round(precision, 3), "tags": tag_counts[3],
         "scores": {name: round(score, 2) for name, score in scores.items()},
     }
 
@@ -238,30 +255,32 @@ def main() -> int:
     for index in range(args.runs):
         with tempfile.TemporaryDirectory(prefix="summarize-bench-") as temporary:
             directory = Path(temporary)
-            warm_up(command, extra, directory)
             out = directory / "run"
             write_run(out, docs)
-            seconds, stderr = summarize(command, out, extra)
+            seconds, stderr = semanticer(command, out, extra)
             result = check(out, docs)
         times.append(seconds)
         checks.append(result)
         verdict = "WRONG" if result["problems"] else "ok"
         print(f"  run {index + 1}: {seconds:.1f}s  coverage={result['coverage']} worst={result['worst']} "
-              f"({result['worst_doc']}) unsupported={result['unsupported']} words={result['words']}  {verdict}",
+              f"({result['worst_doc']}) unsupported={result['unsupported']} words={result['words']} "
+              f"tags: recall={result['tag_recall']} precision={result['tag_precision']}  {verdict}",
               file=sys.stderr)
         for problem in result["problems"][:8]:
             print(f"    {problem}", file=sys.stderr)
-        if result["problems"] and any("not summarized" in p for p in result["problems"]):
+        if result["problems"] and any("not tagged" in p for p in result["problems"]):
             print(stderr[-600:], file=sys.stderr)
 
     record = {
-        "label": args.label, "task": "summarize", "median": round(statistics.median(times), 1),
+        "label": args.label, "task": "semanticer", "median": round(statistics.median(times), 1),
         "min": round(min(times), 1), "max": round(max(times), 1), "runs": args.runs,
         "wrong": sum(bool(c["problems"]) for c in checks), "docs": len(docs),
         "coverage": round(statistics.mean(c["coverage"] for c in checks), 3),
         "worst": min(c["worst"] for c in checks),
         "unsupported": max(c["unsupported"] for c in checks),
         "words": round(statistics.mean(c["words"] for c in checks)),
+        "tag_recall": round(statistics.mean(c["tag_recall"] for c in checks), 3),
+        "tag_precision": round(statistics.mean(c["tag_precision"] for c in checks), 3),
         "extra": " ".join(extra), "command": args.command, "scores": checks[-1]["scores"],
     }
     print(json.dumps({k: v for k, v in record.items() if k != "scores"}, ensure_ascii=False))

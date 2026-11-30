@@ -11,10 +11,13 @@ from uzh_crawler.cli import main
 from uzh_crawler.gate import changes
 from uzh_crawler.gate.checks import RULES, check_taxonomy
 from uzh_crawler.gate.export import FORMATS, export
+from uzh_crawler.config import ConfigError
 from uzh_crawler.gate.hints import unit_hints
 from uzh_crawler.gate.read import find
 from uzh_crawler.gate.store import dump_taxonomy, read_history, read_proposals
-from uzh_crawler.taxonomy import TagValidationError, load_taxonomy
+from uzh_crawler.semanticer.inferred import Inferred, save
+from uzh_crawler.store.crawl_json import CrawlManifest, Page
+from uzh_crawler.taxonomy import load_taxonomy
 
 ROOT = Path(__file__).resolve().parents[1]
 TAXONOMY = ROOT / "taxonomy.json"
@@ -207,8 +210,6 @@ def test_deprecate_retires_a_node_without_deleting_it(tmp_path):
     assert (node["status"], node["replaced_by"]) == ("deprecated", ["departement"])
     taxonomy = load_taxonomy(path)
     assert "fachbereich" not in taxonomy.ids("organisation")
-    with pytest.raises(TagValidationError, match="deprecated: fachbereich .replaced by departement"):
-        taxonomy.validate_tags({"organisation": "fachbereich", "publics": ["alumni"], "types_document": "actualite"})
     # The id is never reused.
     assert _propose(tmp_path, path, _add("fachbereich", parent="types_unites")) == 2
     # When the replacement is retired in turn, the old node follows it.
@@ -323,34 +324,29 @@ def test_the_turtle_export_is_valid_skos():
 
 # Hints from a run ------------------------------------------------------------
 
-def test_hints_group_the_units_that_classification_could_not_name(tmp_path: Path):
-    def page(path: str, unit: str | None, status: str = "tagged") -> dict:
-        url = f"https://www.philosophie.uzh.ch/{path}"
-        return {
-            "url": url, "normalized_url": url, "discovered_from": None, "depth": 1, "status": status,
-            "tags": {"organisation": "philosophische"}, "missing_unit": unit,
-        }
-
-    manifest = {
-        "schema_version": 2, "kind": "crawl_run", "run_id": "r", "seed_url": "https://www.philosophie.uzh.ch/",
-        "started_at": "2026-11-24T10:00:00+01:00", "config": {},
-        "pages": [
-            page("a", "Philosophisches Seminar"),
-            page("b", "philosophisches  seminar"),
-            page("c", None),
-            page("d", "Ethik-Zentrum"),
-            page("e", "Philosophisches Seminar", status="tag_error"),
-            page("f", "Rechtswissenschaftliche Fakultät"),
-        ],
-    }
-    (tmp_path / "crawl.json").write_text(json.dumps(manifest), encoding="utf-8")
+def test_hints_list_the_units_of_a_run_and_the_nodes_that_name_them(tmp_path: Path):
+    inferred = Inferred(lang="fr")
+    group = inferred.add("organisation", "Facultés", origin="group")
+    law = inferred.add("organisation", "Rechtswissenschaftliche Fakultät", group.id)
+    seminar = inferred.add("organisation", "Ethik-Zentrum")
+    inferred.add("themes", "Éthique")
+    pages = [
+        Page(url=url, normalized_url=url, discovered_from=None, depth=0, status="tagged",
+             intra_tags={"organisation": units})
+        for url, units in (
+            ("https://www.ius.uzh.ch/a", [law.label]),
+            ("https://www.ius.uzh.ch/b", [law.label, seminar.label]),
+            ("https://www.ethik.uzh.ch/c", []),
+        )
+    ]
+    manifest = CrawlManifest(run_id="r", seed_url=pages[0].url, started_at="2026-11-30T10:00:00+01:00",
+                             config={}, pages=pages)
+    with pytest.raises(ConfigError, match="run semanticer first"):
+        unit_hints(tmp_path, _data())
+    save(tmp_path / "infered_taxonomy.json", inferred.to_dict(manifest))
     hints = unit_hints(tmp_path, _data())
     assert [(hint["unit"], hint["pages"]) for hint in hints] == [
-        ("Philosophisches Seminar", 2),
-        ("Ethik-Zentrum", 1),
-        ("Rechtswissenschaftliche Fakultät", 1),
+        ("Rechtswissenschaftliche Fakultät", 2), ("Ethik-Zentrum", 1),
     ]
-    assert hints[0]["tagged_as"] == {"philosophische": 2}
-    assert hints[0]["hosts"] == {"www.philosophie.uzh.ch": 2}
-    assert hints[0]["matches"] == []
-    assert hints[2]["matches"] == ["rwf"]
+    assert hints[0]["under"] == ["Facultés"] and hints[0]["hosts"] == {"www.ius.uzh.ch": 2}
+    assert hints[0]["matches"] == ["rwf"] and hints[1]["matches"] == []

@@ -100,7 +100,7 @@ Requests to one host are paced by a token bucket. The host receives a first burs
 | Plain text | `text/plain` | Kept as it is |
 | Anything else | Old `.doc` and `.xls` files, PowerPoint, XML feeds, … | None. The page is `empty` with the error `no text extractor for <type>` |
 
-The four formats give Markdown of the same shape, so the summary stage does not need to know where a text came from:
+The four formats give Markdown of the same shape, so the semanticer does not need to know where a text came from:
 
 - **HTML.** Links are extracted from the whole document, navigation included. The text comes from `main` or `article` when one exists, otherwise from the body. In both cases `script`, `style`, `nav`, `footer`, `header`, `aside`, `noscript`, `iframe` and `svg` are removed first. Raw HTML is never sent to the model.
 - **PDF.** The text of each page, as the file stores it. Scanned pages, which hold a picture and no text, give nothing.
@@ -111,6 +111,6 @@ A Word, Excel or PDF file that cannot be opened makes the page `failed`, with th
 
 The conversion runs in several processes at once, one per processor, when a scrape has 8 documents or more. [Scrape performance](scrape-performance.md) explains how, and how fast it is.
 
-Useful text is at least 200 characters; below that, the page is `empty` and is not summarized. With `--js-fallback`, one Playwright attempt takes place before that decision.
+Useful text is at least 200 characters; below that, the page is `empty` and the semanticer skips it. With `--js-fallback`, one Playwright attempt takes place before that decision.
 
 A URL given to `scrape` on the command line is scraped even if it is outside the prefixes of the run; it only has to be under `uzh.ch`. If it redirects to another site it becomes `out_of_scope`.

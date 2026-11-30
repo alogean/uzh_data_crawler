@@ -1,0 +1,499 @@
+{
+ "short-event": {
+  "organisation": {
+   "need": [
+    "graduiertenschule|ecole doctorale|graduate school|\\bgs\\b",
+    "philosoph|phil.*fak|\\bphf\\b"
+   ],
+   "allow": [
+    "universit|\\buzh\\b",
+    "graduate campus",
+    "faculte",
+    "forsch|recherche"
+   ]
+  },
+  "publics": {
+   "need": [
+    "doctor|doktor|phd"
+   ],
+   "allow": []
+  },
+  "types_document": {
+   "need": [
+    "evenement|information|annonce|invitation"
+   ],
+   "allow": []
+  },
+  "offre_etudes": {
+   "need": [
+    "doctor|doktor|phd"
+   ],
+   "allow": []
+  },
+  "themes": {
+   "need": [
+    "financ",
+    "graduate campus|graduiertenschule|ecole doctorale|\\bgs\\b|offre|doctorat"
+   ]
+  }
+ },
+ "organigram-pdf": {
+  "organisation": {
+   "need": [
+    "philosoph|phil.*fak|\\bphf\\b"
+   ],
+   "allow": [
+    "universit|\\buzh\\b",
+    "dekanat|doyen|decanat",
+    "service|bureau|rechtsstelle|student|degree|graduierten|ecole|direction|curricula|controlling|qualit"
+   ]
+  },
+  "publics": {
+   "need": [],
+   "allow": [
+    "personnel|membre|collabor|employ|direction|administra"
+   ]
+  },
+  "types_document": {
+   "need": [
+    "organigramm"
+   ],
+   "allow": []
+  },
+  "offre_etudes": {
+   "need": [],
+   "allow": []
+  },
+  "themes": {
+   "need": [
+    "gestion|administrat|direction|gouvern|organis|structure|dirige"
+   ]
+  }
+ },
+ "merkblatt-pdf": {
+  "organisation": {
+   "need": [
+    "\\bipz\\b|politikwissenschaft|politique|political"
+   ],
+   "allow": [
+    "universit|\\buzh\\b",
+    "asvz"
+   ]
+  },
+  "publics": {
+   "need": [
+    "budd|benevol|volontaire|parrain|mentor"
+   ],
+   "allow": [
+    "etudiant|studier|student"
+   ]
+  },
+  "types_document": {
+   "need": [
+    "lettre|information|notice|guide|merkblatt|communi"
+   ],
+   "allow": [
+    "fiche"
+   ]
+  },
+  "offre_etudes": {
+   "need": [],
+   "allow": [
+    "echange|mobilit|international"
+   ]
+  },
+  "themes": {
+   "need": [
+    "accueil|integration|accompagn|orientation",
+    "mobilit|international|etranger|hote|echange|budd"
+   ]
+  }
+ },
+ "exam-dates": {
+  "organisation": {
+   "need": [
+    "\\boec\\b|wirtschaft|econom|dekanat|doyen|decanat|business"
+   ],
+   "allow": [
+    "universit|\\buzh\\b",
+    "inform|\\binf\\b",
+    "facult"
+   ]
+  },
+  "publics": {
+   "need": [
+    "etudiant|studier|student"
+   ],
+   "allow": []
+  },
+  "types_document": {
+   "need": [
+    "calendrier|examen|horaire|information|dates"
+   ],
+   "allow": []
+  },
+  "offre_etudes": {
+   "need": [
+    "bachelor|assessment"
+   ],
+   "allow": [
+    "obligatoire"
+   ]
+  },
+  "themes": {
+   "need": [
+    "examen",
+    "math|microec|mikro|finance|informati|gestion|econom"
+   ]
+  }
+ },
+ "study-home": {
+  "organisation": {
+   "need": [
+    "\\bipz\\b|politikwissenschaft|politique|political"
+   ],
+   "allow": [
+    "universit|\\buzh\\b"
+   ]
+  },
+  "publics": {
+   "need": [],
+   "allow": [
+    "etudiant|studier|student"
+   ]
+  },
+  "types_document": {
+   "need": [
+    "accueil|portail|presentation|page"
+   ],
+   "allow": [
+    "information|offre"
+   ]
+  },
+  "offre_etudes": {
+   "need": [
+    "bachelor",
+    "master",
+    "doctor|doktor|phd"
+   ],
+   "allow": [
+    "stage"
+   ]
+  },
+  "themes": {
+   "need": [
+    "politi",
+    "stage|carriere|international"
+   ]
+  }
+ },
+ "news-list": {
+  "organisation": {
+   "need": [],
+   "allow": [
+    "philosoph|phil.*fak|\\bphf\\b",
+    "universit|\\buzh\\b",
+    "facult",
+    "oxford|leuven|glasgow|human sciences|equip|brainfood|centre|center|institut"
+   ]
+  },
+  "publics": {
+   "need": [],
+   "allow": [
+    "doctor|doktor|phd",
+    "chercheur|etudiant"
+   ]
+  },
+  "types_document": {
+   "need": [
+    "actualite|news|nouvelle"
+   ],
+   "allow": []
+  },
+  "offre_etudes": {
+   "need": [
+    "doctor|doktor|phd"
+   ],
+   "allow": []
+  },
+  "themes": {
+   "need": [
+    "retraite|ecriture|writing|redaction",
+    "sejour|etranger|recherche|voyage",
+    "mentor"
+   ]
+  }
+ },
+ "faq-outgoing": {
+  "organisation": {
+   "need": [
+    "\\bipz\\b|politikwissenschaft|politique|political"
+   ],
+   "allow": [
+    "universit|\\buzh\\b",
+    "global student|mobilit|\\bgse\\b|exchange",
+    "movetia|semp|partenaire"
+   ]
+  },
+  "publics": {
+   "need": [
+    "etudiant|studier|student"
+   ],
+   "allow": []
+  },
+  "types_document": {
+   "need": [
+    "faq|foire|question"
+   ],
+   "allow": [
+    "information|guide"
+   ]
+  },
+  "offre_etudes": {
+   "need": [],
+   "allow": [
+    "bachelor|master|echange|mobilit|semestre|doctorat|minor|summer"
+   ]
+  },
+  "themes": {
+   "need": [
+    "mobilit|echange|etranger|semestre",
+    "semp|financ|bourse|soutien",
+    "candidature|credit|ects|reconnaissance|imputation"
+   ]
+  }
+ },
+ "programme-en": {
+  "organisation": {
+   "need": [
+    "department of finance|\\bdf\\b|departement.* finance"
+   ],
+   "allow": [
+    "universit|\\buzh\\b",
+    "facult"
+   ]
+  },
+  "publics": {
+   "need": [],
+   "allow": [
+    "etudiant|studier|student",
+    "futur|candidat|interess|bachelier"
+   ]
+  },
+  "types_document": {
+   "need": [
+    "programme|presentation|description|brochure"
+   ],
+   "allow": [
+    "information"
+   ]
+  },
+  "offre_etudes": {
+   "need": [
+    "bachelor"
+   ],
+   "allow": [
+    "major|minor|mineur|majeur|temps"
+   ]
+  },
+  "themes": {
+   "need": [
+    "financ",
+    "risque|banque|gestion|investis|quantita|marche|entreprise"
+   ]
+  }
+ },
+ "planning-xlsx": {
+  "organisation": {
+   "need": [
+    "\\bipz\\b|politikwissenschaft|science.* politique|philosoph"
+   ],
+   "allow": [
+    "universit|\\buzh\\b",
+    "facult"
+   ]
+  },
+  "publics": {
+   "need": [],
+   "allow": [
+    "etudiant|studier|student"
+   ]
+  },
+  "types_document": {
+   "need": [
+    "plan|tableau|calendrier"
+   ],
+   "allow": []
+  },
+  "offre_etudes": {
+   "need": [
+    "bachelor|\\bba\\b"
+   ],
+   "allow": [
+    "major|120|principal|hauptfach|etranger"
+   ]
+  },
+  "themes": {
+   "need": [
+    "politi",
+    "ects|credit|module|planif"
+   ]
+  }
+ },
+ "reading-list": {
+  "organisation": {
+   "need": [
+    "english|angl"
+   ],
+   "allow": [
+    "universit|\\buzh\\b",
+    "facult"
+   ]
+  },
+  "publics": {
+   "need": [],
+   "allow": [
+    "etudiant|studier|student"
+   ]
+  },
+  "types_document": {
+   "need": [
+    "list|lecture|bibliograph"
+   ],
+   "allow": []
+  },
+  "offre_etudes": {
+   "need": [
+    "bachelor|\\bb\\.?a\\b"
+   ],
+   "allow": [
+    "module"
+   ]
+  },
+  "themes": {
+   "need": [
+    "litterature",
+    "poesie|prose|drame|theatre|shakespeare|roman|poetry"
+   ]
+  }
+ },
+ "regulation-pdf": {
+  "organisation": {
+   "need": [
+    "philosoph|phil.*fak|\\bphf\\b"
+   ],
+   "allow": [
+    "universit|\\buzh\\b",
+    "facult"
+   ]
+  },
+  "publics": {
+   "need": [
+    "etudiant|studier|student"
+   ],
+   "allow": [
+    "personnel|enseignant"
+   ]
+  },
+  "types_document": {
+   "need": [
+    "reglement|ordonnance|studienordnung"
+   ],
+   "allow": []
+  },
+  "offre_etudes": {
+   "need": [
+    "bachelor",
+    "master"
+   ],
+   "allow": [
+    "major|minor|mono"
+   ]
+  },
+  "themes": {
+   "need": [
+    "admission|condition",
+    "module|credit|ects",
+    "examen|travail|memoire|controle|prestation|evaluation|diplome"
+   ]
+  }
+ },
+ "thesis-form-docx": {
+  "organisation": {
+   "need": [
+    "oec|dekanat|decanat|dean|econom|wirtschaft"
+   ],
+   "allow": [
+    "universit|\\buzh\\b",
+    "inform",
+    "facult"
+   ]
+  },
+  "publics": {
+   "need": [
+    "etudiant|studier|student"
+   ],
+   "allow": [
+    "candidat|diplome"
+   ]
+  },
+  "types_document": {
+   "need": [
+    "formulaire|inscription"
+   ],
+   "allow": []
+  },
+  "offre_etudes": {
+   "need": [
+    "master|msc"
+   ],
+   "allow": []
+  },
+  "themes": {
+   "need": [
+    "inform",
+    "diplom|promotion|fin d.etudes|travail|memoire|module|credit|inscription"
+   ]
+  }
+ },
+ "huge-regulation": {
+  "organisation": {
+   "need": [
+    "romanis|roman",
+    "philosoph|phil.*fak|\\bphf\\b"
+   ],
+   "allow": [
+    "universit|\\buzh\\b",
+    "facult"
+   ]
+  },
+  "publics": {
+   "need": [
+    "etudiant|studier|student"
+   ],
+   "allow": []
+  },
+  "types_document": {
+   "need": [
+    "reglement|ordonnance|studienordnung"
+   ],
+   "allow": []
+  },
+  "offre_etudes": {
+   "need": [
+    "bachelor",
+    "master"
+   ],
+   "allow": [
+    "major|minor|principal|secondaire|majeur|mineur"
+   ]
+  },
+  "themes": {
+   "need": [
+    "linguisti",
+    "litterature",
+    "franc|ital|espagnol|portugais|roman|langue"
+   ]
+  }
+ }
+}

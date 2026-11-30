@@ -6,28 +6,27 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal, get_args
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 PageStatus = Literal[
     "discovered",
     "fetched",
     "empty",
-    "summarized",
-    "summary_error",
     "tagged",
-    "tag_error",
+    "semantic_error",
     "blocked_auth",
     "out_of_scope",
     "failed",
 ]
 
 PAGE_STATUSES = set(get_args(PageStatus))
-ERROR_STATUSES = {"failed", "summary_error", "tag_error"}
+ERROR_STATUSES = {"failed", "semantic_error"}
 # A page in one of these statuses has a scraped copy under raw/.
-STORED_STATUSES = {"fetched", "empty", "summarized", "summary_error", "tagged", "tag_error"}
-SUMMARIZED_STATUSES = {"summarized", "tagged", "tag_error"}
+STORED_STATUSES = {"fetched", "empty", "tagged", "semantic_error"}
 ROBOTS_ERROR = "disallowed by robots.txt"
 
+# Statuses of the two former model stages; their work is redone by the semanticer.
+_V2_STATUSES = {status: "fetched" for status in ("summarized", "summary_error", "tagged", "tag_error")}
 _V1_STATUSES = {
     "fetched": "fetched",
     "digest_ok": "fetched",
@@ -61,9 +60,7 @@ class Page:
     title: str | None = None
     summary_path: str | None = None
     summary_hash: str | None = None
-    digest_path: str | None = None
-    tags: dict | None = None
-    missing_unit: str | None = None
+    intra_tags: dict[str, list[str]] | None = None
     error: str | None = None
 
     def to_dict(self) -> dict:
@@ -84,30 +81,19 @@ class Page:
             "title": self.title,
             "summary_path": self.summary_path,
             "summary_hash": self.summary_hash,
-            "digest_path": self.digest_path,
-            "tags": self.tags,
-            "missing_unit": self.missing_unit,
+            "intra_tags": self.intra_tags,
             "error": self.error,
         }
 
-    def clear_summary(self) -> None:
-        """Forget the summary and everything derived from it."""
+    def clear_semantics(self) -> None:
+        """Forget the summary and the tags."""
         self.summary_path = None
         self.summary_hash = None
-        self.clear_tags()
-
-    def clear_tags(self) -> None:
-        self.digest_path = None
-        self.tags = None
-        self.missing_unit = None
+        self.intra_tags = None
 
     def settled_status(self) -> PageStatus:
         """Status the stored fields support, used when the content is unchanged."""
-        if self.tags and self.digest_path:
-            return "tagged"
-        if self.summary_path:
-            return "summarized"
-        return "fetched"
+        return "tagged" if self.summary_path and self.intra_tags else "fetched"
 
 
 def page_from_dict(data: dict, *, schema_version: int = SCHEMA_VERSION) -> Page:
@@ -119,9 +105,9 @@ def page_from_dict(data: dict, *, schema_version: int = SCHEMA_VERSION) -> Page:
     depth = data.get("depth")
     if not isinstance(depth, int) or isinstance(depth, bool):
         raise ValueError(f"page depth is required: {url}")
-    tags = data.get("tags")
+    tags = data.get("intra_tags")
     if tags is not None and not isinstance(tags, dict):
-        raise ValueError(f"page tags must be an object or null: {url}")
+        raise ValueError(f"page intra_tags must be an object or null: {url}")
     page = Page(
         url=url,
         normalized_url=normalized,
@@ -139,13 +125,14 @@ def page_from_dict(data: dict, *, schema_version: int = SCHEMA_VERSION) -> Page:
         title=data.get("title"),
         summary_path=data.get("summary_path"),
         summary_hash=data.get("summary_hash"),
-        digest_path=data.get("digest_path"),
-        tags=tags,
-        missing_unit=data.get("missing_unit"),
+        intra_tags=tags,
         error=data.get("error"),
     )
     if schema_version == 1:
         _upgrade_v1_page(page)
+    if schema_version == 2 and page.status in _V2_STATUSES:
+        page.status = _V2_STATUSES[page.status]
+        page.clear_semantics()
     if page.status not in PAGE_STATUSES:
         raise ValueError(f"unknown page status: {status}")
     return page
@@ -159,7 +146,7 @@ def _upgrade_v1_page(page: Page) -> None:
     those go back to ``discovered`` so the next scrape reads them properly.
     """
     page.status = _V1_STATUSES.get(page.status, page.status)
-    page.clear_summary()
+    page.clear_semantics()
     ctype = (page.content_type or "").lower()
     readable = "html" in ctype or "pdf" in ctype or ctype.startswith("text/plain")
     if page.status in {"fetched", "empty"} and not readable:
@@ -202,7 +189,6 @@ class CrawlManifest:
             "urls_discovered": len(self.pages),
             "urls_fetched_ok": sum(page.status in STORED_STATUSES for page in self.pages),
             "urls_failed": sum(page.status == "failed" for page in self.pages),
-            "urls_summarized": sum(page.status in SUMMARIZED_STATUSES for page in self.pages),
             "urls_tagged": sum(page.status == "tagged" for page in self.pages),
         }
 
@@ -249,7 +235,7 @@ def load_manifest(path: Path) -> CrawlManifest:
     if not isinstance(data, dict) or data.get("kind") != "crawl_run":
         raise ValueError("crawl.json kind must be crawl_run")
     version = data.get("schema_version")
-    if version not in {1, SCHEMA_VERSION}:
+    if version not in {1, 2, SCHEMA_VERSION}:
         raise ValueError("unsupported crawl.json schema_version")
     pages_raw = data.get("pages")
     if not isinstance(pages_raw, list):
@@ -262,11 +248,9 @@ def load_manifest(path: Path) -> CrawlManifest:
     started = data.get("started_at")
     if not all(isinstance(item, str) for item in (seed, run_id, started)):
         raise ValueError("crawl.json is missing run_id, seed_url, or started_at")
-    if version == 1 and "model" in config:
-        config = dict(config)
-        model = config.pop("model")
-        config.setdefault("summary_model", model)
-        config.setdefault("classify_model", model)
+    if version != SCHEMA_VERSION:
+        dropped = {"model", "summary_model", "classify_model", "taxonomy_path", "taxonomy_sha256"}
+        config = {name: value for name, value in config.items() if name not in dropped}
     return CrawlManifest(
         run_id=run_id,
         seed_url=seed,

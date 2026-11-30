@@ -1,0 +1,371 @@
+# What Taxon knows of a university site before reading it: the concepts that are
+# likely to be met, where they belong, and their names. A concept enters
+# infered_taxonomy.json only when a document brings one of its names.
+#
+# One entry is one concept: "French | German | English | other name; other name".
+# The names that follow are used to recognise it and are never shown unless met.
+# A concept marked with "*" only holds others: no term is the concept itself.
+#
+# In the axes types_document and themes, the names after the three languages are
+# narrower terms: each one is filed under the concept, and becomes a node of its own
+# once several documents use it. "A = B" are two names of one narrower term, and
+# "= A" is another name of the concept itself.
+
+organisation:
+  "Université de Zurich | Universität Zürich | University of Zurich | UZH; Université de Zurich UZH; Faculté de l'Université de Zurich; Université":
+  "* Direction et organes | Leitung und Gremien | Governance":
+    "Direction de l'université | Universitätsleitung | Executive Board of the University | Rectorat; Rektorat; Executive Board; Direction universitaire":
+    "Conseil de l'université | Universitätsrat | Board of the University":
+    "Sénat | Senat | Senate":
+    "Assemblée de la faculté | Fakultätsversammlung | Faculty Assembly | Assemblée de faculté; Faculty Executive Board; Fakultätsvorstand; Assemblée du corps professoral":
+    "Décanat | Dekanat | Dean's Office | Office of the Dean; Décanat de la faculté; Doyenné; Dekanat MNF":
+    "Décanat des études | Studiendekanat | Office of Student Affairs of the faculty | Dean of Studies":
+    "Commission | Kommission | Committee | Commissions; Gremium; Comité":
+    "Commission de recours | Rekurskommission | Appeals Commission":
+  "* Facultés | Fakultäten | Faculties | Faculté; Facultés de l'UZH":
+    "Faculté de théologie et des sciences religieuses | Theologische und Religionswissenschaftliche Fakultät | Faculty of Theology and the Study of Religion | TRF; Faculté théologique; Faculté de théologie; Theologische Fakultät; Faculté théologique et des sciences religieuses; Faculté de théologie et de la religion; Faculté de théologie et d'études religieuses; ThF":
+      "Seminar für Religionswissenschaft | Religionswissenschaftliches Seminar | Department of Religious Studies":
+    "Faculté de droit | Rechtswissenschaftliche Fakultät | Faculty of Law | RWF; Faculté des sciences juridiques; Faculté juridique; Law Faculty; IUS":
+    "Faculté des sciences économiques | Wirtschaftswissenschaftliche Fakultät | Faculty of Business, Economics and Informatics | WWF; OEC; Faculté d'économie; Faculté de commerce, économie et informatique; Faculté des sciences économiques, de gestion et d'informatique; Faculté de gestion, économie et informatique; Faculty of Economics; Oekonomische Fakultät; Faculté de commerce":
+      "Institut für Informatik | Institut für Informatik (IfI) | Department of Informatics | IfI; Institut d'informatique; Département d'informatique":
+      "Institut für Volkswirtschaftslehre | Institut für Volkswirtschaftslehre (ECON) | Department of Economics | ECON; Institut d'économie; Département d'économie":
+      "Institut für Betriebswirtschaftslehre | Institut für Betriebswirtschaftslehre (IBW) | Department of Business Administration | IBW; Institut de gestion":
+      "Department of Finance | Institut für Banking und Finance | Department of Banking and Finance | DF; IBF; Département de finance; Institut de finance":
+    "Faculté de médecine | Medizinische Fakultät | Faculty of Medicine | MeF; Faculté médicale; Medical Faculty":
+      "Institut für Physiologie | Physiologisches Institut | Institute of Physiology | Institut de physiologie":
+      "Institut für Anatomie | Anatomisches Institut | Institute of Anatomy | Institut d'anatomie":
+      "Institut für Pharmakologie und Toxikologie | Institut für Pharmakologie und Toxikologie (IPT) | Institute of Pharmacology and Toxicology | Institut de pharmacologie et de toxicologie":
+      "Institut für Medizinische Mikrobiologie | Institut für Medizinische Mikrobiologie (IMM) | Institute of Medical Microbiology | Institut de microbiologie médicale":
+      "Institut für Experimentelle Immunologie | Institut für Experimentelle Immunologie (IEI) | Institute of Experimental Immunology | Institut d'immunologie expérimentale":
+      "Institut für Regenerative Medizin | Institut für Regenerative Medizin (IREM) | Institute for Regenerative Medicine | Institut de médecine régénérative; IREM":
+      "Institut für Neuropathologie | Institut für Neuropathologie | Institute of Neuropathology | Institut de neuropathologie":
+      "Institut für Hirnforschung | Institut für Hirnforschung (HiFo) | Brain Research Institute | Institut de recherche sur le cerveau; HiFo":
+      "Institut für Epidemiologie, Biostatistik und Prävention | Institut für Epidemiologie, Biostatistik und Prävention (EBPI) | Epidemiology, Biostatistics and Prevention Institute | EBPI; Institut d'épidémiologie":
+    "Faculté vétérinaire Vetsuisse | Vetsuisse-Fakultät | Vetsuisse Faculty | VSF; Vetsuisse; Faculté vétérinaire; Faculté de médecine vétérinaire; Faculté vétisusse; Faculté de vétérinaires; Faculté Vetsuisse; Faculté de Vétuisse; Vetsuisse Fakultät":
+    "Faculté de philosophie | Philosophische Fakultät | Faculty of Arts and Social Sciences | PhF; Faculté philosophique; Faculté des lettres; Faculté des sciences humaines; Faculté des lettres et sciences sociales; Faculty of Arts":
+      "Institut für Politikwissenschaft | Institut für Politikwissenschaft (IPZ) | Department of Political Science | IPZ; Institut de science politique":
+      "Psychologisches Institut | Psychologisches Institut | Department of Psychology | Institut de psychologie; Institut psychologique":
+      "Soziologisches Institut | Soziologisches Institut | Department of Sociology | Institut de sociologie; SUZ":
+      "Institut für Erziehungswissenschaft | Institut für Erziehungswissenschaft (IfE) | Institute of Education | Institut des sciences de l'éducation":
+      "Historisches Seminar | Historisches Seminar | Department of History | Séminaire d'histoire; Institut d'histoire":
+      "Philosophisches Seminar | Philosophisches Seminar | Department of Philosophy | Séminaire de philosophie; Institut de philosophie":
+      "Englisches Seminar | Englisches Seminar | English Department | Séminaire d'anglais; Institut d'anglais":
+      "Deutsches Seminar | Deutsches Seminar | Department of German Studies | Séminaire d'allemand":
+      "Romanisches Seminar | Romanisches Seminar | Department of Romance Studies | Séminaire de langues romanes":
+      "Kunsthistorisches Institut | Kunsthistorisches Institut | Institute of Art History | Institut d'histoire de l'art":
+      "Institut für Computerlinguistik | Institut für Computerlinguistik (CL) | Department of Computational Linguistics | Institut de linguistique informatique":
+      "ISEK | Institut für Sozialanthropologie und Empirische Kulturwissenschaft | Department of Social Anthropology and Cultural Studies":
+      "Institut für Kommunikationswissenschaft und Medienforschung | IKMZ | Department of Communication and Media Research":
+      "Asien-Orient-Institut | Asien-Orient-Institut | Institute of Asian and Oriental Studies":
+    "Faculté des sciences (MNF) | Mathematisch-naturwissenschaftliche Fakultät (MNF) | Faculty of Science (MNF) | MNF; Mathematisch-naturwissenschaftliche Fakultät; Faculty of Science; Faculté des sciences; Faculté des sciences naturelles; Faculté des sciences mathématiques et naturelles; Faculté des sciences mathématiques-naturelles; Faculté de mathématiques et de sciences naturelles; Faculté des mathématiques et des sciences naturelles; Faculté mathématiques-sciences naturelles; Faculté MNF; Faculté de mathématiques et de physique; Département de la mathématique et de la physique; Faculty of Mathematics and Natural Sciences; Université de Zurich (MNF)":
+      "Institut für Mathematik | Institut für Mathematik (I-MATH) | Institute of Mathematics | Institut de mathématiques; Department of Mathematics; Département de mathématiques; Institut de mathématiques de la faculté des sciences; I-Math":
+      "Institut für Mathematische Modellierung und Machine Learning | Institut für Mathematische Modellierung und Machine Learning | Department of Mathematical Modeling and Machine Learning | DM3L; Institut pour la modélisation mathématique":
+      "Physik-Institut | Physik-Institut | Department of Physics | Institut de physique; Institut für Physik; Département de physique; Faculté de physique; Physics Institute":
+      "Institut für Astrophysik | Institut für Astrophysik | Department of Astrophysics | Institut d'astrophysique; Département d'astrophysique":
+      "Centre for Theoretical Astrophysics and Cosmology | Zentrum für Theoretische Astrophysik und Kosmologie | Center for Theoretical Astrophysics and Cosmology | CTAC; Institute for Computational Science; Centre pour l'astrophysique théorique et la cosmologie":
+      "Institut für Chemie | Institut für Chemie | Department of Chemistry | Institut de chimie; Département de chimie; Chemisches Institut; Institut de chimie physique":
+      "Biochemisches Institut | Biochemisches Institut | Department of Biochemistry | Institut de biochimie; Département de biochimie":
+      "Institut für Molekulare Biologie | Institut für Molekulare Biologie | Department of Molecular Life Sciences | DMLS; IMLS; Institut de biologie moléculaire; Département des sciences de la vie moléculaire; Institute of Molecular Life Sciences; Institut pour biologie moléculaire":
+      "Department of Quantitative Biomedicine | Institut für Quantitative Biomedizin | Department of Quantitative Biomedicine | DQBM; Département de biomédecine quantitative; Département de quantitative biomedicine":
+      "Institut für Evolutionsbiologie und Umweltwissenschaften | Institut für Evolutionsbiologie und Umweltwissenschaften (IEU) | Department of Evolutionary Biology and Environmental Studies | IEU; Institute of Evolutionary Biology; Institut de biologie évolutive et des sciences de l'environnement; Institut pour l'évolution":
+      "Institut für Systematische und Evolutionäre Botanik | Institut für Systematische und Evolutionäre Botanik (ISEB) | Department of Systematic and Evolutionary Botany | ISEB; Institut de botanique systématique; Institut of systematic and evolutionary botany; Institut de botanique systématique et évolutive":
+      "Institut für Pflanzen- und Mikrobiologie | Institut für Pflanzen- und Mikrobiologie (IPMB) | Department of Plant and Microbial Biology | IPMB; Institut de biologie végétale et microbienne":
+      "Institut für Neuroinformatik | Institut für Neuroinformatik (INI) | Institute of Neuroinformatics | INI; Institut de neuroinformatique":
+      "Geographisches Institut | Geographisches Institut (GIUZ) | Department of Geography | GIUZ; Institut de géographie; Département de géographie; Institut für Geographie":
+      "Paläontologisches Institut | Paläontologisches Institut und Museum | Department of Paleontology | Institut de paléontologie; PIM":
+      "Institut für Evolutionäre Medizin | Institut für Evolutionäre Medizin (IEM) | Institute of Evolutionary Medicine | Institut de médecine évolutive":
+      "Anthropologisches Institut | Anthropologisches Institut und Museum | Department of Anthropology | Institut d'anthropologie":
+      "Institut de zoologie | Zoologisches Institut | Institute of Zoology | Faculté de zoologie; Zoologisches Museum":
+      "Station limnologique | Limnologische Station | Limnological Station | Station limnologique de l'université":
+      "Functional Genomics Center Zurich | Functional Genomics Center Zürich | Functional Genomics Center Zurich | FGCZ":
+  "* Écoles doctorales et centres | Graduiertenschulen und Zentren | Graduate schools and centers":
+    "Graduate Campus | Graduate Campus | Graduate Campus | GRC; Graduate Campus UZH; UZH Graduate Campus":
+    "École doctorale | Graduiertenschule | Graduate School | Écoles doctorales; Graduate Schools; GS":
+    "Life Science Zurich Graduate School | Life Science Zurich Graduate School | Life Science Zurich Graduate School | LSZGS; Life Science Graduate School Zurich; School of Life Sciences de Zurich":
+    "Neuroscience Center Zurich | Zentrum für Neurowissenschaften Zürich | Neuroscience Center Zurich | ZNZ; Center for Neurosciences Zurich; Centre pour les neurosciences Zurich":
+    "School for Transdisciplinary Studies | School for Transdisciplinary Studies | School for Transdisciplinary Studies | STS; École des études transdisciplinaires":
+    "Digital Society Initiative | Digital Society Initiative | Digital Society Initiative | DSI":
+    "One Health Institute | One Health Institut | One Health Institute | Institut One Health":
+    "Collegium Helveticum | Collegium Helveticum | Collegium Helveticum":
+    "Kalahari Research Centre | Kalahari Research Centre | Kalahari Research Centre | Kalahari Research Center; Kalahari Meerkat Project":
+    "Pôle de recherche national | Nationaler Forschungsschwerpunkt | National Centre of Competence in Research | NCCR; NFS; Pôle de recherche prioritaire; Universitärer Forschungsschwerpunkt; UFSP; URPP":
+  "* Services centraux | Zentrale Dienste | Central services | Services; Services administratifs; Service administratif":
+    "Service des étudiants | Abteilung Studierende | Student Services | Département Étudiants; Office of Student Affairs; Bureau des affaires étudiantes; Service des services étudiants; Services aux étudiants; Student Services Division; Division Étudiants; Services étudiants; Student Affairs":
+    "Chancellerie des étudiants | Kanzlei | Student Administration Office | Chancellerie; Administration étudiante; Bureau de l'administration des étudiants; University of Zurich Student Administration Office; Student Administration; Studierendenadministration; Bureau de l'administration étudiante":
+    "Service des admissions | Zulassungsstelle | Admissions Office | Bureau des admissions":
+    "Bureau des diplômes | Diplombüro | Diploma Office | Service des diplômes":
+    "Conseil aux études | Zentrale Studienberatung | Student Advisory Services | Centrale Studienberatung; Services de conseil aux étudiants; Studienberatung; Conseil aux étudiants":
+    "Service d'orientation des études | Fachstelle Studienorientierung | Study Orientation Center":
+    "Service de financement des études | Fachstelle Studienfinanzierung | Student Financial Aid Office | Student Financial Aid; Bureau des bourses":
+    "Service études et handicap | Fachstelle Studium und Behinderung | Disability Office | FSB; Beratungsstelle Studium und Behinderung; Service handicap":
+    "Égalité, diversité et inclusion | Abteilung Gleichstellung und Diversität | Office for Gender Equality and Diversity | Office for Gender Equality; Abteilung Equality, Diversity, Inclusion; Département Égalité, Diversité, Inclusion; Abteilung Gleichstellung; Equality Diversity Inclusion; EDI; Abteilung Equality; Diversity; Inclusion (EDI); Bureau de l'égalité":
+    "Relations internationales | Global Affairs | Global Affairs | Global Student Experience; International Relations Division; Abteilung Internationale Beziehungen; Bureau de l'expérience étudiante mondiale; Bureau des relations internationales; International Relations Office":
+    "Career Services | Career Services | Career Services | Career Services de l'UZH; Services de carrière; Career Service":
+    "Conseil psychologique | Psychologische Beratungsstelle | Psychological Counseling Services | Services de conseil psychologique; Services de conseil psychologique de l'UZH; Psychologische Beratungsstelle UZH ETH":
+    "Centre de langues | Sprachenzentrum | Language Center | Centre de langues de l'université; Sprachenzentrum der UZH und der ETH Zürich; Centre de langues UZH/ETH":
+    "Bibliothèque universitaire | Universitätsbibliothek | University Library | UB; Bibliothèque universitaire (UB); University Library (UB Zürich); University Library Zurich; Universitätsbibliothek Zürich; Bibliothèque de l'université":
+    "Informatique centrale | Zentrale Informatik | Central IT | Centrale Informatique; ZI; Service informatique; IT Services; Services informatiques; Centre informatique":
+    "Enseignement et développement | Lehrentwicklung | Teaching and Learning | Universitäre Lehrförderung; UZH Teaching Fund; Center for University Teaching and Learning; Hochschuldidaktik; Lehrkredit":
+    "Durabilité | Sustainability Hub | Sustainability Hub | UZH Sustainability Team; Sustainability Team; Sustainability Commission; UZH Sustainability Commission; Commission pour la durabilité; Équipe durabilité":
+    "Communication | Kommunikation | Communications | Service de communication; Media Relations; UZH News":
+    "Ressources humaines | Personal | Human Resources | Service du personnel; Personalabteilung; HR; Professorengeschäfte; Faculty Affairs":
+    "Service juridique | Rechtsdienst | Legal Services | Rechtsstelle; General Counsel":
+    "Recherche, innovation et relève | Forschung, Innovation und Nachwuchsförderung | Research, Innovation and Academic Career Development | Vice-rectorat recherche; Innovation Hub; UZH Innovation Hub; Research Office; Forschungsförderung":
+    "Affaires académiques | Academic Affairs | Academic Affairs | Service des affaires académiques; Prorektorat Lehre und Studium; Vice-rectorat enseignement":
+    "Service du logement | Housing Office | Housing Office | Housing Office of University / ETH Zurich; Wohnen; Zimmer- und Wohnungsvermittlung; Bureau du logement":
+    "Formation continue | Weiterbildung | Continuing Education | Executive Education; Weiterbildungszentrum; Service de la formation continue":
+    "Alumni | UZH Alumni | UZH Alumni | Alumni UZH; UZH Alumni Marktplatz":
+    "Sécurité et environnement | Sicherheit und Umwelt | Safety, Security and Environment | Service de sécurité":
+    "Service de navette | Shuttle | Shuttle service":
+    "Organe de signalement | Meldestelle | External Reporting Office | UZH External Reporting Office":
+    "Portail étudiant | Studierendenportal | Student Portal | Students Website; UZH App; Application UZH":
+  "* Campus et sites | Standorte | Campuses | Campus":
+    "Campus Irchel | Campus Irchel | Irchel Campus | Irchel":
+    "Campus Oerlikon | Campus Oerlikon | Oerlikon Campus | Oerlikon":
+    "Campus Centre | Campus Zentrum | City Campus | Campus de la Ville; Campus Ville; Centre UZH; Zentrum":
+    "Campus Schlieren | Campus Schlieren | Schlieren Campus | Schlieren":
+  "* Associations | Vereine und Verbände | Associations | Association; Associations étudiantes; Association étudiante; Organisation étudiante; Club; Vereine":
+    "VSUZH | Verband der Studierenden der Universität Zürich | Student Association of the University of Zurich | Association étudiante VSUZH; Association des étudiants de l'UZH":
+    "ASVZ | Akademischer Sportverband Zürich | Academic Sports Association Zurich | Academic Sports Association Zurich (ASVZ); Association sportive universitaire de Zurich; Association sportive":
+    "Fachverein | Fachverein | Student Council | Association disciplinaire":
+    "VAUZ | Vereinigung akademischer Nachwuchs | Association of academic associates | Association des assistants":
+  "* Partenaires externes | Externe Partner | External partners | Partenaire; Partenaires":
+    "* Hautes écoles et universités | Hochschulen und Universitäten | Universities | Hautes écoles; Université partenaire; Universités partenaires; Fachhochschule; Fachhochschule zur Schweiz; Instituts d'enseignement supérieur de Zurich":
+      "ETH Zürich | ETH Zürich | ETH Zurich | ETH; ETHZ; EPFZ; École polytechnique fédérale de Zurich; Eidgenössische Technische Hochschule Zürich":
+      "ZHAW | Zürcher Hochschule für Angewandte Wissenschaften | Zurich University of Applied Sciences":
+      "ZHdK | Zürcher Hochschule der Künste | Zurich University of the Arts":
+      "PHZH | Pädagogische Hochschule Zürich | Zurich University of Teacher Education | PH Zürich":
+      "EPFL | EPF Lausanne | EPFL | École polytechnique fédérale de Lausanne":
+      "Université de Bâle | Universität Basel | University of Basel | Uni Basel":
+      "Université de Berne | Universität Bern | University of Bern":
+    "* Bibliothèques et archives | Bibliotheken und Archive | Libraries and archives":
+      "Zentralbibliothek Zürich | Zentralbibliothek Zürich | Zentralbibliothek Zürich | Zentralbibliothek; Bibliothèque centrale; ZB":
+    "* Financement de la recherche | Forschungsförderung | Research funders | Fondation; Stiftung; Fondations":
+      "Fonds national suisse | Schweizerischer Nationalfonds | Swiss National Science Foundation | SNSF; SNF; FNS; Fonds national suisse de la recherche scientifique":
+      "Conseil européen de la recherche | Europäischer Forschungsrat | European Research Council | ERC":
+      "Innosuisse | Innosuisse | Innosuisse":
+      "Movetia | Movetia | Movetia":
+    "* Hôpitaux | Spitäler | Hospitals | Hôpital; Clinique; Klinik":
+      "Hôpital universitaire de Zurich | Universitätsspital Zürich | University Hospital Zurich | USZ; University Hospital Zürich":
+    "* Autorités publiques | Behörden | Public authorities | Office fédéral; Bundesamt; Canton de Zurich; Kanton Zürich; Ville de Zurich; Stadt Zürich":
+    "* Sociétés savantes | Wissenschaftliche Gesellschaften | Learned societies | Société; Académie; Akademie; Gesellschaft":
+    "* Entreprises et autres organisations | Unternehmen und andere | Companies and other organisations | Entreprise; Start-up; ONG":
+
+publics:
+  "Candidats et futurs étudiants | Studieninteressierte | Prospective students | Candidats; Futurs étudiants; Étudiants potentiels; Candidat; Personnes intéressées par les études; Intéressés; Candidats et étudiants":
+    "Candidats au bachelor | Bachelor-Interessierte | Bachelor applicants":
+    "Candidats au master | Master-Interessierte | Master applicants | Candidats Master":
+    "Candidats au doctorat | Doktoratsinteressierte | Doctoral applicants | Candidats aux études doctorales; Futurs doctorants; Candidats doctoraux":
+    "Candidats internationaux | Internationale Bewerbende | International applicants | Candidats étrangers":
+  "Étudiants | Studierende | Students | Étudiants de l'UZH; Étudiants inscrits; Étudiant; Étudiants de l'Université de Zurich":
+    "Nouveaux étudiants | Neue Studierende | New students | Étudiants de première année; Erstsemestrige; Nouveaux étudiants de l'UZH":
+    "Étudiants de bachelor | Bachelorstudierende | Bachelor students | Étudiants Bachelor; Étudiants en Bachelor; Étudiants du Bachelor":
+    "Étudiants de master | Masterstudierende | Master students | Étudiants Master; Étudiants en Master":
+    "Étudiants en échange | Austauschstudierende | Exchange students | Étudiants visiteurs; Étudiants en mobilité; Étudiants internationaux; Étudiants étrangers; Étudiants en mobilité sortante; Étudiants en mobilité entrante":
+    "Étudiants avec handicap | Studierende mit Behinderung | Students with disabilities | Étudiants avec handicaps ou maladies chroniques; Étudiants en situation de handicap":
+    "Auditeurs | Auditorinnen und Auditoren | Auditors | Auditeurs libres":
+    "Sportifs d'élite | Spitzensportlerinnen und Spitzensportler | Elite athletes | Athlètes; Futurs sportifs professionnels; Athlètes professionnels potentiels":
+  "Personnes réfugiées et migrantes | Geflüchtete | Refugees and migrants | Réfugiés; Étudiants réfugiés; Réfugiés et migrants; Demandeurs d'asile; Migrants":
+  "Doctorants | Doktorierende | Doctoral candidates | Étudiants doctorants; Étudiants doctoraux; Étudiants en doctorat; Doctorants de l'UZH; Nouveaux doctorants; Doctorant; PhD":
+  "Postdoctorants et relève | Postdocs und Nachwuchs | Postdocs and junior researchers | Postdoctorants; Postdocs; Jeunes chercheurs; Chercheurs en début de carrière; Relève académique; Chercheurs débutants":
+  "Chercheurs | Forschende | Researchers | Scientifiques; Communauté scientifique; Chercheur; Scientifiques et chercheurs; Chercheuses; Universitaires; Femmes dans la science; Académiques":
+  "Corps professoral | Professorinnen und Professoren | Professors | Professeurs; Professeur; Membres du corps professoral; Professeurs de la MNF; Professeurs de l'UZH; Candidats à professeurs":
+  "Enseignants | Dozierende | Lecturers | Enseignant; Responsables de travaux; Responsables de modules; Encadrants; Superviseurs; Enseignants universitaires":
+  "Personnel | Mitarbeitende | Staff | Employés; Collaborateurs; Personnel de l'université; Personnel académique; Personnel universitaire; Collaborateurs universitaires; Personnel administratif; Pensionnés":
+  "Membres de l'université | Universitätsangehörige | Members of the university | Membres de l'UZH; Communauté universitaire; Membres de la communauté de l'UZH; Membres de la communauté universitaire; Tous les membres de l'université; Communauté de l'UZH":
+    "Membres de commissions | Kommissionsmitglieder | Committee members | Commission; Membres du comité; Membres des comités; Commission de la faculté; Membres de la commission":
+  "Alumni | Alumni | Alumni | Anciens élèves; Diplômés; Titulaires de diplôme; Anciens étudiants":
+  "Grand public | Öffentlichkeit | General public | Public général; Public en général; Public; Public intéressé; Visiteurs; Touristes; Tout le monde; Population; Non-experts":
+    "Enfants et familles | Kinder und Familien | Children and families | Jeunes et adultes; Enfants; Familles; Enfants et adultes; Jeunes":
+    "Écoles | Schulen | Schools | Élèves; Classes; Lycéens; Enseignants du secondaire":
+  "Professionnels | Fachpersonen | Professionals | Experts; Experts externes; Professionnels de l'industrie; Entrepreneurs; Consultants; Entreprises; Partenaires":
+  "Médias | Medien | Media | Journalistes; Presse":
+
+types_document:
+  "* Règles et documents officiels | Rechtliche und offizielle Dokumente | Rules and official documents | Document officiel":
+    "Règlement | Reglement | Regulation | = Studienordnung; = Ordonnance; = Règlement des études; = Verordnung; = Règles; = Rahmenverordnung; = Studienreglement; = Règlement du programme; = Règlement d'études; = Rahmenordnung; Statuts; Politique":
+    "Annexe au règlement | Anhang | Annex | = Annexe à la réglementation; = Annexe à l'ordonnance; = Annexe; = Annexe au règlement des études":
+    "Directives | Richtlinien | Guidelines | = Directive; = Lignes directrices; = Leitlinien; = Guideline":
+    "Information légale | Rechtliche Information | Legal information | = Mentions légales; Déclaration de confidentialité; Impressum; Information légale et administrative":
+    "Principes et objectifs | Leitbild | Mission statement | Objectifs; Leitbild; Mesures; Stratégie; Plan d'action; Charte":
+  "* Guides et démarches | Anleitungen und Verfahren | Guides and procedures":
+    "Guide | Leitfaden | Guide | = Guide pratique; = Guide utilisateur; Conseils; = Manuel; Fiche d'information = Fiche informative = Merkblatt = Notice = Aide-mémoire; = Mode d'emploi; = Instructions; = Wegleitung":
+    "Procédure | Verfahren | Procedure | = Procédure administrative; Procédure d'admission; Procédure de réservation; Inscription; Recours; Vérification; Modification; Demande":
+    "FAQ | FAQ | FAQ | = Foire aux questions; = Questions fréquentes; = Questions et réponses":
+    "Formulaire | Formular | Form | Formulaire de demande; Formulaire d'inscription; Formulaire de contact; Demande de congé":
+  "* Programmes et enseignement | Studienprogramme und Lehre | Programmes and teaching":
+    "Présentation de programme | Programmbeschreibung | Programme description | = Programme d'études; = Présentation des programmes; = Description de programme; Programme de Master; Programme de Doctorat; Programme de Bachelor; Offre d'études; Présentation de programmes; Brochure; Formation professionnelle":
+    "Catalogue de modules | Modulkatalog | Module catalogue | = Catalogue; Catalogue de cours = Vorlesungsverzeichnis; = Liste de modules":
+    "Cours | Lehrveranstaltung | Course | Description de cours; Matériel de cours; Matériel pédagogique; Module":
+    "Plan d'études | Studienplan | Study plan | Planification; Tableau de planification; Structure du programme":
+    "Liste de lecture | Leseliste | Reading list | Bibliographie":
+  "* Actualités et événements | Aktuelles und Veranstaltungen | News and events":
+    "Actualité | News | News | = Actualités; = Nouvelle; = Article d'actualité; Communiqué; Archive = Archives = Archive de nouvelles; = Liste d'actualités; = News; Newsletter":
+    "Événement | Veranstaltung | Event | = Événements; = Information événementielle; Conférence; Atelier; Symposium; Workshop; Colloque; Séminaire; Visite guidée; Journées portes ouvertes; Invitation; = Annonce d'événement; Présentation; Offre d'activité; Activité; Exposition; Discussion; Discussion sur les podiums":
+    "Calendrier | Kalender | Calendar | = Agenda; Calendrier académique; Calendrier des cours; Calendrier des délais; Délais; Calendrier des examens; Horaire; Calendrier des présentations; Dates":
+    "Appel à candidatures | Ausschreibung | Call for applications | Appel à propositions; Appel à projets; Concours; Appel à concours; Mise au concours; Bourse":
+    "Offre d'emploi | Stellenangebot | Job offer | = Emploi; = Poste; = Stelle; = Offres d'emploi; = Annonce d'emploi":
+  "* Portraits et listes | Porträts und Verzeichnisse | Profiles and directories":
+    "Portrait | Porträt | Portrait | Biographie = Profil; Curriculum vitae = CV; = Portrait de personne; Interview; Témoignage; Réflexion":
+    "Liste de personnes | Personenverzeichnis | Directory | Annuaire; Liste de professeurs; Liste; Liste d'organisations; Liste de contacts; Répertoire; Contacts; Liste de lauréats; Organigramme; Organisation":
+    "Prix et distinctions | Preise und Auszeichnungen | Awards | Prix":
+  "* Pages d'information | Informationsseiten | Information pages":
+    "Information | Information | Information | = Informations; = Information générale; = Page d'information; = Informations complémentaires; = Texte informatif; = Informations générales; Information administrative; Information sur les études; Introduction; Information financière; Information sur les locaux; Tarifs":
+    "Page d'accueil | Startseite | Home page | = Accueil; = Portail; = Navigation; = Carte du site; = Plan du site; = Teasers; = Page de navigation; = Page web":
+    "Plan et accès | Lageplan | Maps and directions | = Carte; = Carte du campus; = Plan; = Plan du campus":
+  "* Publications et médias | Publikationen und Medien | Publications and media":
+    "Article | Artikel | Article | Article scientifique = Article de recherche = Publication scientifique; Publication; Texte; Reportage":
+    "Rapport | Bericht | Report | Rapport annuel; Rapport d'activité; Compte rendu; Étude":
+    "Thèse | Dissertation | Thesis | Dissertation; Mémoire":
+    "Image et légende | Bild | Image | = Image; Photographie = Photo; Légende d'image; Image scientifique":
+    "Vidéo | Video | Video | Film; Podcast":
+    "Présentation visuelle | Präsentation | Slides | Diapositives; Affiche; Poster; Flyer":
+    "Texte littéraire | Literarischer Text | Literary text | Poésie; Poème":
+
+offre_etudes:
+  "Bachelor | Bachelor | Bachelor | Bachelorprogramme; Programme de bachelor; Bachelor of Science; Bachelor of Arts; BSc; BA; Bachelorstudium; Études de bachelor":
+    "Assessment | Assessmentstufe | Assessment level | Première année; Année d'assessment; Niveau assessment":
+  "Master | Master | Master | Masterprogramme; Programme de master; Master of Science; Master of Arts; MSc; MA; Masterstudium; Études de master":
+    "Joint Master | Joint Degree | Joint Degree | Joint Degree Master; Specialized Master; Master spécialisé":
+  "Doctorat | Doktorat | Doctorate | PhD; PhD Programme; Programme de doctorat; Programme doctoral; Doctorat structuré; Études doctorales; Doktoratsprogramm; Promotion; Doctorat PhD":
+    "Fast-Track | Fast-Track | Fast track | Fast-Track Doctorat; Fast Track; MD-PhD":
+  "Postdoctorat | Postdoktorat | Postdoc | Postdoc; Post-doctorat":
+  "Habilitation | Habilitation | Habilitation":
+  "Licence et anciens diplômes | Lizenziat | Licentiate | Licentiate; Licence; Lizentiat; Diplôme":
+  "Formation des enseignants | Lehrdiplom | Teaching diploma | Diplôme d'Enseignement; Lehrdiplom für Maturitätsschulen; Diplôme pour écoles de maturité; Teaching Diploma; LfM; Diplôme d'enseignement":
+  "Formation continue | Weiterbildung | Continuing education | CAS; DAS; MAS; Executive MBA; Études postgrades":
+  "* Forme de programme | Programmform | Programme structure":
+    "Major | Major | Major | Major-Studienprogramm; Programme majeur; Hauptfach; Programme principal; Programme Major; Branche principale; Programmes majeurs":
+    "Minor | Minor | Minor | Minor-Studienprogramm; Programme mineur; Nebenfach; Programme Minor; Branche secondaire; Programmes mineurs; Mineur":
+    "Mono | Mono | Mono | Mono-Studienprogramm; Mono-formation; Programme Mono; Monomaster":
+  "Échange et mobilité | Austausch und Mobilität | Exchange and mobility | Échange; Semestre d'échange; Mobilité; SEMP; Erasmus; Programme d'échange":
+  "École d'été | Summer School | Summer school | Summer School; Université d'été":
+  "Études préparatoires | Vorbereitungsstudium | Preparatory studies | START! Studium; Programme START; Programme START--Studium; Programme Explore":
+
+themes:
+  "* Études et enseignement | Studium und Lehre | Studies and teaching | Études; Formation académique":
+    "Admission | Zulassung | Admission | Conditions d'admission = Critères d'admission; Demande d'admission = Procédure d'admission = Gestion des admissions; Délais d'admission; Admission Master; Candidature = Dossier de candidature = Statut de candidature; Examen d'admission":
+    "Inscription et immatriculation | Einschreibung und Immatrikulation | Enrolment | = Inscription; Immatriculation = Matrikulation; Inscription au semestre = Semestereinschreibung; Conditions d'inscription; Inscription en ligne; Début des études":
+    "Exmatriculation et congé | Exmatrikulation und Urlaub | Leaving and leave of absence | Exmatriculation = Exmatrikulation = Retrait de l'université = Retrait; Congé = Congé d'absence; Retrait d'inscription":
+    "Choix et changement d'études | Studienwahl und -wechsel | Choosing and changing studies | Choix des études = Choix des programmes; Changement de programme = Changement de cursus = Changement d'études; Changement de mineure; Réorientation; Orientation; Journée d'information; Aide à la décision":
+    "Structure des programmes | Aufbau der Studiengänge | Programme structure | = Structure du cursus; = Structure du programme; = Structure du diplôme; = Structure du Master; Programmes d'études = Programme d'études = Curriculum = Parcours d'études; = Organisation des études; = Organisation du programme; Combinaison de programmes = Combinaison Major/Minor; Programmes mineurs = Programme de Minor; Programmes majeurs = Programme principal; Programme de Master":
+    "Modules et cours | Module und Lehrveranstaltungen | Modules and courses | = Modules; = Cours; Réservation de modules = Modulbuchung; Annulation de modules; Modules obligatoires; Choix de modules = Sélection de modules; Types de modules; Catalogue de cours = Programme des cours; Validation des modules; Cours et ateliers; Liste d'attente; Organisation des cours":
+    "Crédits et reconnaissance | Kreditpunkte und Anrechnung | Credits and recognition | Crédits ECTS = ECTS = Crédits; Reconnaissance des crédits = Transfert de crédits; Attribution des crédits = Attribution des crédits ECTS; Équivalence des diplômes = Reconnaissance des diplômes; Calcul des crédits":
+    "Examens et évaluation | Prüfungen und Leistungsnachweise | Examinations and assessment | = Examens; Évaluation des performances = Évaluation = Contrôle des prestations = Preuves de performance = Leistungsnachweis; Reprise d'examen; Examens en ligne; Règles de notation = Notation; Organisation des examens; Dates des examens; Périodes d'examen; Absence maladie; Prestations académiques; Suivi des notes; Conditions des examens; Contrôle des travaux; Critères d'évaluation":
+    "Recours et oppositions | Rekurs und Einsprache | Appeals | = Recours; = Opposition; Procédure de recours; Délai de recours":
+    "Plagiat et intégrité | Plagiat und Integrität | Plagiarism and integrity | Plagiat = Vérification du plagiat = Contrôle du plagiat; PlagScan; Intégrité académique; Conflits d'intérêts; Intégrité scientifique":
+    "Travaux de fin d'études | Abschlussarbeiten | Final theses | Mémoire de Master = Travail de Master; Travail de bachelor; Mémoire; Travaux écrits; Rédaction de travaux":
+    "Diplôme et fin des études | Abschluss und Diplom | Graduation | Diplômes = Diplôme = Diplômes académiques; Remise des diplômes = Cérémonie de remise des diplômes; = Achèvement des études; Titres académiques; Inscription au diplôme; Documents de diplôme; Conditions d'obtention du diplôme; Promotion académique; Grades académiques":
+    "Planification et calendrier | Studienplanung und Termine | Planning and calendar | Calendrier académique = Calendrier = Dates académiques = Périodes académiques; Dates des semestres; Planification des études = Planification académique; Délais = Dates importantes; Calendrier des cours; Calendrier des événements; Fin de semestre":
+    "Attestations et documents | Bestätigungen und Dokumente | Certificates and documents | = Attestations; Relevé de notes = Relevé de crédits; Vérification de documents; Documents requis; Documents administratifs = Documents; Confirmation d'inscription = Preuve d'inscription; Carte UZH = Carte étudiante; Vérification des diplômes; Formulaires; Disponibilité du document":
+    "Enseignement | Lehre | Teaching | Enseignement universitaire; Qualité de l'enseignement; Pédagogie; Technologies d'apprentissage en ligne; Matériel pédagogique; Évaluation des cours; Innovation pédagogique; Didactique; E-learning":
+    "Méthodes d'apprentissage | Lernstrategien | Learning strategies | Techniques d'apprentissage; Gestion du temps; Apprentissage; Procrastination; Environnement d'apprentissage; Apprentissage autonome; Environnement d'étude; Ressources d'apprentissage":
+    "Compétences transversales | Überfachliche Kompetenzen | Transferable skills | Compétences; Compétences interdisciplinaires; Développement des compétences; Compétences professionnelles; Soft skills; Cours transversaux":
+    "Langues | Sprachen | Languages | Cours de langues; Exigences linguistiques = Connaissances linguistiques = Niveau de langue; Langues d'enseignement; Certificat de langue; Langue des évaluations; Examens bilingues; Choix de langue":
+    "Mobilité et échanges | Mobilität und Austausch | Mobility and exchange | = Mobilité; = Échange universitaire = Échanges internationaux; Mobilité suisse; = Mobilité étudiante; Séjour à l'étranger; Étudiants d'échange; Mobilité universitaire; Universités partenaires; Programme d'échange; Semestre d'échange":
+    "Doctorat | Doktorat | Doctoral studies | Programme de doctorat; = Formation doctorale; = Études doctorales; Soutenance de thèse; Comité doctoral; Publication de la thèse; Dissertation; Thèse; Admission doctorale; Diplôme doctoral; Encadrement doctoral; Inscription à la thèse; Supervision; Préparation de la dissertation":
+    "Formation continue | Weiterbildung | Continuing education":
+    "Stages et pratique | Praktika | Internships | = Stages; = Stages pratiques; = Stage; Pratique professionnelle; Pratique":
+    "Handicap et accessibilité | Behinderung und Barrierefreiheit | Disability and accessibility | Accessibilité; = Handicap; Compensation des désavantages = Compensation des inconvénients = Ajustements raisonnables = Nachteilsausgleich; Déficiences spécifiques; Sensibilisation au handicap; Signalement des barrières; Études avec handicap":
+    "Service militaire et civil | Militär- und Zivildienst | Military and civil service | Service militaire; Service civil; Défense civile = Protection civile; Report du service militaire; Crédits militaires":
+  "* Vie universitaire et services | Universitätsleben und Dienste | University life and services | Vie étudiante; Vie du campus; Vie universitaire; Services universitaires; Services et soutien":
+    "Frais et financement des études | Gebühren und Studienfinanzierung | Fees and study funding | Frais de semestre = Frais semestriels = Frais de scolarité = Cotisations semestrielles = Coûts de scolarité = Frais; = Financement des études; Bourses = Bourses d'études; Remboursement = Remboursement des frais; Paiement des frais = Facturation; Soutien financier; Coût de la vie; Prêts":
+    "Assurances et droits sociaux | Versicherungen | Insurance | Assurance maladie; Assurance sociale; Cotisations AHV; Assurance; Assurance vieillesse; AVS":
+    "Visa et séjour | Visum und Aufenthalt | Visa and residence | = Visa; Permis de séjour; Permis de travail; Procédure de visa = Visa et permis de séjour":
+    "Logement | Wohnen | Housing | = Hébergement; = Logement étudiant; Recherche de logement; Logement abordable":
+    "Sport | Sport | Sports | = Sports; = Cours sportifs; = Activités sportives; Fitness; Soutien aux athlètes; Conciliation sport-études; Organisation sportive; Centres sportifs":
+    "Santé et bien-être | Gesundheit und Wohlbefinden | Health and well-being | Bien-être; Santé mentale; Soutien psychologique; Gestion du stress; Santé des étudiants; Prévention; Conseil psychologique":
+    "Conseil et soutien | Beratung und Unterstützung | Advice and support | Conseils; Soutien aux étudiants; Conseils universitaires; Conseil aux étudiants; Conseils académiques; Mentorat; Coaching; Points de contact; Conseils aux études; Tutorat; Programme de parrainage; Parrainage":
+    "Accueil | Willkommen | Welcome | Journée d'accueil; Journée d'introduction; Accueil étudiants; Bienvenue; Introduction aux études; Événements pour nouveaux étudiants; Intégration":
+    "Associations et engagement | Vereine und Engagement | Associations and engagement | Associations étudiantes = Organisations étudiantes = Sociétés étudiantes = Clubs académiques; Engagement étudiant = Implication étudiante = Participation; Initiatives étudiantes = Projets étudiants; Représentation étudiante; Bénévolat":
+    "Culture et loisirs | Kultur und Freizeit | Culture and leisure | Culture; Loisirs; Musique; Théâtre; Famille; Jeux":
+    "Bibliothèques | Bibliotheken | Libraries | = Services bibliothèques; = Bibliothèque; = Bibliothèque universitaire; Emprunt = Emprunt de littérature; Catalogue; Littérature scientifique; Recherche d'information; ZORA":
+    "Campus et bâtiments | Campus und Gebäude | Campus and buildings | = Campus; Campus Irchel; Campus Oerlikon; Campus Ville; Localisation des bâtiments = Localisations des bâtiments = Emplacements universitaires; Plan du campus = Carte du campus; Bâtiments; Locaux; Infrastructure; Espaces d'étude; Architecture des bâtiments":
+    "Transport | Verkehr | Transport | Navette = Navette gratuite = Transport gratuit; Mobilité et transport; Accès":
+    "Restauration | Verpflegung | Catering | Mensa; Cafétéria; Cantine":
+    "Outils numériques | Digitale Werkzeuge | Digital tools | Portail étudiant; Application mobile = Application UZH; Services informatiques; Support technique; OLAT; Plateforme en ligne; Digitalisation; Informatique et accès; Logiciels":
+    "Famille et conciliation | Familie und Vereinbarkeit | Family and balance | Conciliation famille; Garde d'enfants; Équilibre travail-vie = Équilibre travail-vie personnelle = Conciliation travail-famille = Équilibre travail":
+  "* Organisation et gouvernance | Organisation und Governance | Organisation and governance | Administration; Administration universitaire; Organisation universitaire; Organisation":
+    "Direction et organes | Leitung und Gremien | Governance bodies | Gouvernance; Assemblée de la Faculté = Assemblée du corps professoral; Conseils de la Faculté; Planification des réunions; Structure universitaire; Politique universitaire; Commissions; Représentation des divisions":
+    "Professorat et nominations | Professuren und Berufungen | Professorships and appointments | Nomination des professeurs = Nominations; Promotion des professeurs; Conditions de nomination; Processus de tenure = Tenure track; Procédure d'habilitation = Habilitation; Réemploi des professeurs; Évaluation des professeurs; Critères de promotion; Présentation des professeurs; Droits des professeurs":
+    "Personnel et emploi | Personal und Anstellung | Staff and employment | = Ressources humaines; Recrutement = Processus de recrutement = Procédure de sélection; Durée des contrats; Conditions de travail; Relations d'emploi; Sélection des candidats; Conditions d'engagement; Salaire":
+    "Finances et ressources | Finanzen und Ressourcen | Finances and resources | Budget; Ressources universitaires; Gestion financière":
+    "Droit et protection des données | Recht und Datenschutz | Law and data protection | Protection des données = Confidentialité = Confidentialité des données = Données personnelles; Droits d'auteur; Mentions légales; Aspects légaux; Droits et devoirs; Réglementation; Protection des lanceurs d'alerte; Signalement des irrégularités; Propriété intellectuelle":
+    "Communication | Kommunikation | Communication | Relations publiques; Médias sociaux = Réseaux sociaux; Médias; Newsletter; Visibilité":
+    "Qualité et accréditation | Qualität und Akkreditierung | Quality and accreditation | Gestion de la qualité; Assurance qualité; Accréditation; Développement de la qualité":
+    "Sécurité | Sicherheit | Safety | Sécurité au travail; Sécurité du laboratoire; Urgences":
+    "Prix et distinctions | Preise und Auszeichnungen | Awards and honours | = Prix scientifiques; = Prix académiques; = Prix de recherche; = Distinctions; = Reconnaissance académique; Lauréats Nobel = Prix Nobel; = Prix":
+    "Événements | Veranstaltungen | Events | Journées portes ouvertes; Événements scientifiques; Exposition = Expositions; Exposition de posters; Conférences; Ateliers; Cérémonies; Événements académiques; Événements étudiants; Speed Dating; Minor Days; Science Info Day; Jubilé":
+  "* Égalité et diversité | Gleichstellung und Diversität | Equality and diversity | Diversité; Inclusion; Inclusion et diversité":
+    "Égalité des genres | Gleichstellung der Geschlechter | Gender equality | = Égalité; Égalité des chances; Biais de genre; Politique de genre; Femmes dans la science = Femmes en science; Promotion des femmes; Leadership féminin; Journée internationale des femmes dans la science":
+    "Discrimination et harcèlement | Diskriminierung und Belästigung | Discrimination and harassment | Harcèlement sexuel = Harcèlement; Prévention de la discrimination = Discrimination; Biais systémique; Racisme; Sensibilisation aux préjugés":
+    "Diversité sexuelle et de genre | LGBTQIA+ | LGBTQIA+ | Soutien aux personnes LGBTQIA+; Identité de genre; Changement de nom":
+    "Migration et refuge | Migration und Flucht | Migration and refuge | Réfugiés = Étudiants réfugiés = Demandeurs d'asile; Migration; Asile; Intégration des réfugiés":
+  "* Carrière | Karriere | Career | Carrières; Développement de carrière":
+    "Carrière académique | Akademische Laufbahn | Academic career | = Parcours académique; Planification de carrière; Relève académique; Conseils de carrière = Conseils pour chercheurs; Défis de carrière; Carrière des scientifiques; Promotion des jeunes; Motivation professionnelle; Postdoctorat; Promotion de la relève":
+    "Emploi et stages | Stellen und Praktika | Jobs | Recherche d'emploi; Offres d'emploi; Emplois étudiants; Débouchés professionnels; Opportunités professionnelles; Travail étudiant; Parcours professionnel; Perspectives professionnelles; Candidature à un emploi; Marché du travail":
+    "Leadership et gestion d'équipe | Führung | Leadership | = Leadership; Leadership scientifique; Gestion d'équipe; Leadership d'équipe":
+    "Réseautage | Vernetzung | Networking | = Réseau professionnel; = Réseautage professionnel; Réseaux internationaux; Networking":
+    "Entrepreneuriat | Unternehmertum | Entrepreneurship | Start-up = Création d'entreprise = Spin-off; Transfert de connaissances; Innovation":
+  "* Recherche | Forschung | Research | Recherche scientifique; Recherche et innovation; Recherche fondamentale":
+    "Financement de la recherche | Forschungsförderung | Research funding | Financement tiers; Subventions = Grants; Fonds de recherche; Bourse de recherche; Demande de subvention; Financement de projets; = Financement":
+    "Méthodes de recherche | Forschungsmethoden | Research methods | = Méthodes scientifiques; Méthodes expérimentales; Pratique laboratoire; Cours de laboratoire; Compétences en recherche; = Méthodes; Travail de terrain; Recherche en extérieur; Observation":
+    "Éthique et science ouverte | Ethik und Open Science | Ethics and open science | Éthique; Éthique de la recherche = Éthique scientifique; Open science = Science ouverte = Open access; Intégrité de la recherche; Accès au savoir; Expérimentation animale; Éthique et légalité":
+    "Communication scientifique | Wissenschaftskommunikation | Science communication | Publications = Publication scientifique; Vulgarisation; Rédaction scientifique = Écriture scientifique; Présentations; Retraite d'écriture":
+    "Évaluation de la recherche | Forschungsevaluation | Research assessment | Évaluation scientifique; Évaluation des chercheurs; Biais dans l'évaluation; DORA":
+    "Interdisciplinarité | Interdisziplinarität | Interdisciplinarity | = Recherche interdisciplinaire; Transdisciplinarité; = Collaboration interdisciplinaire; = Sciences interdisciplinaires":
+    "Coopération internationale | Internationale Zusammenarbeit | International cooperation | = Collaboration internationale; Collaboration interculturelle; Internationalisation; Partenariats; Coopération":
+    "Gestion des données | Datenmanagement | Data management | Données de recherche; Qualité des données; Gestion des données de recherche; Surveillance des données":
+  "* Durabilité et environnement | Nachhaltigkeit und Umwelt | Sustainability and environment | Environnement; Durabilité et environnement":
+    "Durabilité | Nachhaltigkeit | Sustainability | = Développement durable; Politique de durabilité; Éthique et durabilité; Opérations durables; Objectifs de durabilité":
+    "Climat | Klima | Climate | Changement climatique; Neutralité climatique = Neutralité carbone; Réduction des émissions = Émissions de CO2; Protection du climat":
+    "Biodiversité et conservation | Biodiversität und Naturschutz | Biodiversity and conservation | Biodiversité; Conservation de la nature = Conservation = Protection de la biodiversité; Perte d'habitat; Extinction; Espèces menacées":
+    "Sciences de l'environnement | Umweltwissenschaften | Environmental sciences | = Sciences environnementales; = Études environnementales; Pollution; Solutions environnementales":
+  "* Sciences naturelles | Naturwissenschaften | Natural sciences | Nature; Sciences":
+    "Biologie | Biologie | Biology | Sciences de la vie = Recherche en sciences de la vie; = Recherche en biologie; Concepts biologiques; Biologie microscopique":
+      "Biologie moléculaire et cellulaire | Molekular- und Zellbiologie | Molecular and cell biology | Biologie moléculaire; Biologie cellulaire; Génétique; Génomique; Protéines; Structures moléculaires; Cellules; Microbiologie; Biologie du développement; Biotechnologie; Évolution des gènes; ADN":
+      "Évolution et écologie | Evolution und Ökologie | Evolution and ecology | Évolution = Biologie évolutive = Évolution biologique = Évolutionbiologie; Écologie; Processus écologiques; Écosystèmes; Écologie urbaine":
+      "Zoologie et comportement | Zoologie und Verhalten | Zoology and behaviour | = Zoologie; Comportement animal = Biologie comportementale = Comportements animaux = Comportement; Animaux = Sciences animales = Étude animale; Comportement social; Primatologie; Mércats = Suricates; Kalahari":
+      "Botanique | Botanik | Botany | = Biologie végétale; = Biologie des plantes; = Sciences végétales; Systématique botanique; = Plantes; Résistance des plantes; Photosynthèse; Vie végétale; Agriculture":
+      "Immunologie | Immunologie | Immunology | Système immunitaire; Cellules immunitaires":
+      "Paléontologie et anthropologie | Paläontologie und Anthropologie | Paleontology and anthropology | Paléontologie = Fossiles; Anthropologie; Évolution humaine":
+      "Biochimie et biophysique | Biochemie und Biophysik | Biochemistry and biophysics | Biochimie; Biophysique = Biophysique moléculaire; Cristallisation protéique":
+      "Bioinformatique | Bioinformatik | Bioinformatics | Biologie computationnelle; Analyse de données biologiques":
+    "Chimie | Chemie | Chemistry | Chimie organique; Chimie inorganique; Synthèse de molécules; Recherche en chimie; Chimie physique; Mesure du pH; Matériaux":
+    "Physique | Physik | Physics | Physique expérimentale; Physique théorique; Physique appliquée; Supraconductivité; Modélisation physique":
+      "Physique des particules | Teilchenphysik | Particle physics | = Physique élémentaire; = Particules subatomiques; = Particules élémentaires; Bosons; Quarks; Leptons; Antimatière; Oscillations de neutrinos; Interactions fondamentales; Masse des particules; CERN; Chambre à brouillard":
+      "Physique quantique | Quantenphysik | Quantum physics | = Mécanique quantique; Théorie atomique; Informatique quantique":
+    "Astronomie et cosmologie | Astronomie und Kosmologie | Astronomy and cosmology | = Astronomie; Astrophysique; Cosmologie; Univers; Exoplanètes; Matière noire; Astrobiologie; Technologie spatiale; Soleil; Planètes; Espace":
+    "Géographie | Geographie | Geography | Géographie physique; Géographie humaine; Cartographie; Systèmes d'information géographique; Recherche en géographie; Paysage; Aménagement du territoire":
+    "Sciences de la Terre | Erdwissenschaften | Earth sciences | Géologie; Sédimentologie; Volcanisme = Éruptions volcaniques; Hydrologie; Glaciologie; Earth System Science; Minéralogie; Sciences du Système Terrestre":
+  "* Mathématiques et informatique | Mathematik und Informatik | Mathematics and informatics":
+    "Mathématiques | Mathematik | Mathematics | Théorie des graphes; Recherche en mathématiques; Algèbre; Géométrie; Analyse":
+    "Modélisation | Modellierung | Modelling | Modélisation mathématique; Modélisation scientifique; Simulation; Analyse de systèmes complexes; Science computationnelle; Pensée systémique":
+    "Statistique et données | Statistik und Daten | Statistics and data | Statistiques = Méthodes statistiques = Analyse statistique; Biostatistique; Analyse de données; Science des données = Data Science":
+    "Intelligence artificielle | Künstliche Intelligenz | Artificial intelligence | Apprentissage automatique = Machine Learning; = IA; Réseaux de neurones; ChatGPT; IA générative":
+    "Informatique | Informatik | Computer science | Programmation = Programmation informatique; Algorithmes; Bases de données; Informatique appliquée; Génie logiciel; Informatique économique; Robotique; Vision par ordinateur":
+  "* Médecine et santé | Medizin und Gesundheit | Medicine and health | Santé":
+    "Médecine | Medizin | Medicine | = Recherche médicale; = Médecine humaine; Recherche clinique = Application clinique; Médecine translationnelle = Traduction clinique; Biomédecine = Biomedicine = Recherche biomédicale; Méthodes cliniques; Physiologie; Pharmacologie; Diagnostic et traitement; Pathologie; Physiopathologie":
+    "Santé publique | Öffentliche Gesundheit | Public health | Épidémiologie; Santé globale; Pandémie; Résistance aux antimicrobiens; Covid-19; Prévention sanitaire":
+    "Neurosciences | Neurowissenschaften | Neuroscience | Développement du cerveau; Sciences du cerveau = Cerveau = Biologie du cerveau; Neurologie; Neurophysiologie; Technologie neuronale; Neuroinformatique":
+    "Cancer | Krebs | Cancer | = Oncologie; = Biologie du cancer; = Recherche sur le cancer":
+    "Médecine vétérinaire | Veterinärmedizin | Veterinary medicine | Santé animale":
+    "Médecine dentaire | Zahnmedizin | Dentistry":
+  "* Sciences humaines et sociales | Geistes- und Sozialwissenschaften | Humanities and social sciences | Sciences humaines; Sciences sociales; Société":
+    "Histoire | Geschichte | History":
+    "Philosophie | Philosophie | Philosophy":
+    "Théologie et religion | Theologie und Religion | Theology and religion | Théologie; Religion; Sciences religieuses":
+    "Langues et littératures | Sprach- und Literaturwissenschaft | Languages and literature | Littérature; Linguistique; Littérature anglaise; Poésie; Littérature comparée":
+    "Arts et musique | Kunst und Musik | Arts and music | Histoire de l'art; Art; Musicologie; Photographie; Cinéma":
+    "Anthropologie sociale | Sozialanthropologie | Social anthropology | Ethnologie; Populations autochtones; Études culturelles":
+    "Psychologie | Psychologie | Psychology | Traumatismes; Développement des enfants":
+    "Éducation | Erziehungswissenschaft | Education | Sciences de l'éducation; Pédagogie scolaire":
+    "Sociologie | Soziologie | Sociology":
+    "Politique | Politik | Politics | = Science politique; Démocratie; Droits humains; Politique étrangère; Guerre; Ukraine":
+    "Droit | Recht | Law | Sciences juridiques; Droit pénal":
+    "Communication et médias | Kommunikation und Medien | Communication and media | Journalisme; Sciences de la communication":
+  "* Économie et finance | Wirtschaft und Finanzen | Economics and finance":
+    "Économie | Ökonomie | Economics | = Sciences économiques; Économie politique; Neuroéconomie; Théorie des jeux":
+    "Gestion | Management | Management | = Gestion des entreprises; Gestion de projet; Marketing; Comptabilité":
+    "Finance | Finance | Finance | Finance quantitative; Gestion des risques; Marchés financiers; Modèles financiers; Banque; Réglementation du secteur financier":
+    "Industrie et applications | Industrie und Anwendung | Industry and applications | Industrie chimique; Industrie pharmaceutique; Industrie":

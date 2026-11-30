@@ -7,20 +7,18 @@ import sys
 from pathlib import Path
 
 from uzh_crawler.config import (
-    CLASSIFY_CONCURRENCY,
-    CLASSIFY_MODEL,
     FAQ_CONCURRENCY,
     FAQ_MODEL,
-    SUMMARY_CONCURRENCY,
+    SEMANTIC_CONCURRENCY,
+    SEMANTIC_MODEL,
     SUMMARY_LANGUAGES,
-    SUMMARY_MODEL,
     ConfigError,
     RunConfig,
 )
 from uzh_crawler.pipeline import execute
 from uzh_crawler.scope import bare_host
 from uzh_crawler.sections import study_section_scope
-from uzh_crawler.taxonomy import TaxonomyError, load_taxonomy
+from uzh_crawler.taxonomy import TaxonomyError
 from uzh_crawler.urls import host_of, is_uzh_host, normalize_url
 
 CRAWLING = {"crawl", "run"}
@@ -49,6 +47,10 @@ def main(argv: list[str] | None = None) -> int:
             from uzh_crawler.gate.commands import run
 
             return run(args)
+        if args.command == "infered":
+            from uzh_crawler.semanticer.edits import run as run_infered
+
+            return run_infered(args)
         if args.command == "faq":
             return _faq(args)
         config = _config_from_args(args)
@@ -63,8 +65,8 @@ def _parser() -> Parser:
     parser = Parser(
         prog="uzh_crawler",
         description=(
-            "Quatre étapes sur un répertoire de run : crawl (lister les URL), "
-            "scrape (télécharger), summarize (résumer), classify (taguer)."
+            "Trois étapes sur un répertoire de run : crawl (lister les URL), scrape (télécharger), "
+            "semanticer (résumer, taguer et inférer la taxonomie du run)."
         ),
     )
     sub = parser.add_subparsers(dest="command", required=True, parser_class=Parser)
@@ -81,21 +83,16 @@ def _parser() -> Parser:
     _add_http_args(scrape, max_pages=0)
     _add_scrape_args(scrape)
 
-    summarize = sub.add_parser("summarize", help="Résume les documents avec le modèle local")
-    summarize.add_argument("urls", nargs="*", metavar="URL", help="URL à résumer (défaut : celles du run)")
-    _add_out(summarize)
-    _add_llm_args(summarize)
+    semanticer = sub.add_parser(
+        "semanticer", help="Résume et tague les documents, puis en infère la taxonomie du run"
+    )
+    semanticer.add_argument("urls", nargs="*", metavar="URL", help="URL à relire (défaut : celles du run)")
+    _add_out(semanticer)
+    _add_llm_args(semanticer)
 
-    classify = sub.add_parser("classify", help="Tague les résumés avec la taxonomie")
-    classify.add_argument("urls", nargs="*", metavar="URL", help="URL à classer (défaut : celles du run)")
-    _add_out(classify)
-    _add_taxonomy(classify)
-    _add_llm_args(classify)
-
-    run = sub.add_parser("run", help="Enchaîne crawl, scrape, summarize et classify")
+    run = sub.add_parser("run", help="Enchaîne crawl, scrape et semanticer")
     _add_target_args(run)
     _add_out(run)
-    _add_taxonomy(run)
     _add_scope_args(run)
     _add_http_args(run, max_pages=500)
     _add_scrape_args(run)
@@ -108,9 +105,12 @@ def _parser() -> Parser:
     faq.add_argument("--ollama-url", default="http://localhost:11434")
     faq.add_argument("--llm-concurrency", type=int, default=FAQ_CONCURRENCY, help="Appels simultanés")
 
-    validate = sub.add_parser("validate", help="Vérifie crawl.json, les résumés et les digests")
+    validate = sub.add_parser("validate", help="Vérifie crawl.json, les résumés et infered_taxonomy.json")
     _add_out(validate)
-    _add_taxonomy(validate)
+
+    from uzh_crawler.semanticer.edits import add_parser as add_infered_parser
+
+    add_infered_parser(sub, Parser)
 
     from uzh_crawler.gate.commands import add_parser
 
@@ -121,10 +121,6 @@ def _parser() -> Parser:
 def _add_out(command: argparse.ArgumentParser) -> None:
     command.add_argument("--out", required=True, help="Répertoire du run")
     command.add_argument("--verbose", action="store_true")
-
-
-def _add_taxonomy(command: argparse.ArgumentParser) -> None:
-    command.add_argument("--taxonomy", default="taxonomy.json", help="Fichier taxonomy.json")
 
 
 def _add_target_args(command: argparse.ArgumentParser) -> None:
@@ -237,40 +233,31 @@ def _add_scrape_args(command: argparse.ArgumentParser) -> None:
 
 
 def _add_llm_args(command: argparse.ArgumentParser) -> None:
+    command.add_argument("--model", default=SEMANTIC_MODEL, help=f"Modèle Claude. Défaut : {SEMANTIC_MODEL}")
     command.add_argument(
-        "--model", help=f"Défaut : {SUMMARY_MODEL} pour les résumés, {CLASSIFY_MODEL} pour les tags"
+        "--llm-concurrency", type=int, default=SEMANTIC_CONCURRENCY,
+        help=f"Appels simultanés (défaut : {SEMANTIC_CONCURRENCY})",
     )
-    command.add_argument("--ollama-url", default="http://localhost:11434")
     command.add_argument(
-        "--llm-concurrency",
-        type=int,
-        help=f"Appels simultanés (défaut : {SUMMARY_CONCURRENCY} pour summarize, {CLASSIFY_CONCURRENCY} pour classify)",
+        "--tags-only", action="store_true", help="Résume et tague sans toucher à infered_taxonomy.json"
+    )
+    command.add_argument(
+        "--rebuild", action="store_true", help="Refait infered_taxonomy.json à partir des tags, sans relire les documents"
     )
     command.add_argument("--lang", choices=SUMMARY_LANGUAGES, default="fr")
-    command.add_argument("--num-ctx", type=int, default=32768)
-    command.add_argument("--temperature", type=float, default=0.1)
 
 
 def _config_from_args(args: argparse.Namespace) -> RunConfig:
     out = Path(args.out)
     if out.exists() and not out.is_dir():
         raise ConfigError(f"--out is not a directory: {out}")
-    taxonomy: Path | None = None
-    if hasattr(args, "taxonomy"):
-        taxonomy = Path(args.taxonomy)
-        if not taxonomy.is_file():
-            raise ConfigError(f"taxonomy not found: {taxonomy}")
-
     max_pages = getattr(args, "max_pages", 0)
     if max_pages == 0:
         max_pages = None
     else:
         _check_minimum("--max-pages", max_pages, 1)
     _check_minimum("--crawl-concurrency", getattr(args, "crawl_concurrency", 1), 1)
-    if getattr(args, "llm_concurrency", None) is not None:
-        _check_minimum("--llm-concurrency", args.llm_concurrency, 1)
-    _check_minimum("--num-ctx", getattr(args, "num_ctx", 1), 1)
-    _check_minimum("--temperature", getattr(args, "temperature", 0), 0)
+    _check_minimum("--llm-concurrency", getattr(args, "llm_concurrency", 1), 1)
     _check_minimum("--rate-limit", getattr(args, "rate_limit", 0), 0)
     _check_minimum("--burst", getattr(args, "burst", 1), 1)
     max_depth = getattr(args, "max_depth", None)
@@ -298,32 +285,28 @@ def _config_from_args(args: argparse.Namespace) -> RunConfig:
         for token in (getattr(args, "exclude_path", []) or [])
         if token and token.strip()
     )
-    model = getattr(args, "model", None)
     return RunConfig(
         out_dir=out,
         seed_urls=tuple(seeds),
-        taxonomy_path=taxonomy,
-        summary_model=model or SUMMARY_MODEL,
-        classify_model=model or CLASSIFY_MODEL,
-        ollama_url=getattr(args, "ollama_url", "http://localhost:11434"),
+        semantic_model=getattr(args, "model", SEMANTIC_MODEL),
         max_pages=max_pages,
         max_depth=max_depth,
         allow_subdomains=bool(getattr(args, "allow_subdomains", False)),
         crawl_concurrency=getattr(args, "crawl_concurrency", 20),
         extract_workers=getattr(args, "workers", None),
-        llm_concurrency=getattr(args, "llm_concurrency", None),
+        llm_concurrency=getattr(args, "llm_concurrency", SEMANTIC_CONCURRENCY),
         lang=getattr(args, "lang", "fr"),
         rate_limit=getattr(args, "rate_limit", 3.0),
         burst=getattr(args, "burst", 20),
         ignore_robots=bool(getattr(args, "ignore_robots", False)),
         js_fallback=bool(getattr(args, "js_fallback", False)),
-        num_ctx=getattr(args, "num_ctx", 32768),
-        temperature=getattr(args, "temperature", 0.1),
         include_prefixes=prefixes,
         exclude_path_contains=excludes,
         discover_sitemaps=not getattr(args, "no_sitemap", False),
         sitemap_only=bool(getattr(args, "sitemap_only", False)),
         refresh=bool(getattr(args, "refresh", False)),
+        rebuild=bool(getattr(args, "rebuild", False)),
+        tags_only=bool(getattr(args, "tags_only", False)),
     )
 
 
@@ -393,20 +376,13 @@ def _faq(args: argparse.Namespace) -> int:
 def _validate(args: argparse.Namespace) -> int:
     from uzh_crawler.validate import validate_run
 
-    errors = validate_run(Path(args.out), load_taxonomy(_taxonomy_path(args)))
+    errors = validate_run(Path(args.out))
     if not errors:
         print("validate: ok")
         return 0
     for error in errors:
         print(error, file=sys.stderr)
     return 2
-
-
-def _taxonomy_path(args: argparse.Namespace) -> Path:
-    path = Path(args.taxonomy)
-    if not path.is_file():
-        raise ConfigError(f"taxonomy not found: {path}")
-    return path
 
 
 def _check_minimum(flag: str, value: float, minimum: float) -> None:

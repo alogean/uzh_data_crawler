@@ -1,4 +1,4 @@
-"""Summary stage: one local model call per document, no taxonomy involved."""
+"""First half of the semanticer: one model call per document gives its summary and its intra tags."""
 
 from __future__ import annotations
 
@@ -8,18 +8,18 @@ import logging
 import re
 from pathlib import Path
 
-import httpx
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from uzh_crawler.config import SUMMARY_CONCURRENCY, RunConfig
-from uzh_crawler.llm.ollama import ModelOutputError, OllamaChat
+from uzh_crawler.config import RunConfig
+from uzh_crawler.llm.errors import ModelOutputError
 from uzh_crawler.progress import Progress
 from uzh_crawler.scrape.extract import MIN_USEFUL_CHARS
 from uzh_crawler.store.cache_sqlite import StageCache
-from uzh_crawler.store.crawl_json import SUMMARIZED_STATUSES, CrawlManifest, Page, save_manifest
+from uzh_crawler.store.crawl_json import CrawlManifest, Page, save_manifest
 from uzh_crawler.store.paths import safe_join, summary_relative
-from uzh_crawler.summarize.prompt import SUMMARY_HEADINGS, system_prompt, user_prompt
+from uzh_crawler.semanticer.prompt import SUMMARY_HEADINGS, system_prompt, user_prompt
+from uzh_crawler.semanticer.tags import AXES, grounded, split_answer
 from uzh_crawler.text import content_hash, normalize_markdown
 
 logger = logging.getLogger(__name__)
@@ -34,22 +34,23 @@ _HEADING = re.compile(
 )
 
 
-class PageSummary(BaseModel):
+class PageSemantics(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     title: str = Field(min_length=1)
     resume_markdown: str = Field(min_length=1)
+    intra_tags: dict[str, list[str]]
 
 
-class OllamaSummarizer:
-    def __init__(self, chat: OllamaChat, *, model: str):
+class ModelReader:
+    def __init__(self, chat, *, model: str):
         self.chat = chat
         self.model = model
 
     async def prepare(self) -> None:
         await self.chat.prepare()
 
-    async def summarize(self, *, url: str, markdown: str, lang: str) -> PageSummary:
+    async def read(self, *, url: str, markdown: str, lang: str) -> PageSemantics:
         answer = await self.chat.text(
             model=self.model,
             system=system_prompt(lang),
@@ -58,48 +59,55 @@ class OllamaSummarizer:
         return parse_answer(answer)
 
 
-def parse_answer(answer: str) -> PageSummary:
-    """The model writes plain Markdown: the title on the first line, then the summary."""
+def parse_answer(answer: str) -> PageSemantics:
+    """The model writes plain Markdown: the title on the first line, the summary, the tag lines."""
     text = _THINKING.sub("", answer).strip()
-    text = _FENCE.sub("", text).strip()
+    text, tags = split_answer(_FENCE.sub("", text).strip())
     first, _, rest = text.partition("\n")
     title = _TITLE_PREFIX.sub("", first).strip(" *#")
     try:
-        return PageSummary(title=title[:200], resume_markdown=rest.strip())
+        semantics = PageSemantics(title=title[:200], resume_markdown=rest.strip(), intra_tags=tags)
     except ValidationError as exc:
         raise ModelOutputError(f"no title and summary in the answer: {text[:200]!r}") from exc
+    if not any(tags.values()):
+        raise ModelOutputError(f"no tag line in the answer: {text[-200:]!r}")
+    return semantics
 
 
-def needs_summary(page: Page, cache: StageCache, config: RunConfig, run_dir: Path) -> bool:
+def needs_reading(page: Page, cache: StageCache, config: RunConfig, run_dir: Path) -> bool:
     if not page.raw_path or not page.content_hash:
         return False
-    if page.status in {"fetched", "summary_error"}:
+    if page.status in {"fetched", "semantic_error"}:
         return True
-    if page.status not in SUMMARIZED_STATUSES:
+    if page.status != "tagged":
         return False
-    return not cache.summary_reusable(
+    return not cache.semantics_reusable(
         source=page.normalized_url,
         content_hash=page.content_hash,
-        model=config.summary_model,
+        model=config.semantic_model,
         lang=config.lang,
         run_dir=run_dir,
     )
 
 
-async def summarize_pages(
+async def read_pages(
     config: RunConfig,
     manifest: CrawlManifest,
     cache: StageCache,
-    summarizer,
+    reader,
     pages: list[Page],
     progress: Progress | None = None,
 ) -> None:
-    semaphore = asyncio.Semaphore(config.llm_concurrency or SUMMARY_CONCURRENCY)
+    semaphore = asyncio.Semaphore(config.llm_concurrency)
     manifest_path = config.out_dir / "crawl.json"
+    # Pages with the same text share one call: the first asks, the others wait for its answer.
+    first: dict[str, asyncio.Lock] = {}
+    answers: dict[str, PageSemantics] = {}
 
     async def one(page: Page) -> None:
-        async with semaphore:
-            status = await _summarize_page(config, cache, summarizer, page, manifest, progress)
+        lock = first.setdefault(page.content_hash or page.normalized_url, asyncio.Lock())
+        async with lock, semaphore:
+            status = await _read_page(config, cache, reader, page, manifest, progress, answers)
             save_manifest(manifest_path, manifest)
             logger.debug("%s %s", status, page.normalized_url)
             if progress is not None:
@@ -108,20 +116,20 @@ async def summarize_pages(
     await asyncio.gather(*(one(page) for page in pages))
 
 
-async def _summarize_page(config, cache, summarizer, page: Page, manifest, progress) -> str:
+async def _read_page(config, cache, reader, page: Page, manifest, progress, answers) -> str:
     # The old summary and its tags go first, so a crash cannot leave tags that
-    # describe a summary another model wrote.
+    # describe a text another model read.
     page.status = "fetched"
-    page.clear_summary()
+    page.clear_semantics()
     page.error = None
     save_manifest(config.out_dir / "crawl.json", manifest)
     try:
         raw_path = safe_join(config.out_dir, page.raw_path)
         markdown = normalize_markdown(raw_path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        page.status = "summary_error"
+        page.status = "semantic_error"
         page.error = str(exc)[:500]
-        return "erreur résumé"
+        return "erreur"
     page.content_hash = content_hash(markdown)
     if len(markdown) < MIN_USEFUL_CHARS:
         page.status = "empty"
@@ -129,29 +137,30 @@ async def _summarize_page(config, cache, summarizer, page: Page, manifest, progr
 
     if progress is not None:
         progress.note(f"modèle en cours · {page.normalized_url}")
-    summary = None
+    semantics = answers.get(page.content_hash)
     error: Exception | None = None
-    for _attempt in range(2):
+    for _attempt in range(0 if semantics is not None else 2):
         try:
-            summary = await summarizer.summarize(
-                url=page.normalized_url, markdown=markdown, lang=config.lang
-            )
+            semantics = await reader.read(url=page.normalized_url, markdown=markdown, lang=config.lang)
             break
-        except (ModelOutputError, httpx.HTTPError, json.JSONDecodeError) as exc:
+        except ModelOutputError as exc:
             error = exc
-    if summary is None:
-        page.status = "summary_error"
+    if semantics is None:
+        page.status = "semantic_error"
         page.error = str(error)[:500]
-        return "erreur résumé"
+        return "erreur"
+    answers[page.content_hash] = semantics
 
-    title = summary.title.strip() or page.title or page.normalized_url
+    intra_tags = grounded(semantics.intra_tags, f"{page.normalized_url}\n{markdown}")
+    title = semantics.title.strip() or page.title or page.normalized_url
     document = render_summary(
         title=title,
         source=page.normalized_url,
         content_hash=page.content_hash,
-        model=config.summary_model,
+        model=config.semantic_model,
         lang=config.lang,
-        resume=summary.resume_markdown,
+        resume=semantics.resume_markdown,
+        intra_tags=intra_tags,
     )
     relative = summary_relative(page.normalized_url)
     target = safe_join(config.out_dir, relative)
@@ -160,16 +169,17 @@ async def _summarize_page(config, cache, summarizer, page: Page, manifest, progr
     page.summary_path = relative
     page.summary_hash = summary_hash(document)
     page.title = title
-    page.status = "summarized"
-    cache.put_summary(
+    page.intra_tags = intra_tags
+    page.status = "tagged"
+    cache.put_semantics(
         source=page.normalized_url,
         content_hash=page.content_hash,
-        model=config.summary_model,
+        model=config.semantic_model,
         lang=config.lang,
         output_file=relative,
         summary_hash=page.summary_hash,
     )
-    return "résumé"
+    return "tags"
 
 
 def render_summary(
@@ -180,6 +190,7 @@ def render_summary(
     model: str,
     lang: str,
     resume: str,
+    intra_tags: dict[str, list[str]],
 ) -> str:
     lines = [
         "---",
@@ -188,6 +199,8 @@ def render_summary(
         f"content_hash: {json.dumps(content_hash, ensure_ascii=False)}",
         f"model: {json.dumps(model, ensure_ascii=False)}",
         f"lang: {lang}",
+        "intra_tags:",
+        *(f"  {axis}: {json.dumps(intra_tags.get(axis, []), ensure_ascii=False)}" for axis in AXES),
         "---",
         "",
         f"## {SUMMARY_HEADINGS[lang]}",

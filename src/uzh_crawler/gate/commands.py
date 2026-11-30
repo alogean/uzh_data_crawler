@@ -58,7 +58,7 @@ def add_parser(sub, parser_class) -> None:
     exporter.add_argument("--format", required=True, choices=export.FORMATS)
     exporter.add_argument("--output", help="Fichier à écrire (défaut : sortie standard)")
 
-    hints = actions.add_parser("hints", help="Unités sans nœud relevées par la classification d'un run")
+    hints = actions.add_parser("hints", help="Unités nommées par un run, avec leurs nœuds éventuels")
     hints.add_argument("--out", required=True, help="Répertoire du run")
 
     for name, action in actions.choices.items():
@@ -124,7 +124,6 @@ def run(args: argparse.Namespace) -> int:
         for entry in entries:
             print(f"accepted: {entry['id']} ({entry['change']})")
         print(f"version: {old} -> {new}")
-        print("taxonomy.json changed: the next classify tags every page again (summaries are kept).")
         return 0
     if action == "reject":
         for entry in changes.reject(path, args.ids, args.reason, today):

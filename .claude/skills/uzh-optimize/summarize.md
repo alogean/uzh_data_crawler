@@ -1,6 +1,6 @@
 # Summarize: what was tried
 
-Measures, one per idea, are in `docs/summarize-performance.md` (50 rows). Benchmark: `benchmarks/summarize_speed.py`.
+The stage `summarize` is now the first half of `semanticer`, which uses Claude ([semanticer.md](semanticer.md)). This file is for a return to a local model; the code and the Ollama call it describes are in the history, at commit `048a3de`. Measures, one per idea, are in `docs/semanticer-performance.md` ("The local past").
 
 ## In the code, and why
 
@@ -22,7 +22,6 @@ Measures, one per idea, are in `docs/summarize-performance.md` (50 rows). Benchm
 - **Prompt cache.** Ollama does not read again what it just read. Unload the model (`keep_alive: 0`) before each measured run, as the benchmark does. Without this, gains of 2x appear that do not exist.
 - **Noise** is about 20% per run on a Mac in use (Spotlight, photo analysis). Repeat before believing less than that. Wrap long series in `caffeinate -i`.
 - **The checklist does not see invented names or wrong readings.** Read the summaries, or have a large model judge them blind, before keeping a model change.
-- **`classify` shares `OllamaChat.json_object`** with schema and penalty 1.25. It was not measured here.
 
 ## How to try an idea without editing the package
 

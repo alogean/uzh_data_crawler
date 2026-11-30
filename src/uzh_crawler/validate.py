@@ -2,17 +2,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from uzh_crawler.classify.render import parse_digest
 from uzh_crawler.config import ConfigError
-from uzh_crawler.store.crawl_json import SUMMARIZED_STATUSES, load_manifest
+from uzh_crawler.semanticer import inferred
+from uzh_crawler.semanticer.pages import parse_frontmatter, summary_hash
+from uzh_crawler.store.crawl_json import load_manifest
 from uzh_crawler.store.paths import safe_join
-from uzh_crawler.summarize.summarizer import summary_hash
-from uzh_crawler.taxonomy import TagValidationError, Taxonomy
 from uzh_crawler.text import content_hash, normalize_markdown
 
 
-def validate_run(out_dir: Path, taxonomy: Taxonomy) -> list[str]:
-    """Return human-readable problems. An empty list means the run matches the taxonomy."""
+def validate_run(out_dir: Path) -> list[str]:
+    """Return human-readable problems. An empty list means the files of the run agree."""
     manifest_path = out_dir / "crawl.json"
     if not manifest_path.is_file():
         raise ConfigError(f"crawl.json not found in {out_dir}")
@@ -22,46 +21,28 @@ def validate_run(out_dir: Path, taxonomy: Taxonomy) -> list[str]:
         raise ConfigError(str(exc)) from exc
 
     errors: list[str] = []
-    expected_sha = manifest.config.get("taxonomy_sha256")
-    expected_model = manifest.config.get("classify_model")
-    for page in manifest.pages:
-        if page.status not in SUMMARIZED_STATUSES:
-            continue
-        label = page.normalized_url
-        errors.extend(f"{label}: {problem}" for problem in _check_sources(out_dir, page))
-        if page.status != "tagged":
-            continue
-        try:
-            page_tags = taxonomy.validate_tags(page.tags)
-        except TagValidationError as exc:
-            errors.append(f"{label}: {exc}")
-            continue
-        try:
-            meta, _body = parse_digest(_read(out_dir, page.digest_path, "digest"))
-        except ValueError as exc:
-            errors.append(f"{label}: {exc}")
-            continue
-        try:
-            file_tags = taxonomy.validate_tags(meta.get("tags"))
-        except TagValidationError as exc:
-            errors.append(f"{label}: digest tags: {exc}")
-            continue
-        if file_tags != page_tags:
-            errors.append(f"{label}: digest tags differ from crawl.json")
-        if meta.get("source") != page.normalized_url:
-            errors.append(f"{label}: digest source does not match the page URL")
-        if meta.get("content_hash") != page.content_hash:
-            errors.append(f"{label}: digest content_hash does not match crawl.json")
-        if meta.get("summary_hash") != page.summary_hash:
-            errors.append(f"{label}: digest was not made from the current summary")
-        if expected_sha and meta.get("taxonomy_sha256") != expected_sha:
-            errors.append(f"{label}: digest taxonomy hash does not match this run")
-        if expected_model and meta.get("model") != expected_model:
-            errors.append(f"{label}: digest model does not match this run")
+    expected_model = manifest.config.get("semantic_model")
+    tagged = inferred.tagged_pages(manifest)
+    for page in tagged:
+        for problem in _check_page(out_dir, page, expected_model):
+            errors.append(f"{page.normalized_url}: {problem}")
+    path = out_dir / inferred.FILE
+    if not path.is_file():
+        if tagged:
+            errors.append(f"missing file {inferred.FILE}")
+        return errors
+    data = inferred.load(path)
+    errors += [f"{inferred.FILE}: {problem}" for problem in inferred.check(data)]
+    taxonomy = inferred.from_dict(data)
+    waiting = [term.label for term in inferred.collect_terms(manifest) if not taxonomy.knows(term)]
+    if waiting:
+        errors.append(f"{inferred.FILE}: {len(waiting)} terms not placed yet, such as {', '.join(waiting[:3])}")
+    if taxonomy.documents(manifest) != data.get("documents"):
+        errors.append(f"{inferred.FILE}: its documents are not those of crawl.json; run semanticer again")
     return errors
 
 
-def _check_sources(out_dir: Path, page) -> list[str]:
+def _check_page(out_dir: Path, page, expected_model: str | None) -> list[str]:
     """The Markdown and the summary a page claims must still be the files on disk."""
     problems: list[str] = []
     try:
@@ -74,8 +55,17 @@ def _check_sources(out_dir: Path, page) -> list[str]:
         summary = _read(out_dir, page.summary_path, "summary")
         if summary_hash(summary) != page.summary_hash:
             problems.append("summary file hash does not match summary_hash")
+        meta, _body = parse_frontmatter(summary)
     except ValueError as exc:
-        problems.append(str(exc))
+        return [*problems, str(exc)]
+    if meta.get("source") != page.normalized_url:
+        problems.append("summary source does not match the page URL")
+    if meta.get("content_hash") != page.content_hash:
+        problems.append("summary was not made from the current text")
+    if meta.get("intra_tags") != page.intra_tags:
+        problems.append("intra_tags of the summary differ from crawl.json")
+    if expected_model and meta.get("model") != expected_model:
+        problems.append("summary model does not match this run")
     return problems
 
 
