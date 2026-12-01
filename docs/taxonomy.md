@@ -53,6 +53,32 @@ The fields follow SKOS, the W3C standard for taxonomies and thesauri, so each on
 | `sources` | Pages that show the node is real, usually the unit's home page | for new nodes | `dct:source` |
 | `replaced_by` | For a retired node: the nodes to use instead | no | `dct:isReplacedBy` |
 
+### The organisation axis is the whole university
+
+Three axes grow from what crawls find. The `organisation` axis is different since version 1.2.0: it is a complete organisation chart, whether or not a run has pages of a unit. Read the diagram from top to bottom; each box is a level of the tree.
+
+```mermaid
+flowchart TB
+    uni["universitaet"] --> lead["Governing bodies<br/>Universitätsrat, Universitätsleitung, Senat, Stände, commissions"]
+    uni --> central["services_centraux<br/>Rektorat, Prorektorate, Direktionen and their divisions"]
+    uni --> fac["fakultaeten<br/>the seven faculties"]
+    uni --> cross["structures_transversales<br/>UFSP, competence centres, NCCR, associated institutes, hospitals, museums"]
+    fac --> unit["Institutes, seminars, departments, clinics, centres"]
+    fac --> body["Bodies and offices of the faculty<br/>Dekanat, Fakultätsvorstand …"]
+    unit --> sub["Sub-units the faculty lists"]
+    unit --> prog["Study programmes the unit is responsible for<br/>bachelor_…, master_…, doktorat_…"]
+    fac --> prog
+```
+
+| What | How it is recorded |
+| --- | --- |
+| A unit | Its German name as id, the official names in `labels`, abbreviations in `alt_labels`, a definition, its own page in `sources` |
+| A study programme | A node under the unit responsible for it, or under the faculty when no single unit is; one node per programme and level, its id starting with `bachelor_`, `master_`, `doktorat_` |
+| The people in charge | `roles` on the unit: the functions (dean, director, head of studies), never a name |
+| A unit two faculties share | One node, under the faculty that leads it; the definition names the other |
+
+The 925 nodes of this consolidation were read on uzh.ch on 2026-12-01, one research file per faculty (`runs/org-research/`, not in git, with the scraped pages in `runs/org-<faculty>/`), and accepted together on the user's decision. French labels, and English ones where a unit has no English page, are translations. Where no page names the unit responsible for a programme, its place is inferred from the institute that presents it; the research files list these cases under `gaps`.
+
 The top of the file carries `version`, `modified` (the date of the last accepted change) and `uri_base`, the start of every node's URI.
 
 ### The life of a node
@@ -254,7 +280,7 @@ The reading commands answer in plain text for a person; `--json` gives the same 
 
 ```text
 $ python -m uzh_crawler taxonomy tree --axis publics
-Taxonomie du web UZH — version 1.1.1
+Taxonomie du web UZH — version 1.3.1
 
 publics — Publics (10 active, 0 deprecated)
   studierende — Étudiants [seed]
@@ -274,7 +300,7 @@ mnf  organisation  Faculté des sciences  [seed]  (id)
 `taxonomy check` verifies every checked rule on the taxonomy, then on the pending proposals. It ends with a summary:
 
 ```text
-taxonomy: ok — version 1.1.1, 87 nodes (66 seed, 21 accepted), 0 pending, 0 errors, 0 warnings
+taxonomy: ok — version 1.3.1, 1012 nodes (66 seed, 946 accepted), 0 pending, 0 errors, 0 warnings
 ```
 
 ## Exports
