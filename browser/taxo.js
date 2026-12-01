@@ -31,21 +31,22 @@ function current() {
 }
 
 function band(axis, path) {
-  const roots = axis.roots.filter(r => weight(r) > 0 || !isRun());
+  const all = !isRun() || axis.full;
+  const roots = axis.roots.filter(r => weight(r) > 0 || all);
   const total = roots.reduce((a, r) => a + Math.max(1, weight(r)), 0) || 1;
   const tip = x => `${A.pathLab(x)}: ${isRun() ? T().docs(weight(x)) : T().termsBelow(x.size)}`;
   let r1 = '', r2 = '';
   for (const r of roots) {
     const w = Math.max(1, weight(r)), share = w / total;
     r1 += `<button type="button" class="ici-seg${share < 0.035 ? ' narrow' : ''}${path.includes(r) ? ' on' : ''}" style="flex-grow:${w};--c:var(--t${r.cv});--ci:var(--t${r.cv}i)" data-tn="${esc(r.id)}" data-tip="${esc(tip(r))}" aria-label="${esc(tip(r))}">${share >= 0.12 ? `<span class="nm">${esc(lab(r))}</span>` : ''}</button>`;
-    const kids = r.children.filter(c => weight(c) > 0 || !isRun());
+    const kids = r.children.filter(c => weight(c) > 0 || all);
     r2 += `<span class="ici-grp" style="flex-grow:${w}">${kids.map(c => `<button type="button" class="ici-seg${path.includes(c) ? ' on' : ''}" style="flex-grow:${Math.max(1, weight(c))};--c:var(--t${r.cv})" data-tn="${esc(c.id)}" data-tip="${esc(tip(c))}" aria-label="${esc(tip(c))}"></button>`).join('')}</span>`;
   }
   return roots.length ? `<div class="ici"><div class="ici-row r1">${r1}</div><div class="ici-row r2">${r2}</div></div>` : '';
 }
 
 function column(list, level, path, title) {
-  const rows = list.filter(x => !isRun() || weight(x) > 0 || path.includes(x));
+  const rows = list.filter(x => !isRun() || x.axis.full || weight(x) > 0 || path.includes(x));
   const max = Math.max(1, ...rows.map(weight));
   return `<div class="mcol"><div class="fh"><b>${esc(title)}</b><span>${esc(T().level(level + 1))}</span></div>` + rows.map(x => {
     const n = weight(x);
@@ -73,30 +74,34 @@ function sheet(axis, node) {
   const twin = bridge(node);
   const twinBtn = twin ? `<div class="d-actions"><a class="btn" href="#taxonomy/${twin.kind}/${encodeURIComponent(twin.id)}" style="text-decoration:none">${esc(node.kind === 'ref' ? t.alsoInRun : t.alsoInRef)}</a></div>` : '';
   let h = crumbs(axis, node) + `<h3><i class="sw" style="--c:var(--t${A.cv(node)});width:13px;height:13px"></i>${esc(lab(node))}</h3><p class="sid">${esc(node.id)}</p>`;
-  if (node.kind === 'ref') {
+  const described = !!node.definition, inRun = node.kind === 'run';
+  if (described) {
     const alt = LANGS.flatMap(l => (node.alt_labels?.[l] || []).map(w => `${w} (${l})`));
     const legend = A.REF.status_legend?.[node.status];
     const hist = A.HIST.filter(e => e.id === node.id);
     const replaced = (node.replaced_by || []).map(id => A.RF.node.get(id)).filter(Boolean);
+    const roles = (node.roles || []).map(r => `<li>${esc(lab(r))}${r.source ? ` <a href="${A.safeUrl(r.source)}" target="_blank" rel="noopener">${esc(t.rolePage)}</a>` : ''}</li>`).join('');
     h += section(t.labels, lang3(node.labels, true))
       + section(t.definition, lang3(node.definition))
       + (node.scope_note ? section(t.scopeNote, lang3(node.scope_note)) : '')
       + section(t.altLabels, tagList(alt))
+      + section(t.roles, roles ? `<ul class="plist" style="font-size:13.5px">${roles}</ul>` : '')
       + section(t.status, `<p class="d-sum"><span class="tag ty">${esc(node.status || '')}</span> ${esc(legend ? lab({ labels: legend }) : '')}</p>`)
       + section(t.replacedBy, replaced.map(y => `<button type="button" class="term" data-tn="${esc(y.id)}">${esc(lab(y))}</button>`).join(' '))
       + section(t.sources, (node.sources || []).map(u => `<div class="d-url" style="margin:0 0 6px"><a href="${A.safeUrl(u)}" target="_blank" rel="noopener">${esc(A.shortUrl(u))}</a></div>`).join(''))
-      + section(t.history, hist.length ? `<ul class="hist">${hist.map(e => `<li><span class="hv">${esc(e.version || '')} · ${esc(A.fmtDate(e.date))} · ${esc(e.change || '')}</span>${esc(e.reason || '')}</li>`).join('')}</ul>` : '')
-      + twinBtn;
-    return h;
+      + section(t.history, hist.length ? `<ul class="hist">${hist.map(e => `<li><span class="hv">${esc(e.version || '')} · ${esc(A.fmtDate(e.date))} · ${esc(e.change || '')}</span>${esc(e.reason || '')}</li>`).join('')}</ul>` : '');
+  } else {
+    h += section(t.origin, node.origin ? `<p class="d-sum">${esc(t.originText[node.origin] || node.origin)}</p>` : '')
+      + section(t.altLabels, tagList(Object.values(node.alt_labels || {}).flat()))
+      + section(t.narrower, tagList(Object.values(node.narrower || {}).flat()))
+      + `<p class="note">${esc(t.noDefinition)}</p>`;
   }
+  if (described !== inRun) h += twinBtn;
+  if (!inRun) return h;
   const docs = A.FILTERED.filter(d => d.cl.has(node.id));
   S._taxoDocs = docs;
   const SHOW = 40;
-  h += section(t.origin, node.origin ? `<p class="d-sum">${esc(t.originText[node.origin] || node.origin)}</p>` : '')
-    + section(t.altLabels, tagList(Object.values(node.alt_labels || {}).flat()))
-    + section(t.narrower, tagList(Object.values(node.narrower || {}).flat()))
-    + `<p class="note">${esc(t.noDefinition)}</p>` + twinBtn
-    + `<section class="d-sec"><h3>${esc(t.documentsH)}</h3><div class="mdocs-head" style="margin:0 0 10px"><p>${esc(t.docsOf(node.documents || 0, node.documents_below ?? node.documents ?? 0))}${A.hasFilters() ? ' · ' + esc(t.activeFilters) : ''}</p><button type="button" class="btn" data-goto-cat="${esc(node.id)}">${esc(t.filterCatalogue)}</button></div>`
+  h += `<section class="d-sec"><h3>${esc(t.documentsH)}</h3><div class="mdocs-head" style="margin:0 0 10px"><p>${esc(t.docsOf(node.documents || 0, node.documents_below ?? node.documents ?? 0))}${A.hasFilters() ? ' · ' + esc(t.activeFilters) : ''}</p><button type="button" class="btn" data-goto-cat="${esc(node.id)}">${esc(t.filterCatalogue)}</button></div>`
     + (docs.length ? docs.slice(0, SHOW).map(d => `<button type="button" class="drow" data-open="${d.i}" data-list="taxo"><span class="dt">${A.hl(d.T)}</span><span class="tag ty">${esc(t.kind[d.kind] || d.kind)}</span><span class="dr">${A.hl(d.X)}</span><span class="dm"><span class="host" style="margin-left:0">${esc(d.site)}</span></span></button>`).join('')
         + (docs.length > SHOW ? `<p class="psub" style="margin:10px 0 0;font-size:12.5px;color:var(--muted)">${esc(t.docs(docs.length))} · <button type="button" class="linkbtn" data-goto-cat="${esc(node.id)}">${esc(t.filterCatalogue)}</button></p>` : '')
       : `<div class="empty">${esc(t.noDocs)}</div>`)

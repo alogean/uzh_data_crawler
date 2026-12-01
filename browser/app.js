@@ -58,6 +58,36 @@ const pathOf = x => { const p = []; for (let y = x; y; y = y.up) p.unshift(y); r
 const pathLab = x => pathOf(x).map(lab).join(' › ');
 const axisOf = id => RT.axes.find(a => a.id === id);
 
+/* The organisation axis of the catalogue is the reference one, whole: every unit of the university is there, with or
+   without documents. Each organisation term of the run is replaced by the reference node that carries its id or one
+   of its names; the terms the reference does not know are kept under one extra node. */
+const OUTSIDE = { id: 'hors_reference', parent: null, origin: 'group', labels: { fr: 'Hors de la référence', de: 'Ausserhalb der Referenz', en: 'Not in the reference' } };
+function mergeOrganisation() {
+  const ref = REF?.axes?.find(a => a.id === 'organisation'), run = RUN?.axes?.find(a => a.id === 'organisation');
+  if (!ref || !run) return;
+  const active = ref.nodes.filter(n => n.status !== 'deprecated'), byId = new Map(active.map(n => [n.id, n])), byName = new Map();
+  for (const field of ['labels', 'alt_labels']) for (const n of active) for (const v of Object.values(n[field] || {}).flat()) { const k = norm(v); if (k && !byName.has(k)) byName.set(k, n); }
+  const to = new Map();
+  for (const n of run.nodes) {
+    let hit = byId.get(n.id);
+    for (const v of [...Object.values(n.labels || {}), ...Object.values(n.alt_labels || {}).flat()]) { if (hit) break; hit = byName.get(norm(v)); }
+    if (hit) to.set(n.id, hit.id);
+  }
+  const left = run.nodes.filter(n => !to.has(n.id)), leftIds = new Set(left.map(n => n.id));
+  const nodes = [...active.map(n => ({ ...n, documents: 0, documents_below: 0 })),
+    ...(left.length ? [{ ...OUTSIDE, documents: 0, documents_below: 0 }] : []),
+    ...left.map(n => ({ ...n, parent: leftIds.has(n.parent) ? n.parent : OUTSIDE.id, documents: 0, documents_below: 0 }))];
+  const at = new Map(nodes.map(n => [n.id, n])), old = new Set(run.nodes.map(n => n.id));
+  for (const d of RUN.documents) {
+    const mapped = [...new Set((d.nodes || []).map(id => (old.has(id) ? to.get(id) || id : id)))], seen = new Set();
+    d.nodes = mapped;
+    for (const id of mapped) { const n = at.get(id); if (!n) continue; n.documents++; for (let y = n; y; y = at.get(y.parent)) seen.add(y); }
+    for (const n of seen) n.documents_below++;
+  }
+  for (const s of RUN.sites || []) if (to.has(s.unit)) s.unit = to.get(s.unit);
+  RUN.axes[RUN.axes.indexOf(run)] = { ...run, labels: ref.labels || run.labels, definition: ref.definition, nodes, full: true };
+}
+
 /* ---------- attributes used as filters and in the statistics ---------- */
 const sizeBand = c => c < 2000 ? '0' : c < 10000 ? '1' : c < 50000 ? '2' : '3';
 const DIMS = {
@@ -306,12 +336,13 @@ function folderTree() {
 }
 function nodeRows(list, level) {
   const CAP = 12;
-  const shown = list.filter(x => CNT.get(x.id) || S.nodes.has(x.id));
+  const full = list[0]?.axis.full;
+  const shown = list.filter(x => full || CNT.get(x.id) || S.nodes.has(x.id));
   const parentId = list[0]?.up?.id || 'ax:' + list[0]?.axis.id;
   const cut = S.all.has(parentId) ? shown : shown.slice(0, CAP);
   let h = '';
   for (const x of cut) {
-    const n = CNT.get(x.id) || 0, kids = x.children.filter(c => CNT.get(c.id) || S.nodes.has(c.id)), open = S.open.has(x.id) && kids.length;
+    const n = CNT.get(x.id) || 0, kids = x.children.filter(c => full || CNT.get(c.id) || S.nodes.has(c.id)), open = S.open.has(x.id) && kids.length;
     h += `<div class="trow">${kids.length ? `<button type="button" class="tx" data-exp="${esc(x.id)}" aria-expanded="${!!open}" aria-label="${esc(lab(x))} ${open ? T().collapse : T().expand}">${I('chev')}</button>` : `<span class="tx ph"></span>`}`
       + `<button type="button" class="tl${n ? '' : ' zero'}" data-node="${esc(x.id)}" aria-pressed="${S.nodes.has(x.id)}">${level === 0 ? `<i class="sw" style="--c:var(--t${x.cv})"></i>` : ''}<span class="tn">${esc(lab(x))}</span><span class="n">${n}</span></button></div>`;
     if (open) h += `<div class="tsub">${nodeRows(x.children, level + 1)}</div>`;
@@ -553,7 +584,8 @@ async function load() {
   RUN = run && run.kind === 'dashboard_run' ? run : null; REF = ref;
   HIST = hist.split('\n').filter(Boolean).map(line => { try { return JSON.parse(line); } catch { return null; } }).filter(Boolean);
   if (!RUN && !REF) { $('#error').textContent = T().loadError; $('#error').hidden = false; }
-  RT = buildTree(RUN?.axes, 'run'); RF = buildTree(REF?.axes, 'ref');
+  RF = buildTree(REF?.axes, 'ref'); mergeOrganisation(); RT = buildTree(RUN?.axes, 'run');
+  for (const ax of RT.axes) ax.full = !!RUN.axes.find(a => a.id === ax.id)?.full;
   DOCS = RUN?.documents || []; N = DOCS.length;
   DOCS.forEach((d, i) => {
     d.i = i; d.ax = {}; d.cl = new Set(); d.fp = (d.folders || []).join('/'); d.title = d.title || d.name || d.url; d.excerpt = d.excerpt || '';

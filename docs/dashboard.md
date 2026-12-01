@@ -57,7 +57,9 @@ flowchart LR
 ```
 
 - **Entry point.** One row per sub-domain of the run, with the unit that owns it and its number of documents. `www.phil.uzh.ch` and `phil.uzh.ch` are one site. Choosing a site shows its folders below it; a folder narrows the list further.
-- **askUZH Taxonomy.** The five axes of the run's inferred taxonomy. Each opens into its tree; a number says how many documents of the selection carry the term or a term below it. Choosing several terms keeps the documents that carry all of them. Terms no document of the selection carries are hidden.
+- **askUZH Taxonomy.** Five axes. Each opens into its tree; a number says how many documents of the selection carry the term or a term below it. Choosing several terms keeps the documents that carry all of them.
+  - `organisation` is the reference axis of `taxonomy.json`, whole: every unit and study programme of the university is listed, also those without a document (count 0). The page replaces each organisation term of the run by the reference node that has its id or one of its names; the terms the reference does not know (partners outside the UZH, groupings, tools) stay under one extra node, "Not in the reference".
+  - The four other axes are those of the run's inferred taxonomy; terms no document of the selection carries are hidden.
 - **A card** shows the first term of the document on the colouring axis, its title, the first paragraph of its summary, its document type and study level, and its site.
 - **The sheet** opens on the right: address, summary, the terms on each axis, the key words exactly as the model wrote them, the extracted content (loaded when you open it), and the metadata of the crawl. The arrows, or the left and right keys, go to the previous and next document of the list.
 
