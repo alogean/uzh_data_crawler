@@ -8,7 +8,7 @@
 
   const UI = {
     fr: {
-      title: "Catalogue askUZH", h1: "Catalogue",
+      title: "Taxonomie askUZH", h1: "Taxonomie", h1After: true,
       tabs: { catalogue: "Catalogue", stats: "Statistiques", taxonomy: "Taxonomie", documentation: "Documentation", export: "Export" },
       views: "Vues", language: "Langue", theme: "Thème clair ou sombre", github: "Code sur GitHub",
       search: "Chercher un titre, un résumé, un terme ou une adresse…", searchLabel: "Chercher",
@@ -93,7 +93,7 @@
     },
 
     de: {
-      title: "askUZH-Katalog", h1: "Katalog",
+      title: "askUZH-Taxonomie", h1: "Taxonomie", h1After: true,
       tabs: { catalogue: "Katalog", stats: "Statistik", taxonomy: "Taxonomie", documentation: "Dokumentation", export: "Export" },
       views: "Ansichten", language: "Sprache", theme: "Helles oder dunkles Design", github: "Code auf GitHub",
       search: "Titel, Zusammenfassung, Begriff oder Adresse suchen…", searchLabel: "Suchen",
@@ -178,7 +178,7 @@
     },
 
     en: {
-      title: "askUZH catalogue", h1: "Catalogue",
+      title: "askUZH Taxonomy", h1: "Taxonomy", h1After: false,
       tabs: { catalogue: "Catalogue", stats: "Statistics", taxonomy: "Taxonomy", documentation: "Documentation", export: "Export" },
       views: "Views", language: "Language", theme: "Light or dark theme", github: "Code on GitHub",
       search: "Search a title, a summary, a term or an address…", searchLabel: "Search",

@@ -41,7 +41,7 @@ RULES: dict[str, tuple[str, str]] = {
 }
 
 NODE_FIELDS = (
-    "id", "parent", "labels", "alt_labels", "definition", "scope_note", "status", "sources", "replaced_by",
+    "id", "parent", "labels", "alt_labels", "definition", "scope_note", "status", "sources", "replaced_by", "roles",
 )
 TEXT_FIELDS = ("labels", "definition", "scope_note")
 NODE_ID = re.compile(r"[a-z0-9]+(?:_[a-z0-9]+)*")
@@ -194,6 +194,33 @@ def _check_node(node, axis_id, by_id, id_count, axis_count, legend, add) -> None
         add("fields-known", name, "sources must be a list of URLs")
     elif status == "accepted" and not sources:
         add("sources-present", name, "no source page")
+
+    problem = roles_problem(node.get("roles"))
+    if problem:
+        add("fields-known", name, problem)
+
+
+def roles_problem(roles) -> str | None:
+    """What is wrong with the ``roles`` of a node, or None.
+
+    A role is a function that exists in the unit (dean, director, head of studies):
+    its name in de, fr and en, and optionally the page that names it. No person is recorded.
+    """
+    if roles is None:
+        return None
+    if not isinstance(roles, list):
+        return "roles must be a list"
+    for role in roles:
+        if not isinstance(role, dict) or set(role) - {"labels", "source"}:
+            return "a role has labels and, optionally, source"
+        labels = role.get("labels")
+        if not isinstance(labels, dict) or set(labels) != set(LANGS) or not all(
+            isinstance(text, str) and text.strip() for text in labels.values()
+        ):
+            return "a role has a label in de, fr and en"
+        if "source" in role and not (isinstance(role["source"], str) and role["source"].startswith(("http://", "https://"))):
+            return "the source of a role is a URL"
+    return None
 
 
 def _check_texts(item: dict, name: str, add) -> None:

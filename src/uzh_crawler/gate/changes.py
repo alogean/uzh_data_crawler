@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from uzh_crawler.config import ConfigError
-from uzh_crawler.gate.checks import ERROR, NODE_FIELDS, check_taxonomy, errors_of
+from uzh_crawler.gate.checks import ERROR, NODE_FIELDS, check_taxonomy, errors_of, roles_problem
 from uzh_crawler.gate.store import (
     LANGS,
     append_history,
@@ -39,7 +39,7 @@ from uzh_crawler.taxonomy import DEPRECATED, REQUIRED_AXES, taxonomy_from_dict
 # The version part each kind of change raises.
 CHANGES = {"add": "minor", "move": "minor", "update": "patch", "deprecate": "major"}
 _RANK = {"patch": 0, "minor": 1, "major": 2}
-UPDATABLE = ("labels", "alt_labels", "definition", "scope_note", "sources")
+UPDATABLE = ("labels", "alt_labels", "definition", "scope_note", "sources", "roles")
 AXIS_UPDATABLE = ("labels", "definition")
 _FIELDS = {
     "add": {"axis", "node"},
@@ -48,7 +48,7 @@ _FIELDS = {
     "deprecate": {"id", "replaced_by"},
 }
 _COMMON = {"change", "reason", "evidence", "date"}
-_NEW_NODE = {"id", "parent", "labels", "alt_labels", "definition", "scope_note", "status", "sources"}
+_NEW_NODE = {"id", "parent", "labels", "alt_labels", "definition", "scope_note", "status", "sources", "roles"}
 ACCEPTED = "accepted"
 LEGENDS = {
     ACCEPTED: {
@@ -131,6 +131,8 @@ def shape_errors(proposal: object) -> list[str]:
         sources = node.get("sources")
         if not isinstance(sources, list) or not sources or not all(isinstance(s, str) for s in sources):
             errors.append("node.sources needs at least one URL: the unit's own page")
+        if roles_problem(node.get("roles")):
+            errors.append(f"node.roles: {roles_problem(node.get('roles'))}")
     else:
         if not isinstance(proposal.get("id"), str):
             errors.append("id of the node, or of the axis, to change is required")
@@ -146,6 +148,10 @@ def shape_errors(proposal: object) -> list[str]:
                 if name == "sources":
                     if not isinstance(value, list) or not all(isinstance(s, str) for s in value):
                         errors.append("set.sources must be a list of URLs")
+                elif name == "roles":
+                    problem = roles_problem(value)
+                    if problem:
+                        errors.append(f"set.roles: {problem}")
                 elif name in UPDATABLE and (
                     not isinstance(value, dict) or any(lang not in LANGS for lang in value)
                 ):
@@ -229,6 +235,11 @@ def _set_texts(item: dict, values: dict) -> None:
     for name, value in values.items():
         if name == "sources":
             item["sources"] = list(value)
+            continue
+        if name == "roles":  # the whole list is replaced; an empty list removes it
+            item.pop("roles", None)
+            if value:
+                item["roles"] = copy.deepcopy(value)
             continue
         merged = dict(item.get(name) or {})
         for lang, text in value.items():

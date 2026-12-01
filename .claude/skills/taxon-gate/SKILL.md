@@ -19,7 +19,7 @@ $G check                             # every checked rule, then the pending prop
 
 ## Proposing a change
 
-One proposal is one change to one node: `add`, `update` (labels, alt_labels, definition, scope_note, sources; with the id of an axis, its labels or definition), `move` (new parent) or `deprecate` (retire, with `replaced_by`). The JSON shape of each is in `docs/taxonomy.md`, "The four kinds of change".
+One proposal is one change to one node: `add`, `update` (labels, alt_labels, definition, scope_note, sources, roles; with the id of an axis, its labels or definition), `move` (new parent) or `deprecate` (retire, with `replaced_by`). The JSON shape of each is in `docs/taxonomy.md`, "The four kinds of change".
 
 1. **Look before you write.** `taxonomy find` the unit's name and its abbreviation, and `taxonomy show` the intended parent. A node that already names the unit gets an `update` with an alternative label, not an `add`.
 2. **Hold the proposal to the editorial rules:**
@@ -28,6 +28,7 @@ One proposal is one change to one node: `add`, `update` (labels, alt_labels, def
    - The parent passes the all-and-some test: everything about the child is about the parent, and the child relates to its parent as its siblings do ("is part of", or "is a kind of").
    - On `organisation` and `types_document`, a page must fit one sibling only. Where two could be confused, write a `scope_note`.
    - Labels are the official names in de, fr, en as the unit's pages give them; abbreviations and other names go to `alt_labels`. The definition is one sentence: what it is and where it sits, in the style of the existing nodes.
+   - `roles` lists the functions of a unit (dean, director, head of studies) with a label in de, fr, en and the page that names them. Never a person's name: the user decided on 2026-12-01 that the taxonomy records roles only.
    - Retire with `deprecate` and name the successors in `replaced_by`. Move the children away first, in earlier proposals of the same batch.
    - The `reason` says why, with the number of pages and the run, in English: it becomes the node's history and its SKOS change note.
 3. **Submit it** on standard input, one object or a list:

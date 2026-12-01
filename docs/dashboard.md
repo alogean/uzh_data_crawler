@@ -1,6 +1,6 @@
 # Dashboard
 
-This page explains the dashboard in [`browser/`](../browser/), the askUZH catalogue: what its five tabs show, what the Export tab writes, how to load a run into it, and how its files are organised. At the end you can open it on your own run.
+This page explains the dashboard in [`browser/`](../browser/), titled "Taxonomie askUZH" ("askUZH Taxonomy" in English): what its five tabs show, what the Export tab writes, how to load a run into it, and how its files are organised. At the end you can open it on your own run.
 
 ```bash
 python -m uzh_crawler dashboard --out runs/studiverse --name askUZH    # prepare the run

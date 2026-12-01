@@ -48,6 +48,7 @@ The fields follow SKOS, the W3C standard for taxonomies and thesauri, so each on
 | `alt_labels` | Other names: abbreviations, older or informal names | no | `skos:altLabel` |
 | `definition` | One sentence: what it is and where it sits | yes | `skos:definition` |
 | `scope_note` | Where the line runs when two nodes could be confused | no | `skos:scopeNote` |
+| `roles` | The functions that exist in a unit (dean, director, head of studies): each a label in de, fr, en and, optionally, the page that names it. No person is recorded: names change, the function stays | no | `skos:note` |
 | `status` | Where the node stands, below | yes | `skos:editorialNote` |
 | `sources` | Pages that show the node is real, usually the unit's home page | for new nodes | `dct:source` |
 | `replaced_by` | For a retired node: the nodes to use instead | no | `dct:isReplacedBy` |
@@ -169,7 +170,11 @@ Each proposal is one JSON object about one node, or about the texts of one axis.
 }
 ```
 
-**Update** the texts of a node: `labels`, `alt_labels`, `definition`, `scope_note` or `sources`. Only the languages given change; the others stay. An empty value removes that language.
+**Update** the texts of a node: `labels`, `alt_labels`, `definition`, `scope_note`, `sources` or `roles`. Only the languages given change; the others stay. An empty value removes that language. `sources` and `roles` are lists and are replaced whole:
+
+```json
+{"change": "update", "id": "mnf", "set": {"roles": [{"labels": {"de": "Dekan", "fr": "Doyen", "en": "Dean"}, "source": "https://www.mnf.uzh.ch/de/fakultaet.html"}]}, "reason": "The faculty page lists its leadership"}
+```
 
 ```json
 {"change": "update", "id": "mnf", "set": {"alt_labels": {"de": ["MNF"]}}, "reason": "Pages and summaries call the faculty MNF"}

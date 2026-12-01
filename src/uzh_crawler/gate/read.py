@@ -116,7 +116,7 @@ def show(data: dict, history: list[dict], pending: list, node_id: str) -> dict:
         "parent": node.get("parent"),
         "children": index.children.get(node_id, []),
     }
-    for name in ("labels", "alt_labels", "definition", "scope_note", "sources", "replaced_by"):
+    for name in ("labels", "alt_labels", "definition", "scope_note", "sources", "replaced_by", "roles"):
         if node.get(name):
             shown[name] = node[name]
     if index.replaces(node_id):

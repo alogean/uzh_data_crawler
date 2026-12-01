@@ -168,7 +168,7 @@ function renderStatic() {
   $('#sort').innerHTML = [['tax', t.sortTax], ['title', t.sortTitle], ['site', t.sortSite], ['size', t.sortSize]].map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
   $('#sort').value = S.sort;
   $('#d-prev').setAttribute('aria-label', t.prev); $('#d-next').setAttribute('aria-label', t.next); $('#d-close').setAttribute('aria-label', t.close);
-  $('#h1').innerHTML = `${esc(t.h1)} <span class="soft">askUZH</span>`;
+  $('#h1').innerHTML = t.h1After ? `${esc(t.h1)} <span class="soft">askUZH</span>` : `<span class="soft">askUZH</span> ${esc(t.h1)}`;
   $('#eyebrow').textContent = [t.eyebrow(REF?.version || '–'), ...(RUN ? RUN.sites.map(s => s.site.replace(/\.uzh\.ch$/, '')) : [])].join(' · ');
   const figs = [];
   if (RUN) {

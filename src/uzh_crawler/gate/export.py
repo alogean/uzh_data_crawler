@@ -46,6 +46,7 @@ CSV_COLUMNS = (
     *(f"definition_{lang}" for lang in LANGS),
     *(f"scope_note_{lang}" for lang in LANGS),
     "sources", "replaced_by",
+    *(f"roles_{lang}" for lang in LANGS),
 )
 
 
@@ -72,6 +73,7 @@ def to_csv(data: dict) -> str:
             row[f"alt_labels_{lang}"] = " | ".join((node.get("alt_labels") or {}).get(lang, []))
             row[f"definition_{lang}"] = (node.get("definition") or {}).get(lang, "")
             row[f"scope_note_{lang}"] = (node.get("scope_note") or {}).get(lang, "")
+            row[f"roles_{lang}"] = " | ".join(role["labels"][lang] for role in node.get("roles") or [])
         writer.writerow(row)
     return out.getvalue()
 
@@ -95,7 +97,7 @@ def to_json(data: dict, history: list[dict]) -> str:
                 "children": index.children.get(node_id, []),
                 "status": node.get("status"),
             }
-            for name in ("labels", "alt_labels", "definition", "scope_note", "sources", "replaced_by"):
+            for name in ("labels", "alt_labels", "definition", "scope_note", "sources", "replaced_by", "roles"):
                 if node.get(name):
                     item[name] = node[name]
             nodes.append(item)
@@ -301,6 +303,9 @@ def to_turtle(data: dict, history: list[dict]) -> str:
             statements.append(f"skos:altLabel {', '.join(alt_items)}")
         statements += _texts("skos:definition", node.get("definition"))
         statements += _texts("skos:scopeNote", node.get("scope_note"))
+        for role in node.get("roles") or []:
+            # A function that exists in the unit, as a note in each language.
+            statements += _texts("skos:note", {lang: f"Role: {text}" for lang, text in role["labels"].items()})
         meaning = legend.get(node.get("status"))
         if isinstance(meaning, dict):
             statements += _texts("skos:editorialNote", meaning)

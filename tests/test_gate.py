@@ -406,3 +406,18 @@ def test_hints_list_the_units_of_a_run_and_the_nodes_that_name_them(tmp_path: Pa
     ]
     assert hints[0]["under"] == ["Facultés"] and hints[0]["hosts"] == {"www.ius.uzh.ch": 2}
     assert hints[0]["matches"] == ["rwf"] and hints[1]["matches"] == []
+
+
+def test_roles_are_checked_and_no_person_fits_in_them():
+    from uzh_crawler.gate.checks import roles_problem
+
+    role = {"labels": {"de": "Dekan", "fr": "Doyen", "en": "Dean"}, "source": "https://www.mnf.uzh.ch/de/fakultaet.html"}
+    assert roles_problem([role]) is None and roles_problem(None) is None
+    assert roles_problem([{**role, "name": "Prof. X"}]) == "a role has labels and, optionally, source"
+    assert roles_problem([{"labels": {"de": "Dekan"}}]) == "a role has a label in de, fr and en"
+    assert roles_problem([{**role, "source": "mnf"}]) == "the source of a role is a URL"
+    data = _data()
+    _node(data, "mnf")["roles"] = [{**role, "name": "Prof. X"}]
+    assert "fields-known" in {issue.rule for issue in check_taxonomy(data)}
+    _node(data, "mnf")["roles"] = [role]
+    assert not [issue for issue in check_taxonomy(data) if issue.node == "mnf"]
