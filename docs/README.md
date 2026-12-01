@@ -111,7 +111,7 @@ taxonomy.history.jsonl         every decision, one line each
   skills/uzh-optimize/         how to make a stage faster; one file per stage records what was tried
   agents/taxon.md              Taxon as a subagent, for delegated tasks
 browser/                       the dashboard: a static page with five tabs (docs/dashboard.md)
-  run/                         the run it shows, written by the dashboard command (not in git)
+  run/                         the run it shows, written by the dashboard command (published without the extracted text)
 benchmarks/
   crawl_speed.py               measures how fast crawl lists URLs
   scrape_speed.py              measures how fast scrape converts 55 documents

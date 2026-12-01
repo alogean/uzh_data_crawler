@@ -148,7 +148,7 @@ A translation is a model's output, like a summary: it can be wrong.
 python -m uzh_crawler dashboard --out runs/studiverse --name askUZH
 ```
 
-Writes `run.json`, `summaries.json`, the translations when `translate` was run, the summaries and the contents of the `tagged` documents to `browser/run/`, or to the folder given with `--dest`, and prints `dashboard: <n> documents, <n> sites, <n> nodes -> <folder>`. It replaces what a previous run left there. `--name` is the name the exports give to the run; without it, the name of the run directory. What the page does with these files is in [Dashboard](dashboard.md).
+Writes `run.json`, `summaries.json`, the translations when `translate` was run, the summaries and the contents of the `tagged` documents to `browser/run/`, or to the folder given with `--dest`, and prints `dashboard: <n> documents, <n> sites, <n> nodes -> <folder>`. It replaces what a previous run left there. `--name` is the name the exports give to the run; without it, the name of the run directory. `--no-content` leaves the extracted text of the documents out (no `c/` folder): use it for the copy that is published, where the page sends the reader to the original instead. What the page does with these files is in [Dashboard](dashboard.md).
 
 ## taxonomy
 

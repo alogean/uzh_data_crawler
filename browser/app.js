@@ -420,7 +420,8 @@ function drawerHTML(d) {
     <section class="d-sec"><h3>${esc(t.summary)}</h3><div class="md" id="d-sum"><p>${esc(d.X || t.loading)}</p></div><p class="model-note">${esc(t.modelNote(RUN.model || 'Claude'))}${S.lang === RUN.lang ? '' : ' ' + esc(d.titles?.[S.lang] ? t.trNote(t.langName[RUN.lang]) : t.trMissing(t.langName[RUN.lang]))}</p></section>
     <section class="d-sec"><h3>${esc(t.classification)}</h3><dl class="cls">${cls}</dl></section>
     ${kw ? `<section class="d-sec"><h3>${esc(t.keywords)}</h3><dl class="cls">${kw}</dl></section>` : ''}
-    <section class="d-sec"><details class="d-content" id="d-content"><summary>${I('chev')}${esc(t.content)}<span>${esc(t.chars(d.chars || 0))}</span></summary><div class="md" id="d-text"></div></details></section>
+    ${RUN.content === false ? `<section class="d-sec"><h3>${esc(t.content)}</h3><p class="note">${esc(t.contentAbsent)} <a href="${safeUrl(d.url)}" target="_blank" rel="noopener">${esc(t.openSource)}</a></p></section>`
+      : `<section class="d-sec"><details class="d-content" id="d-content"><summary>${I('chev')}${esc(t.content)}<span>${esc(t.chars(d.chars || 0))}</span></summary><div class="md" id="d-text"></div></details></section>`}
     <section class="d-sec"><h3>${esc(t.source)}</h3><dl class="kv">${kv([[t.mSite, d.site], [t.mFolder, d.fp ? d.fp + '/' : '/', 'mono'], [t.mIndex, d.index ? t.yes : ''], [t.mAttached, parent?.url, 'link'], [t.mFormat, d.mime, 'mono'], [t.mHttp, d.http_status], [t.mFetched, fmtDate(d.fetched_at, true)], [t.mModified, fmtDate(d.last_modified, true)], [t.mFrom, d.discovered_from, 'link'], [t.mDepth, d.depth], [t.mChars, t.chars(d.chars || 0)], [t.mHash, d.content_hash, 'mono'], [t.mId, d.id, 'mono']])}</dl></section>`;
 }
 const getText = path => fetch(path).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
@@ -456,7 +457,7 @@ function openDrawer(i, list, fromRoute) {
   $('#d-prev').disabled = CUR <= 0; $('#d-next').disabled = CUR >= LIST.length - 1;
   $('#drawer').hidden = false; $('#scrim').hidden = false;
   $('#d-close').focus({ preventScroll: true });
-  $('#d-content').addEventListener('toggle', e => { if (e.target.open) loadContent(d); });
+  $('#d-content')?.addEventListener('toggle', e => { if (e.target.open) loadContent(d); });
   loadSummary(d);
   if (!fromRoute) history.replaceState(null, '', '#doc/' + d.id);
 }

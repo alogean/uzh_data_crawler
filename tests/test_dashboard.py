@@ -109,3 +109,13 @@ def test_build_names_the_run_and_gathers_the_summaries(tmp_path: Path):
     assert sorted(summaries) == ["a1", "b2", "c3"] and summaries["a1"].startswith("## Résumé")
     build(out, dest)
     assert json.loads((dest / "run.json").read_text(encoding="utf-8"))["name"] == "run"
+
+
+def test_no_content_leaves_the_extracted_text_out(tmp_path: Path):
+    out, dest = _run(tmp_path), tmp_path / "browser-run"
+    build(out, dest)
+    assert (dest / "c" / "a1.md").is_file()
+    assert main(["dashboard", "--out", str(out), "--dest", str(dest), "--no-content"]) == 0
+    data = json.loads((dest / "run.json").read_text(encoding="utf-8"))
+    assert data["content"] is False and data["documents"][0]["chars"] > 0
+    assert not (dest / "c").exists() and (dest / "s" / "a1.md").is_file()

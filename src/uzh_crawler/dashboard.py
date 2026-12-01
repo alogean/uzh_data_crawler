@@ -74,10 +74,12 @@ def excerpt_of(summary: str, limit: int = 300) -> str:
     return ""
 
 
-def build(out_dir: Path, dest: Path = DEST, name: str | None = None) -> dict:
+def build(out_dir: Path, dest: Path = DEST, name: str | None = None, content: bool = True) -> dict:
     """Write the dashboard data of a run to ``dest``. Returns the counts.
 
     ``name`` is the name the page shows for the run; by default its ``run_id``.
+    With ``content=False`` the extracted text of the documents is left out
+    (no ``c/`` folder): the page then sends the reader to the original.
     """
     manifest_path = out_dir / "crawl.json"
     inferred_path = out_dir / "infered_taxonomy.json"
@@ -107,7 +109,8 @@ def build(out_dir: Path, dest: Path = DEST, name: str | None = None) -> dict:
 
     for folder in ("s", "c"):
         shutil.rmtree(dest / folder, ignore_errors=True)
-        (dest / folder).mkdir(parents=True)
+        if folder == "s" or content:
+            (dest / folder).mkdir(parents=True)
 
     documents = []
     summaries = {}
@@ -116,10 +119,11 @@ def build(out_dir: Path, dest: Path = DEST, name: str | None = None) -> dict:
             continue
         url = page["normalized_url"]
         doc_id = Path(page["raw_path"]).stem
-        content = (out_dir / page["raw_path"]).read_text(encoding="utf-8")
+        text_of_page = (out_dir / page["raw_path"]).read_text(encoding="utf-8")
         summary = (out_dir / page["summary_path"]).read_text(encoding="utf-8")
         summary = _FRONT_MATTER.sub("", summary, count=1).lstrip("\n")
-        (dest / "c" / f"{doc_id}.md").write_text(content, encoding="utf-8")
+        if content:
+            (dest / "c" / f"{doc_id}.md").write_text(text_of_page, encoding="utf-8")
         (dest / "s" / f"{doc_id}.md").write_text(summary, encoding="utf-8")
         summaries[doc_id] = summary
         titles, excerpts = {}, {}
@@ -145,7 +149,7 @@ def build(out_dir: Path, dest: Path = DEST, name: str | None = None) -> dict:
             "discovered_from": page.get("discovered_from"),
             "depth": page.get("depth"),
             "content_hash": page.get("content_hash"),
-            "chars": len(content),
+            "chars": len(text_of_page),
             "excerpt": excerpt_of(summary),
             "titles": titles,
             "excerpts": excerpts,
@@ -164,6 +168,7 @@ def build(out_dir: Path, dest: Path = DEST, name: str | None = None) -> dict:
         "finished_at": manifest.get("finished_at"),
         "lang": source,
         "langs": [source, *translations],
+        "content": content,
         "keywords": {lang: found["keywords"] for lang, found in translations.items()},
         "model": inferred.get("model") or config.get("semantic_model"),
         "taxonomy_updated_at": inferred.get("updated_at"),

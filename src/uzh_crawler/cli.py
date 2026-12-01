@@ -118,6 +118,7 @@ def _parser() -> Parser:
     _add_out(dashboard)
     dashboard.add_argument("--dest", default="browser/run", help="Dossier écrit (défaut : browser/run)")
     dashboard.add_argument("--name", help="Nom du run affiché par la page (défaut : le nom du run)")
+    dashboard.add_argument("--no-content", action="store_true", help="N'écrit pas le texte extrait des documents (pour publier la page)")
 
     translate = sub.add_parser("translate", help="Traduit titres, résumés, mots-clés et termes d'un run dans les autres langues")
     _add_out(translate)
@@ -138,7 +139,7 @@ def _parser() -> Parser:
 def _dashboard(args: argparse.Namespace) -> int:
     from uzh_crawler.dashboard import build
 
-    counts = build(Path(args.out), Path(args.dest), args.name)
+    counts = build(Path(args.out), Path(args.dest), args.name, content=not args.no_content)
     print(
         f"dashboard: {counts['documents']} documents, {counts['sites']} sites, "
         f"{counts['nodes']} nodes -> {args.dest}"

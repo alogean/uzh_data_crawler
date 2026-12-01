@@ -13,7 +13,8 @@ runs/
 data/
 
 # Dashboard data built from a run: python -m uzh_crawler dashboard --out runs/<name>
-browser/run/
+# The published run holds titles, summaries and terms, never the extracted text of the documents.
+browser/run/c/
 
 # Benchmark experiments: built binaries
 benchmarks/experiments/go-crawl/go-crawl

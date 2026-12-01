@@ -133,7 +133,20 @@ dashboard: 1105 documents, 6 sites, 804 nodes -> browser/run
 
 `--name` is the name of the run in the exports; without it, the name of the run directory. `--dest` writes somewhere else. Running the command again replaces the previous run: the dashboard shows one run at a time. Run it again after a new semanticer pass or after `infered apply`.
 
-`browser/run/` is ignored by git: it holds a copy of the documents of a run, and publishing it is a decision of its own. Without it, the page opens on the Taxonomy tab with the reference, the Catalogue says that no run is loaded, and the Export tab offers the reference taxonomy only.
+### Publishing
+
+The page is public at <https://alogean.github.io/uzh_data_crawler/browser/>: GitHub Pages serves the branch, so whatever is committed under `browser/` is online a minute after the push.
+
+```bash
+python -m uzh_crawler dashboard --out runs/studiverse --name askUZH --no-content
+git add browser/run && git commit && git push
+```
+
+| Published | Not published |
+| --- | --- |
+| `run.json`, the summaries in each language (`s/`, `t/`), `summaries*.json` | `c/`, the extracted text of the documents: `--no-content` does not write it, and `.gitignore` keeps it out |
+
+On the published page the sheet of a document shows its summary and a link to the original instead of the extracted content. Summaries are a model's text about public pages; they can name people and functional e-mail addresses those pages give. Which run is published, and whether its text is, is the user's decision. Without `browser/run/run.json`, the page opens on the Taxonomy tab with the reference, the Catalogue says that no run is loaded, and the Export tab offers the reference taxonomy only.
 
 ## The files
 
@@ -149,7 +162,7 @@ browser/
   docs.js        the Documentation tab
   export.js      the Export tab: the three writers, among them a small .xlsx writer
   assets/        the askUZH icon
-  run/           the loaded run (not in git)
+  run/           the loaded run (in git without c/, the extracted text)
 src/uzh_crawler/dashboard.py     the dashboard command
 ```
 
