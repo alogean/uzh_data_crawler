@@ -3,57 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Taxonomie askUZH</title>
+  <title>Taxonomie du web UZH</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="assets/askuzh-icon-48.png" type="image/png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="brand">
-      <a class="mark" href="#organisation" id="home-link">
-        <img class="mark-icon" src="assets/askuzh-icon-128.png" width="56" height="56" alt="askUZH">
-        <span class="mark-copy">
-          <span class="mark-name">askUZH</span>
-          <span class="mark-tag" id="brand-tag">Taxonomie du web UZH</span>
-        </span>
+  <header class="top">
+    <a class="brand" href="#docs">
+      <img src="assets/askuzh-icon-128.png" width="34" height="34" alt="askUZH">
+      <span class="brand-text">
+        <span class="brand-name" id="brand-name">Taxonomie du web UZH</span>
+        <span class="brand-run" id="brand-run"></span>
+      </span>
+    </a>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
+    <div class="top-tools">
+      <div class="langs" id="langs" role="group"></div>
+      <button class="icon-btn" id="theme" type="button">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 2.5a7.5 7.5 0 1 0 0 15z" fill="currentColor"/><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+      <a class="icon-btn" id="github" href="https://github.com/alogean/uzh_data_crawler" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.500 7.500 0 0 1 4 0c1.500-1 2.200-.8 2.200-.8.4 1.100.2 1.900.1 2.100.5.600.8 1.300.8 2.100 0 3.100-1.900 3.700-3.700 3.900.3.300.6.800.6 1.500v2.200c0 .2.100.5.600.4A8 8 0 0 0 8 .2"/></svg>
       </a>
-      <p class="product" id="title">Taxonomie du web UZH</p>
-      <p class="under" id="under-ask">Développée dans le cadre d’askUZH</p>
-    </div>
-    <div class="tools">
-      <div id="langs" class="langs" role="group" aria-labelledby="lang-label"></div>
-      <span id="lang-label" class="sr">Langue</span>
-      <form id="search-form" role="search">
-        <label id="search-label" class="sr" for="q">Rechercher</label>
-        <input id="q" type="search" autocomplete="off" spellcheck="false">
-        <span class="search-icon" aria-hidden="true"></span>
-      </form>
-      <label class="file">
-        <span id="file-label">Charger un fichier</span>
-        <input id="file" type="file" accept="application/json,.json">
-      </label>
     </div>
   </header>
 
-  <p id="provenance" class="provenance"></p>
-  <p id="error" class="error" hidden></p>
+  <p id="error" class="load-error" hidden></p>
 
-  <nav id="chapters" class="chapters" aria-label="Chapitres" hidden></nav>
+  <main id="view-docs" class="view docs" data-pane="list" hidden>
+    <aside class="pane pane-nav" id="pane-nav"></aside>
+    <section class="pane pane-list" id="pane-list"></section>
+    <article class="pane pane-doc" id="pane-doc"></article>
+  </main>
 
-  <div id="app" class="workspace" hidden>
-    <aside class="rail">
-      <div class="rail-head">
-        <p id="rail-title" class="rail-title"></p>
-        <p id="rail-count" class="rail-count"></p>
+  <main id="view-taxo" class="view taxo" hidden>
+    <div class="taxo-bar" id="taxo-bar"></div>
+    <div class="taxo-body">
+      <div class="graph" id="graph">
+        <svg id="graph-svg" role="img"><g id="graph-root"><g id="graph-links"></g><g id="graph-nodes"></g></g></svg>
+        <p class="graph-help" id="graph-help"></p>
+        <div class="graph-zoom" id="graph-zoom"></div>
       </div>
-      <nav id="tree" aria-label="Arbre"></nav>
-    </aside>
-    <article id="fiche" class="fiche"></article>
-  </div>
+      <aside class="sheet" id="sheet"></aside>
+    </div>
+  </main>
 
+  <main id="view-method" class="view method" hidden></main>
+
+  <script src="i18n.js"></script>
+  <script src="md.js"></script>
   <script src="app.js"></script>
+  <script src="graph.js"></script>
+  <script src="method.js"></script>
 </body>
 </html>

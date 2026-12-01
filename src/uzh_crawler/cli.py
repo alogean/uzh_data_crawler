@@ -53,6 +53,8 @@ def main(argv: list[str] | None = None) -> int:
             return run_infered(args)
         if args.command == "faq":
             return _faq(args)
+        if args.command == "dashboard":
+            return _dashboard(args)
         config = _config_from_args(args)
         urls = tuple(getattr(args, "urls", None) or ())
         return asyncio.run(execute(config, mode=args.command, urls=urls))
@@ -108,6 +110,10 @@ def _parser() -> Parser:
     validate = sub.add_parser("validate", help="Vérifie crawl.json, les résumés et infered_taxonomy.json")
     _add_out(validate)
 
+    dashboard = sub.add_parser("dashboard", help="Prépare un run pour le tableau de bord de browser/")
+    _add_out(dashboard)
+    dashboard.add_argument("--dest", default="browser/run", help="Dossier écrit (défaut : browser/run)")
+
     from uzh_crawler.semanticer.edits import add_parser as add_infered_parser
 
     add_infered_parser(sub, Parser)
@@ -116,6 +122,17 @@ def _parser() -> Parser:
 
     add_parser(sub, Parser)
     return parser
+
+
+def _dashboard(args: argparse.Namespace) -> int:
+    from uzh_crawler.dashboard import build
+
+    counts = build(Path(args.out), Path(args.dest))
+    print(
+        f"dashboard: {counts['documents']} documents, {counts['sites']} sites, "
+        f"{counts['nodes']} nodes -> {args.dest}"
+    )
+    return 0
 
 
 def _add_out(command: argparse.ArgumentParser) -> None:

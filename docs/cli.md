@@ -13,6 +13,7 @@ The entry point is `python -m uzh_crawler` or `uzh-crawler`. Installation and th
 | `faq [URL…]` | Says which scraped pages contain an FAQ | Ollama |
 | `run [DOMAIN…]` | Chains `crawl`, `scrape` and `semanticer` | All of them |
 | `validate` | Checks `crawl.json`, the summaries and `infered_taxonomy.json` | A run |
+| `dashboard` | Copies a run into `browser/run/` for the dashboard | A run read by the semanticer |
 | `taxonomy ACTION` | Reads, checks, changes and exports the taxonomy: `tree`, `show`, `find`, `check`, `propose`, `pending`, `accept`, `reject`, `history`, `export`, `hints` | `taxonomy.json` |
 
 ```bash
@@ -107,6 +108,14 @@ How a page is judged, and the files written, are in [FAQ explorer](faq.md).
 ## run
 
 `run` accepts the options of the three stages. It is the same as running `crawl`, `scrape` and `semanticer` in turn on one directory, with one difference: its `--max-pages` (500 by default) caps the pages read by the crawl and, separately, the downloads of the scrape. Pass `--max-pages 0` for a complete run.
+
+## dashboard
+
+```bash
+python -m uzh_crawler dashboard --out runs/studiverse
+```
+
+Writes `run.json`, the summaries and the contents of the `tagged` documents to `browser/run/`, or to the folder given with `--dest`, and prints `dashboard: <n> documents, <n> sites, <n> nodes -> <folder>`. It replaces what a previous run left there. What the page does with these files is in [Dashboard](dashboard.md).
 
 ## taxonomy
 

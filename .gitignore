@@ -12,6 +12,9 @@ build/
 runs/
 data/
 
+# Dashboard data built from a run: python -m uzh_crawler dashboard --out runs/<name>
+browser/run/
+
 # Benchmark experiments: built binaries
 benchmarks/experiments/go-crawl/go-crawl
 benchmarks/results.jsonl

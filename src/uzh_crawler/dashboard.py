@@ -1,0 +1,196 @@
+"""Prepare a run for the dashboard in ``browser/``.
+
+The dashboard is a static page: it cannot read a run directory. ``build``
+copies what it shows into one folder, by default ``browser/run/``:
+
+- ``run.json``: the run, its sites, every tagged document with its metadata,
+  its place in the file tree and the ids of its nodes, and the axes of
+  ``infered_taxonomy.json``;
+- ``s/<id>.md``: the summary of each document, without its header;
+- ``c/<id>.md``: the Markdown content of each document.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+from collections import Counter
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from uzh_crawler.config import ConfigError
+
+DEST = Path("browser/run")
+KINDS = {
+    "text/html": "html",
+    "application/pdf": "pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "word",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "excel",
+}
+_FRONT_MATTER = re.compile(r"\A---\n.*?\n---\n", re.S)
+
+
+def site_of(url: str) -> str:
+    """The site of a URL: its host without ``www.``, so both spellings are one site."""
+    host = urlsplit(url).netloc.lower()
+    return host[4:] if host.startswith("www.") else host
+
+
+def folders_of(url: str) -> list[str]:
+    """The folders a document sits in, as its URL path gives them.
+
+    ``/dam/jcr:<uuid>/file.pdf`` loses its ``jcr:`` segment: every file of the
+    media library would otherwise sit alone in a folder named by a number.
+    """
+    parts = [unquote(part) for part in urlsplit(url).path.split("/") if part]
+    return [part for part in parts[:-1] if not part.startswith("jcr:")]
+
+
+def name_of(url: str) -> str:
+    parts = [part for part in urlsplit(url).path.split("/") if part]
+    return unquote(parts[-1]) if parts else "/"
+
+
+def build(out_dir: Path, dest: Path = DEST) -> dict:
+    """Write the dashboard data of a run to ``dest``. Returns the counts."""
+    manifest_path = out_dir / "crawl.json"
+    inferred_path = out_dir / "infered_taxonomy.json"
+    if not manifest_path.is_file():
+        raise ConfigError(f"crawl.json not found in {out_dir}")
+    if not inferred_path.is_file():
+        raise ConfigError(f"infered_taxonomy.json not found in {out_dir}; run semanticer first")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    inferred = json.loads(inferred_path.read_text(encoding="utf-8"))
+    nodes_of = {row["url"]: row["nodes"] for row in inferred.get("documents", [])}
+
+    for folder in ("s", "c"):
+        shutil.rmtree(dest / folder, ignore_errors=True)
+        (dest / folder).mkdir(parents=True)
+
+    documents = []
+    for page in manifest["pages"]:
+        if page.get("status") != "tagged" or not page.get("raw_path") or not page.get("summary_path"):
+            continue
+        url = page["normalized_url"]
+        doc_id = Path(page["raw_path"]).stem
+        content = (out_dir / page["raw_path"]).read_text(encoding="utf-8")
+        summary = (out_dir / page["summary_path"]).read_text(encoding="utf-8")
+        summary = _FRONT_MATTER.sub("", summary, count=1).lstrip("\n")
+        (dest / "c" / f"{doc_id}.md").write_text(content, encoding="utf-8")
+        (dest / "s" / f"{doc_id}.md").write_text(summary, encoding="utf-8")
+        mime = (page.get("content_type") or "").split(";")[0].strip()
+        documents.append({
+            "id": doc_id,
+            "url": url,
+            "title": page.get("title") or name_of(url),
+            "site": site_of(url),
+            "folders": folders_of(url),
+            "name": name_of(url),
+            "kind": KINDS.get(mime, "other"),
+            "mime": mime,
+            "http_status": page.get("http_status"),
+            "fetched_at": page.get("fetched_at"),
+            "last_modified": page.get("last_modified"),
+            "discovered_from": page.get("discovered_from"),
+            "depth": page.get("depth"),
+            "content_hash": page.get("content_hash"),
+            "chars": len(content),
+            "nodes": nodes_of.get(url, []),
+            "tags": page.get("intra_tags") or {},
+        })
+
+    _file_tree(documents)
+    config = manifest.get("config") or {}
+    statuses = Counter(page.get("status") for page in manifest["pages"])
+    data = {
+        "kind": "dashboard_run",
+        "run_id": manifest.get("run_id"),
+        "started_at": manifest.get("started_at"),
+        "finished_at": manifest.get("finished_at"),
+        "lang": inferred.get("lang") or config.get("lang"),
+        "model": inferred.get("model") or config.get("semantic_model"),
+        "taxonomy_updated_at": inferred.get("updated_at"),
+        "counts": {
+            "urls": len(manifest["pages"]),
+            "statuses": dict(statuses),
+            "documents": len(documents),
+            **{key: (inferred.get("stats") or {}).get(key) for key in ("terms", "terms_placed", "terms_rejected", "nodes")},
+        },
+        "sites": _sites(documents, config.get("seeds") or [], inferred),
+        "axes": inferred.get("axes", []),
+        "documents": documents,
+    }
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / "run.json").write_text(
+        json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
+    return {"documents": len(documents), "sites": len(data["sites"]), "nodes": data["counts"]["nodes"]}
+
+
+def _file_tree(documents: list[dict]) -> None:
+    """Turn URL paths into the folders a person expects.
+
+    A file of the media library (``/dam/``) moves under the page that links to
+    it, because its own path says nothing. A page then becomes the index of
+    the folder that carries its name: ``de/studies.html`` goes into
+    ``de/studies/``, with its sub-pages and its files.
+    """
+    by_url = {document["url"]: document for document in documents}
+    for document in documents:
+        document["attached_to"] = None
+        document["index"] = False
+    for document in documents:
+        parent = by_url.get(document["discovered_from"] or "")
+        if document["folders"][:1] == ["dam"] and parent and parent["folders"][:1] != ["dam"]:
+            document["attached_to"] = parent["id"]
+            document["site"] = parent["site"]
+            document["folders"] = [*parent["folders"], _stem(parent["name"])]
+    used = {(document["site"], *document["folders"][:end])
+            for document in documents for end in range(1, len(document["folders"]) + 1)}
+    for document in documents:
+        if document["attached_to"] is None and document["kind"] == "html":
+            own = (document["site"], *document["folders"], _stem(document["name"]))
+            if own in used:
+                document["folders"] = list(own[1:])
+                document["index"] = True
+
+
+def _stem(name: str) -> str:
+    return name.rsplit(".", 1)[0] if "." in name else name
+
+
+def _sites(documents: list[dict], seeds: list[str], inferred: dict) -> list[dict]:
+    """The entry points of the run: one per site, with its seeds and the unit that owns it.
+
+    The unit is the organisation node most documents of the site carry; when
+    two tie, the deeper one, which is the more specific.
+    """
+    organisation = next((axis for axis in inferred.get("axes", []) if axis.get("id") == "organisation"), {})
+    nodes = {node["id"]: node for node in organisation.get("nodes", [])}
+
+    def depth(node_id: str) -> int:
+        count, parent = 0, nodes[node_id].get("parent")
+        while parent in nodes:
+            count, parent = count + 1, nodes[parent].get("parent")
+        return count
+
+    by_site: dict[str, list[dict]] = {}
+    for document in documents:
+        by_site.setdefault(document["site"], []).append(document)
+    sites = []
+    for site, members in by_site.items():
+        units = Counter(
+            node_id
+            for document in members
+            for node_id in document["nodes"]
+            if node_id in nodes and nodes[node_id].get("origin") != "group"
+        )
+        unit = max(units, key=lambda node_id: (units[node_id], depth(node_id)), default=None)
+        sites.append({
+            "site": site,
+            "documents": len(members),
+            "unit": unit,
+            "seeds": [seed for seed in seeds if site_of(seed) == site],
+        })
+    return sorted(sites, key=lambda item: (-item["documents"], item["site"]))
