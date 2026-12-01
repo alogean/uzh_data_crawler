@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from uzh_crawler.cli import main
-from uzh_crawler.dashboard import build, folders_of, site_of
+from uzh_crawler.dashboard import build, excerpt_of, folders_of, site_of
 
 HOST = "https://www.es.uzh.ch"
 
@@ -88,3 +88,24 @@ def test_a_run_without_its_taxonomy_is_refused(tmp_path: Path):
     out = _run(tmp_path)
     (out / "infered_taxonomy.json").unlink()
     assert main(["dashboard", "--out", str(out), "--dest", str(tmp_path / "x")]) == 1
+
+
+def test_the_excerpt_is_the_first_paragraph_as_plain_text():
+    summary = "## Résumé\n\nCette page est le **portail** des [études](https://x.ch/a).\n\n## Contenu\n\n- point\n"
+    assert excerpt_of(summary) == "Cette page est le portail des études."
+    long = "## Résumé\n\n" + "mot " * 200
+    assert len(excerpt_of(long)) <= 301 and excerpt_of(long).endswith("mot…")
+    assert excerpt_of("") == ""
+    assert excerpt_of("- Unité : faculté\n- Public : étudiants\n") == "Unité : faculté Public : étudiants"
+
+
+def test_build_names_the_run_and_gathers_the_summaries(tmp_path: Path):
+    out, dest = _run(tmp_path), tmp_path / "browser-run"
+    assert main(["dashboard", "--out", str(out), "--dest", str(dest), "--name", "askUZH"]) == 0
+    data = json.loads((dest / "run.json").read_text(encoding="utf-8"))
+    assert (data["name"], data["run_id"]) == ("askUZH", "run")
+    assert data["documents"][0]["excerpt"] == "Summary of a1."
+    summaries = json.loads((dest / "summaries.json").read_text(encoding="utf-8"))
+    assert sorted(summaries) == ["a1", "b2", "c3"] and summaries["a1"].startswith("## Résumé")
+    build(out, dest)
+    assert json.loads((dest / "run.json").read_text(encoding="utf-8"))["name"] == "run"

@@ -13,7 +13,7 @@
 | [Resume and cache](resume-and-cache.md) | Resuming a run, HTTP cache, when a model call is skipped |
 | [Semanticer](semanticer.md) | Summaries, intra tags, how `infered_taxonomy.json` grows, how to read and correct it |
 | [Semanticer performance](semanticer-performance.md) | The two benchmarks of the semanticer, what was tried, local models against Haiku |
-| [Dashboard](dashboard.md) | The page in `browser/`: documents of a run, the taxonomy as a graph, the method; loading a run into it |
+| [Dashboard](dashboard.md) | The page in `browser/`: catalogue, statistics, taxonomy, documentation and export of a run; loading a run into it |
 | [FAQ explorer](faq.md) | Finding the pages that contain an FAQ: the rule, the model, the files, how it was measured |
 | [Outputs](outputs.md) | `crawl.json`, `urls.txt`, `files/`, `raw/`, `summaries/`, `infered_taxonomy.json`, statuses, `validate` |
 | [Original specification](SPEC-crawl-summary-tags-pipeline.md) | The v1 brief the tool was first built from. The pages above describe what the code does today |
@@ -110,7 +110,7 @@ taxonomy.history.jsonl         every decision, one line each
   skills/taxon-gate/SKILL.md   how to read, change and export the taxonomy
   skills/uzh-optimize/         how to make a stage faster; one file per stage records what was tried
   agents/taxon.md              Taxon as a subagent, for delegated tasks
-browser/                       the dashboard: a static page with three tabs (docs/dashboard.md)
+browser/                       the dashboard: a static page with five tabs (docs/dashboard.md)
   run/                         the run it shows, written by the dashboard command (not in git)
 benchmarks/
   crawl_speed.py               measures how fast crawl lists URLs

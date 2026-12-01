@@ -112,10 +112,10 @@ How a page is judged, and the files written, are in [FAQ explorer](faq.md).
 ## dashboard
 
 ```bash
-python -m uzh_crawler dashboard --out runs/studiverse
+python -m uzh_crawler dashboard --out runs/studiverse --name askUZH
 ```
 
-Writes `run.json`, the summaries and the contents of the `tagged` documents to `browser/run/`, or to the folder given with `--dest`, and prints `dashboard: <n> documents, <n> sites, <n> nodes -> <folder>`. It replaces what a previous run left there. What the page does with these files is in [Dashboard](dashboard.md).
+Writes `run.json`, `summaries.json`, the summaries and the contents of the `tagged` documents to `browser/run/`, or to the folder given with `--dest`, and prints `dashboard: <n> documents, <n> sites, <n> nodes -> <folder>`. It replaces what a previous run left there. `--name` is the name the exports give to the run; without it, the name of the run directory. What the page does with these files is in [Dashboard](dashboard.md).
 
 ## taxonomy
 

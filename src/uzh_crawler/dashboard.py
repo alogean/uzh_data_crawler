@@ -7,7 +7,8 @@ copies what it shows into one folder, by default ``browser/run/``:
   its place in the file tree and the ids of its nodes, and the axes of
   ``infered_taxonomy.json``;
 - ``s/<id>.md``: the summary of each document, without its header;
-- ``c/<id>.md``: the Markdown content of each document.
+- ``c/<id>.md``: the Markdown content of each document;
+- ``summaries.json``: every summary in one file, which the Export tab reads.
 """
 
 from __future__ import annotations
@@ -52,8 +53,28 @@ def name_of(url: str) -> str:
     return unquote(parts[-1]) if parts else "/"
 
 
-def build(out_dir: Path, dest: Path = DEST) -> dict:
-    """Write the dashboard data of a run to ``dest``. Returns the counts."""
+def excerpt_of(summary: str, limit: int = 300) -> str:
+    """The first paragraph of a summary as plain text, cut at a word near ``limit``.
+
+    The catalogue shows it on the card of a document and searches it.
+    """
+    for block in re.split(r"\n\s*\n", summary):
+        lines = [line.strip() for line in block.splitlines() if not line.lstrip().startswith("#")]
+        text = " ".join(re.sub(r"^(?:[-*+]|\d+\.)\s+", "", line) for line in lines)
+        text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
+        text = re.sub(r"[*_`]+", "", text).strip()
+        if text:
+            if len(text) <= limit:
+                return text
+            return text[:limit].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
+    return ""
+
+
+def build(out_dir: Path, dest: Path = DEST, name: str | None = None) -> dict:
+    """Write the dashboard data of a run to ``dest``. Returns the counts.
+
+    ``name`` is the name the page shows for the run; by default its ``run_id``.
+    """
     manifest_path = out_dir / "crawl.json"
     inferred_path = out_dir / "infered_taxonomy.json"
     if not manifest_path.is_file():
@@ -69,6 +90,7 @@ def build(out_dir: Path, dest: Path = DEST) -> dict:
         (dest / folder).mkdir(parents=True)
 
     documents = []
+    summaries = {}
     for page in manifest["pages"]:
         if page.get("status") != "tagged" or not page.get("raw_path") or not page.get("summary_path"):
             continue
@@ -79,6 +101,7 @@ def build(out_dir: Path, dest: Path = DEST) -> dict:
         summary = _FRONT_MATTER.sub("", summary, count=1).lstrip("\n")
         (dest / "c" / f"{doc_id}.md").write_text(content, encoding="utf-8")
         (dest / "s" / f"{doc_id}.md").write_text(summary, encoding="utf-8")
+        summaries[doc_id] = summary
         mime = (page.get("content_type") or "").split(";")[0].strip()
         documents.append({
             "id": doc_id,
@@ -96,6 +119,7 @@ def build(out_dir: Path, dest: Path = DEST) -> dict:
             "depth": page.get("depth"),
             "content_hash": page.get("content_hash"),
             "chars": len(content),
+            "excerpt": excerpt_of(summary),
             "nodes": nodes_of.get(url, []),
             "tags": page.get("intra_tags") or {},
         })
@@ -106,6 +130,7 @@ def build(out_dir: Path, dest: Path = DEST) -> dict:
     data = {
         "kind": "dashboard_run",
         "run_id": manifest.get("run_id"),
+        "name": name or manifest.get("run_id"),
         "started_at": manifest.get("started_at"),
         "finished_at": manifest.get("finished_at"),
         "lang": inferred.get("lang") or config.get("lang"),
@@ -124,6 +149,9 @@ def build(out_dir: Path, dest: Path = DEST) -> dict:
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "run.json").write_text(
         json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
+    (dest / "summaries.json").write_text(
+        json.dumps(summaries, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
     return {"documents": len(documents), "sites": len(data["sites"]), "nodes": data["counts"]["nodes"]}
 

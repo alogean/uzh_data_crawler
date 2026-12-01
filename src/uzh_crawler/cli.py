@@ -113,6 +113,7 @@ def _parser() -> Parser:
     dashboard = sub.add_parser("dashboard", help="Prépare un run pour le tableau de bord de browser/")
     _add_out(dashboard)
     dashboard.add_argument("--dest", default="browser/run", help="Dossier écrit (défaut : browser/run)")
+    dashboard.add_argument("--name", help="Nom du run affiché par la page (défaut : le nom du run)")
 
     from uzh_crawler.semanticer.edits import add_parser as add_infered_parser
 
@@ -127,7 +128,7 @@ def _parser() -> Parser:
 def _dashboard(args: argparse.Namespace) -> int:
     from uzh_crawler.dashboard import build
 
-    counts = build(Path(args.out), Path(args.dest))
+    counts = build(Path(args.out), Path(args.dest), args.name)
     print(
         f"dashboard: {counts['documents']} documents, {counts['sites']} sites, "
         f"{counts['nodes']} nodes -> {args.dest}"
