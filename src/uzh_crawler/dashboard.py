@@ -9,6 +9,10 @@ copies what it shows into one folder, by default ``browser/run/``:
 - ``s/<id>.md``: the summary of each document, without its header;
 - ``c/<id>.md``: the Markdown content of each document;
 - ``summaries.json``: every summary in one file, which the Export tab reads.
+
+When the run was translated (``translate``), the labels of the nodes, the titles
+and the first paragraphs get their other languages in ``run.json``, and each
+language gets ``t/<lang>/<id>.md`` and ``summaries.<lang>.json``.
 """
 
 from __future__ import annotations
@@ -85,6 +89,22 @@ def build(out_dir: Path, dest: Path = DEST, name: str | None = None) -> dict:
     inferred = json.loads(inferred_path.read_text(encoding="utf-8"))
     nodes_of = {row["url"]: row["nodes"] for row in inferred.get("documents", [])}
 
+    from uzh_crawler.translate import read as read_translations
+
+    source = inferred.get("lang") or (manifest.get("config") or {}).get("lang") or "fr"
+    translations = read_translations(out_dir, source)
+    for stale in dest.glob("summaries.*.json"):
+        stale.unlink()
+    shutil.rmtree(dest / "t", ignore_errors=True)
+    translated = {lang: {} for lang in translations}
+    for lang in translations:
+        (dest / "t" / lang).mkdir(parents=True)
+    for axis in inferred.get("axes", []):
+        for node in axis.get("nodes", []):
+            for lang, found in translations.items():
+                if found["labels"].get(node["id"]):
+                    node.setdefault("labels", {})[lang] = found["labels"][node["id"]]
+
     for folder in ("s", "c"):
         shutil.rmtree(dest / folder, ignore_errors=True)
         (dest / folder).mkdir(parents=True)
@@ -102,6 +122,13 @@ def build(out_dir: Path, dest: Path = DEST, name: str | None = None) -> dict:
         (dest / "c" / f"{doc_id}.md").write_text(content, encoding="utf-8")
         (dest / "s" / f"{doc_id}.md").write_text(summary, encoding="utf-8")
         summaries[doc_id] = summary
+        titles, excerpts = {}, {}
+        for lang, found in translations.items():
+            if doc_id in found["docs"]:
+                titles[lang], text = found["docs"][doc_id]
+                excerpts[lang] = excerpt_of(text)
+                (dest / "t" / lang / f"{doc_id}.md").write_text(text, encoding="utf-8")
+                translated[lang][doc_id] = text
         mime = (page.get("content_type") or "").split(";")[0].strip()
         documents.append({
             "id": doc_id,
@@ -120,6 +147,8 @@ def build(out_dir: Path, dest: Path = DEST, name: str | None = None) -> dict:
             "content_hash": page.get("content_hash"),
             "chars": len(content),
             "excerpt": excerpt_of(summary),
+            "titles": titles,
+            "excerpts": excerpts,
             "nodes": nodes_of.get(url, []),
             "tags": page.get("intra_tags") or {},
         })
@@ -133,7 +162,9 @@ def build(out_dir: Path, dest: Path = DEST, name: str | None = None) -> dict:
         "name": name or manifest.get("run_id"),
         "started_at": manifest.get("started_at"),
         "finished_at": manifest.get("finished_at"),
-        "lang": inferred.get("lang") or config.get("lang"),
+        "lang": source,
+        "langs": [source, *translations],
+        "keywords": {lang: found["keywords"] for lang, found in translations.items()},
         "model": inferred.get("model") or config.get("semantic_model"),
         "taxonomy_updated_at": inferred.get("updated_at"),
         "counts": {
@@ -153,6 +184,10 @@ def build(out_dir: Path, dest: Path = DEST, name: str | None = None) -> dict:
     (dest / "summaries.json").write_text(
         json.dumps(summaries, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
+    for lang, texts in translated.items():
+        (dest / f"summaries.{lang}.json").write_text(
+            json.dumps(texts, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+        )
     return {"documents": len(documents), "sites": len(data["sites"]), "nodes": data["counts"]["nodes"]}
 
 

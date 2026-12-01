@@ -11,6 +11,7 @@ runs/<id>/
                              document, as Markdown
   raw/<hash>.links.txt       the links of an HTML page                  crawl, scrape
   summaries/<hash>.md        title, summary and intra tags              semanticer
+  translations/<lang>/       the same in another language (cli.md)      translate
   infered_taxonomy.json      the taxonomy of the run                    semanticer, infered
   infered_taxonomy.previous.json  the one before a rebuild                 semanticer
   faq.json                   yes or no for every scraped page           faq

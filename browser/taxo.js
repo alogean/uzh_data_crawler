@@ -97,7 +97,7 @@ function sheet(axis, node) {
     + section(t.narrower, tagList(Object.values(node.narrower || {}).flat()))
     + `<p class="note">${esc(t.noDefinition)}</p>` + twinBtn
     + `<section class="d-sec"><h3>${esc(t.documentsH)}</h3><div class="mdocs-head" style="margin:0 0 10px"><p>${esc(t.docsOf(node.documents || 0, node.documents_below ?? node.documents ?? 0))}${A.hasFilters() ? ' · ' + esc(t.activeFilters) : ''}</p><button type="button" class="btn" data-goto-cat="${esc(node.id)}">${esc(t.filterCatalogue)}</button></div>`
-    + (docs.length ? docs.slice(0, SHOW).map(d => `<button type="button" class="drow" data-open="${d.i}" data-list="taxo"><span class="dt">${A.hl(d.title)}</span><span class="tag ty">${esc(t.kind[d.kind] || d.kind)}</span><span class="dr">${A.hl(d.excerpt)}</span><span class="dm"><span class="host" style="margin-left:0">${esc(d.site)}</span></span></button>`).join('')
+    + (docs.length ? docs.slice(0, SHOW).map(d => `<button type="button" class="drow" data-open="${d.i}" data-list="taxo"><span class="dt">${A.hl(d.T)}</span><span class="tag ty">${esc(t.kind[d.kind] || d.kind)}</span><span class="dr">${A.hl(d.X)}</span><span class="dm"><span class="host" style="margin-left:0">${esc(d.site)}</span></span></button>`).join('')
         + (docs.length > SHOW ? `<p class="psub" style="margin:10px 0 0;font-size:12.5px;color:var(--muted)">${esc(t.docs(docs.length))} · <button type="button" class="linkbtn" data-goto-cat="${esc(node.id)}">${esc(t.filterCatalogue)}</button></p>` : '')
       : `<div class="empty">${esc(t.noDocs)}</div>`)
     + '</section>';

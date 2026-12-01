@@ -89,9 +89,9 @@ function match(d, except) {
 }
 const prim = (d, ax) => d.ax[ax || S.colorAx]?.[0];
 const SORTS = {
-  tax: (x, y) => x._tk.localeCompare(y._tk) || x.title.localeCompare(y.title),
-  title: (x, y) => x.title.localeCompare(y.title),
-  site: (x, y) => x.site.localeCompare(y.site) || x.fp.localeCompare(y.fp) || x.title.localeCompare(y.title),
+  tax: (x, y) => x._tk.localeCompare(y._tk) || x.T.localeCompare(y.T),
+  title: (x, y) => x.T.localeCompare(y.T),
+  site: (x, y) => x.site.localeCompare(y.site) || x.fp.localeCompare(y.fp) || x.T.localeCompare(y.T),
   size: (x, y) => (y.chars || 0) - (x.chars || 0),
 };
 function countNodes(list) {
@@ -99,7 +99,11 @@ function countNodes(list) {
   for (const d of list) for (const id of d.cl) m.set(id, (m.get(id) || 0) + 1);
   return m;
 }
+/* T and X are the title and the first paragraph of a document in the language of the interface. */
+const translated = () => !RUN || S.lang === RUN.lang || (RUN.langs || []).includes(S.lang);
+const kwt = w => RUN?.keywords?.[S.lang]?.[w] || w;
 function rekey() {
+  for (const d of DOCS) { d.T = d.titles?.[S.lang] || d.title; d.X = d.excerpts?.[S.lang] || d.excerpt; }
   for (const d of DOCS) { const p = prim(d); d._tk = p ? String(p.root.rank).padStart(3, '0') + norm(p.root === p ? '' : lab(p)) : '999'; }
   MOS.order = [...DOCS].sort(SORTS.tax);
 }
@@ -227,7 +231,7 @@ MOS.el.addEventListener('pointermove', e => {
   if (k !== MOS.hover) { MOS.hover = k; drawMosaic(); }
   if (k < 0) { hideTip(); return; }
   const d = MOS.order[k], p = prim(d);
-  showTip(`<b>${esc(d.title)}</b><span>${esc(p ? pathLab(p) : T().noTerm)}${FSET.has(d.i) ? '' : ' · ' + esc(T().outFilter)}</span>`, e);
+  showTip(`<b>${esc(d.T)}</b><span>${esc(p ? pathLab(p) : T().noTerm)}${FSET.has(d.i) ? '' : ' · ' + esc(T().outFilter)}</span>`, e);
 });
 MOS.el.addEventListener('pointerleave', () => { MOS.hover = -1; drawMosaic(); hideTip(); });
 MOS.el.addEventListener('click', e => { const k = mosaicIndex(e); if (k >= 0) openDrawer(MOS.order[k].i, MOS.order.filter(d => FSET.has(d.i))); });
@@ -348,7 +352,7 @@ function cardHTML(d) {
   const tags = [];
   const ty = prim(d, 'types_document'); if (ty) tags.push(`<span class="tag" data-tip="${esc(lab(ty.axis))}">${esc(lab(ty))}</span>`);
   for (const x of (d.ax.offre_etudes || []).slice(0, 2)) tags.push(`<span class="tag" data-tip="${esc(lab(x.axis))}">${esc(lab(x))}</span>`);
-  return `<article class="card" tabindex="0" role="button" data-open="${d.i}" aria-label="${esc(d.title)}"><div class="c-top">${topicHTML(d)}<span class="tag ty">${esc(T().kind[d.kind] || d.kind)}</span></div><h3>${hl(d.title)}</h3><p>${hl(d.excerpt)}</p><div class="c-meta">${tags.join('')}<span class="host">${esc(d.site)}</span></div></article>`;
+  return `<article class="card" tabindex="0" role="button" data-open="${d.i}" aria-label="${esc(d.T)}"><div class="c-top">${topicHTML(d)}<span class="tag ty">${esc(T().kind[d.kind] || d.kind)}</span></div><h3>${hl(d.T)}</h3><p>${hl(d.X)}</p><div class="c-meta">${tags.join('')}<span class="host">${esc(d.site)}</span></div></article>`;
 }
 function renderCards() {
   const t = T(), n = FILTERED.length;
@@ -374,15 +378,15 @@ function drawerHTML(d) {
       ? `<dd>${list.map(x => `<button type="button" class="term" data-pick="${esc(x.id)}" data-tip="${esc(pathLab(x))} · ${esc(t.filterBy)}"><i class="sw" style="--c:var(--t${cv(x)})"></i>${esc(lab(x))}</button>`).join('')}</dd>`
       : `<dd class="empty-v">${esc(t.noValue)}</dd>`);
   }).join('');
-  const kw = RT.axes.map(ax => { const list = (d.tags || {})[ax.id] || []; return list.length ? `<dt>${esc(lab(ax))}</dt><dd><span class="kw">${list.map(w => `<span class="tag">${esc(w)}</span>`).join('')}</span></dd>` : ''; }).join('');
+  const kw = RT.axes.map(ax => { const list = (d.tags || {})[ax.id] || []; return list.length ? `<dt>${esc(lab(ax))}</dt><dd><span class="kw">${list.map(w => `<span class="tag">${esc(kwt(w))}</span>`).join('')}</span></dd>` : ''; }).join('');
   const http = d.http_status && d.http_status !== 200 ? `<span class="tag" style="border-color:var(--c-low);color:var(--c-low)">HTTP ${esc(d.http_status)}</span>` : '';
   const p = prim(d), parent = d.attached_to ? DOCS.find(x => x.id === d.attached_to) : null;
   return `<div class="d-kicker"><span class="tag ty">${esc(t.kind[d.kind] || d.kind)}</span><span class="tag">${esc(d.site)}</span>${http}</div>
-    <h2 id="d-title">${esc(d.title)}</h2>
+    <h2 id="d-title">${esc(d.T)}</h2>
     <div>${topicHTML(d)}</div>
     <div class="d-url"><a href="${safeUrl(d.url)}" target="_blank" rel="noopener">${esc(d.url)}</a></div>
     <div class="d-actions"><a class="btn primary" href="${safeUrl(d.url)}" target="_blank" rel="noopener" style="text-decoration:none">${I('ext')}${esc(t.openSource)}</a><button type="button" class="btn" data-copy="${esc(d.url)}">${I('copy')}<span>${esc(t.copyUrl)}</span></button>${p ? `<button type="button" class="btn" data-goto-tax="${esc(p.id)}">${esc(t.showInTax)}</button>` : ''}</div>
-    <section class="d-sec"><h3>${esc(t.summary)}</h3><div class="md" id="d-sum"><p>${esc(d.excerpt || t.loading)}</p></div><p class="model-note">${esc(t.modelNote(RUN.model || 'Claude'))}</p></section>
+    <section class="d-sec"><h3>${esc(t.summary)}</h3><div class="md" id="d-sum"><p>${esc(d.X || t.loading)}</p></div><p class="model-note">${esc(t.modelNote(RUN.model || 'Claude'))}${S.lang === RUN.lang ? '' : ' ' + esc(d.titles?.[S.lang] ? t.trNote(t.langName[RUN.lang]) : t.trMissing(t.langName[RUN.lang]))}</p></section>
     <section class="d-sec"><h3>${esc(t.classification)}</h3><dl class="cls">${cls}</dl></section>
     ${kw ? `<section class="d-sec"><h3>${esc(t.keywords)}</h3><dl class="cls">${kw}</dl></section>` : ''}
     <section class="d-sec"><details class="d-content" id="d-content"><summary>${I('chev')}${esc(t.content)}<span>${esc(t.chars(d.chars || 0))}</span></summary><div class="md" id="d-text"></div></details></section>
@@ -390,11 +394,11 @@ function drawerHTML(d) {
 }
 const getText = path => fetch(path).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
 function loadSummary(d) {
-  getText(`run/s/${d.id}.md`).then(text => {
+  getText(d.titles?.[S.lang] && S.lang !== RUN.lang ? `run/t/${S.lang}/${d.id}.md` : `run/s/${d.id}.md`).then(text => {
     if (CUR < 0 || LIST[CUR] !== d || !$('#d-sum')) return;
     text = text.replace(/^\s*#{1,3}\s*[^\n]*\n+/, '');
     $('#d-sum').innerHTML = text.trim() ? window.renderMarkdown(text, d.url) : `<p>${esc(T().noSummary)}</p>`;
-  }).catch(() => { if ($('#d-sum') && !d.excerpt) $('#d-sum').innerHTML = `<p>${esc(T().loadFailed)}</p>`; });
+  }).catch(() => { if ($('#d-sum') && !d.X) $('#d-sum').innerHTML = `<p>${esc(T().loadFailed)}</p>`; });
 }
 function loadContent(d) {
   const el = $('#d-text'); if (!el || el.dataset.done) return;
@@ -530,7 +534,7 @@ function barRow(attrs, label, n, max, total, opts = {}) {
 }
 window.App = {
   $, esc, norm, I, S, T, fmtN, fmtDate, lab, cv, pathOf, pathLab, axisOf, hl, pct, barRow, views, go, update, reset, match, val, vlabel, dimValues, facetCounts,
-  toggleNode, toggleFacet, setSite, hasFilters, countNodes, openDrawer, toCatalogue, DIMS, safeUrl, shortUrl, prim, topicHTML,
+  translated, kwt, toggleNode, toggleFacet, setSite, hasFilters, countNodes, openDrawer, toCatalogue, DIMS, safeUrl, shortUrl, prim, topicHTML,
   get RUN() { return RUN; }, get REF() { return REF; }, get HIST() { return HIST; }, get DOCS() { return DOCS; }, get N() { return N; },
   get RT() { return RT; }, get RF() { return RF; }, get FILTERED() { return FILTERED; }, get CNT() { return CNT; }, get TERMS() { return TERMS; },
   REPO: 'https://github.com/alogean/uzh_data_crawler',
@@ -554,7 +558,7 @@ async function load() {
   DOCS.forEach((d, i) => {
     d.i = i; d.ax = {}; d.cl = new Set(); d.fp = (d.folders || []).join('/'); d.title = d.title || d.name || d.url; d.excerpt = d.excerpt || '';
     for (const id of d.nodes || []) { const x = RT.node.get(id); if (!x) continue; (d.ax[x.axis.id] || (d.ax[x.axis.id] = [])).push(x); for (let y = x; y; y = y.up) d.cl.add(y.id); }
-    d._s = norm([d.title, d.url, d.excerpt, ...[...d.cl].map(id => Object.values(RT.node.get(id).labels || {}).join(' ')), ...Object.values(d.tags || {}).flat()].join(' '));
+    d._s = norm([d.title, d.url, d.excerpt, ...Object.values(d.titles || {}), ...Object.values(d.excerpts || {}), ...[...d.cl].map(id => Object.values(RT.node.get(id).labels || {}).join(' ')), ...Object.values(d.tags || {}).flat(), ...Object.values(d.tags || {}).flat().flatMap(w => Object.values(RUN.keywords || {}).map(m => m[w] || ''))].join(' '));
   });
   if (!axisOf(S.colorAx)) S.colorAx = RT.axes[0]?.id;
   if (!axisOf(S.statAx)) S.statAx = S.colorAx;

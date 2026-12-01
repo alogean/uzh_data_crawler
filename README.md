@@ -100,6 +100,7 @@ python -m uzh_crawler faq --out runs/int        # runs/int/faq_urls.txt, faq.md,
 To look at a run in the dashboard, prepare it and serve the repository ([Dashboard](docs/dashboard.md)):
 
 ```bash
+python -m uzh_crawler translate --out runs/phil    # optional: the run in the two other languages
 python -m uzh_crawler dashboard --out runs/phil    # writes browser/run/
 python -m http.server 8000                         # then open http://localhost:8000/browser/
 ```

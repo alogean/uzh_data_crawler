@@ -13,6 +13,7 @@ The entry point is `python -m uzh_crawler` or `uzh-crawler`. Installation and th
 | `faq [URL…]` | Says which scraped pages contain an FAQ | Ollama |
 | `run [DOMAIN…]` | Chains `crawl`, `scrape` and `semanticer` | All of them |
 | `validate` | Checks `crawl.json`, the summaries and `infered_taxonomy.json` | A run |
+| `translate` | Translates the titles, summaries, key words and inferred terms of a run into the other languages | `claude` |
 | `dashboard` | Copies a run into `browser/run/` for the dashboard | A run read by the semanticer |
 | `taxonomy ACTION` | Reads, checks, changes and exports the taxonomy: `tree`, `show`, `find`, `check`, `propose`, `pending`, `accept`, `reject`, `history`, `export`, `hints` | `taxonomy.json` |
 
@@ -109,13 +110,45 @@ How a page is judged, and the files written, are in [FAQ explorer](faq.md).
 
 `run` accepts the options of the three stages. It is the same as running `crawl`, `scrape` and `semanticer` in turn on one directory, with one difference: its `--max-pages` (500 by default) caps the pages read by the crawl and, separately, the downloads of the scrape. Pass `--max-pages 0` for a complete run.
 
+## translate
+
+The semanticer writes in one language (`--lang`, French by default). `translate` asks the same Claude model for the two other languages, so that the dashboard can show a run entirely in French, German or English.
+
+```bash
+python -m uzh_crawler translate --out runs/studiverse              # the two other languages
+python -m uzh_crawler translate --out runs/studiverse --langs de   # one of them
+```
+
+For each target language it writes `runs/<name>/translations/<lang>/`:
+
+| File | Content |
+| --- | --- |
+| `labels.json` | Node id of `infered_taxonomy.json` → its label |
+| `keywords.json` | A key word as the semanticer wrote it → its translation |
+| `docs/<id>.md` | The title of a document on the first line, then its summary |
+| `docs.json` | Document id → fingerprint of the summary that was translated |
+
+What is translated and what is not:
+
+| Text | Translated |
+| --- | --- |
+| Titles and summaries of the documents, their key words | Yes, one call per document and per language; key words 80 per call |
+| Labels of the inferred terms | Yes, 80 per call. The other names of a term are sent with it, because the official name in the target language is often among them |
+| Proper names: a unit, a degree, a regulation named in German or English | Kept as the university writes them |
+| The extracted content of a document | No: it stays in the language of the document |
+| `infered_taxonomy.json` and the summaries under `summaries/` | Not changed: the translations live beside them |
+
+The command resumes: a term or a summary already translated, whose source did not change, is not sent again. It prints one progress line per call and ends with `translate: <n> translated, <n> already done, <n> failed`. Exit code 2 means some calls failed; run it again. `--model` and `--llm-concurrency` work as for `semanticer`. Run `dashboard` afterwards: it picks the translations up.
+
+A translation is a model's output, like a summary: it can be wrong.
+
 ## dashboard
 
 ```bash
 python -m uzh_crawler dashboard --out runs/studiverse --name askUZH
 ```
 
-Writes `run.json`, `summaries.json`, the summaries and the contents of the `tagged` documents to `browser/run/`, or to the folder given with `--dest`, and prints `dashboard: <n> documents, <n> sites, <n> nodes -> <folder>`. It replaces what a previous run left there. `--name` is the name the exports give to the run; without it, the name of the run directory. What the page does with these files is in [Dashboard](dashboard.md).
+Writes `run.json`, `summaries.json`, the translations when `translate` was run, the summaries and the contents of the `tagged` documents to `browser/run/`, or to the folder given with `--dest`, and prints `dashboard: <n> documents, <n> sites, <n> nodes -> <folder>`. It replaces what a previous run left there. `--name` is the name the exports give to the run; without it, the name of the run directory. What the page does with these files is in [Dashboard](dashboard.md).
 
 ## taxonomy
 

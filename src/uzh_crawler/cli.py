@@ -55,6 +55,10 @@ def main(argv: list[str] | None = None) -> int:
             return _faq(args)
         if args.command == "dashboard":
             return _dashboard(args)
+        if args.command == "translate":
+            from uzh_crawler.translate import run as run_translate
+
+            return run_translate(args)
         config = _config_from_args(args)
         urls = tuple(getattr(args, "urls", None) or ())
         return asyncio.run(execute(config, mode=args.command, urls=urls))
@@ -114,6 +118,12 @@ def _parser() -> Parser:
     _add_out(dashboard)
     dashboard.add_argument("--dest", default="browser/run", help="Dossier écrit (défaut : browser/run)")
     dashboard.add_argument("--name", help="Nom du run affiché par la page (défaut : le nom du run)")
+
+    translate = sub.add_parser("translate", help="Traduit titres, résumés, mots-clés et termes d'un run dans les autres langues")
+    _add_out(translate)
+    translate.add_argument("--langs", help="Langues cibles séparées par des virgules (défaut : les deux autres de fr, de, en)")
+    translate.add_argument("--model", default=SEMANTIC_MODEL, help=f"Modèle Claude. Défaut : {SEMANTIC_MODEL}")
+    translate.add_argument("--llm-concurrency", type=int, default=SEMANTIC_CONCURRENCY, help=f"Appels simultanés (défaut : {SEMANTIC_CONCURRENCY})")
 
     from uzh_crawler.semanticer.edits import add_parser as add_infered_parser
 

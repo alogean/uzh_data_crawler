@@ -5,7 +5,7 @@
 const A = window.App, { $, esc, S, T, I } = A;
 const EX = { cat: true, scope: 'all', sum: false, run: true, ref: true };
 const LANGS = ['de', 'fr', 'en'];
-const label = x => x.labels?.fr || x.labels?.de || x.labels?.en || x.id;
+const label = x => A.lab(x);
 const today = () => new Date().toISOString().slice(0, 10);
 
 /* ---------- what to export ---------- */
@@ -13,10 +13,12 @@ function selection() {
   const cat = EX.cat && !!A.RUN, run = EX.run && !!A.RUN, ref = EX.ref && !!A.REF;
   return { cat, run, ref, docs: cat ? (EX.scope === 'sel' ? A.FILTERED : A.DOCS) : [] };
 }
-let SUMMARIES = null;
+const SUMMARIES = {};
+const outLang = () => (A.RUN && S.lang !== A.RUN.lang && (A.RUN.langs || []).includes(S.lang) ? S.lang : A.RUN?.lang || 'fr');
 async function summaries() {
-  if (!SUMMARIES) SUMMARIES = await fetch('run/summaries.json').then(r => { if (!r.ok) throw new Error('summaries.json: ' + r.status); return r.json(); });
-  return SUMMARIES;
+  const lang = outLang(), file = lang === A.RUN.lang ? 'run/summaries.json' : `run/summaries.${lang}.json`;
+  if (!SUMMARIES[lang]) SUMMARIES[lang] = await fetch(file).then(r => { if (!r.ok) throw new Error(file + ': ' + r.status); return r.json(); });
+  return SUMMARIES[lang];
 }
 function* walk(axis) {
   const go = function* (x) { yield x; for (const c of x.children) yield* go(c); };
@@ -27,6 +29,7 @@ const about = sel => [
   ...(A.RUN ? [['Run', A.RUN.name || A.RUN.run_id], ['Run started', A.RUN.started_at], ['Model of summaries and terms', A.RUN.model], ['Documents in the run', A.N]] : []),
   ...(sel.cat ? [['Documents in this file', sel.docs.length]] : []),
   ...(A.REF ? [['Reference taxonomy version', A.REF.version], ['Reference taxonomy modified', A.REF.modified]] : []),
+  ...(A.RUN ? [['Language of titles, summaries and terms', outLang()]] : []),
   ['Note', 'Summaries and classification are written by a language model and can be wrong.'],
 ];
 
@@ -37,11 +40,11 @@ function toJSON(sel, sums) {
   if (sel.run || sel.cat) { const r = A.RUN; out.run = { name: r.name || r.run_id, started_at: r.started_at, finished_at: r.finished_at, lang: r.lang, model: r.model, counts: r.counts, sites: r.sites }; }
   if (sel.run) out.inferred_taxonomy = { axes: A.RUN.axes };
   if (sel.cat) out.catalogue = sel.docs.map(d => ({
-    id: d.id, url: d.url, title: d.title, site: d.site, folders: d.folders, name: d.name, kind: d.kind, mime: d.mime, http_status: d.http_status,
+    id: d.id, url: d.url, title: d.T, titles: { [A.RUN.lang]: d.title, ...d.titles }, site: d.site, folders: d.folders, name: d.name, kind: d.kind, mime: d.mime, http_status: d.http_status,
     fetched_at: d.fetched_at, last_modified: d.last_modified, discovered_from: d.discovered_from, depth: d.depth, content_hash: d.content_hash,
     chars: d.chars, attached_to: d.attached_to, index: d.index,
     terms: Object.fromEntries(A.RT.axes.map(ax => [ax.id, (d.ax[ax.id] || []).map(x => ({ id: x.id, label: label(x), path: A.pathOf(x).map(y => y.id) }))])),
-    keywords: d.tags, excerpt: d.excerpt, ...(sums ? { summary: sums[d.id] || '' } : {}),
+    keywords: d.tags, excerpt: d.X, ...(sums ? { summary: sums[d.id] || '' } : {}),
   }));
   return JSON.stringify(out, null, 1);
 }
@@ -105,13 +108,13 @@ function toTurtle(sel, sums) {
     }
   }
   if (sel.cat) {
-    const lang = A.RUN.lang || 'fr';
+    const lang = outLang();
     lines.push('# Catalogue: one foaf:Document per address, linked to its terms by dct:subject.', '');
     for (const d of sel.docs) {
-      const st = [`dct:title ${lit(d.title)}`, `dct:identifier ${lit(d.id)}`, `dct:isPartOf ${iri('https://' + d.site + '/')}`];
+      const st = [`dct:title ${[lit(d.title, A.RUN.lang), ...Object.entries(d.titles || {}).map(([l, v]) => lit(v, l))].join(', ')}`, `dct:identifier ${lit(d.id)}`, `dct:isPartOf ${iri('https://' + d.site + '/')}`];
       if (d.mime) st.push(`dct:format ${lit(d.mime)}`);
       const subjects = A.RT.axes.flatMap(ax => (d.ax[ax.id] || []).map(x => rn(x.id))); if (subjects.length) st.push(`dct:subject ${subjects.join(', ')}`);
-      if (sums?.[d.id]) st.push(`dct:abstract ${lit(sums[d.id], lang)}`); else if (d.excerpt) st.push(`dct:description ${lit(d.excerpt, lang)}`);
+      if (sums?.[d.id]) st.push(`dct:abstract ${lit(sums[d.id], lang)}`); else if (d.X) st.push(`dct:description ${lit(d.X, lang)}`);
       lines.push(block(iri(d.url), 'foaf:Document', st), '');
     }
   }
@@ -178,7 +181,7 @@ function toSheets(sel, sums) {
       name: 'Catalogue',
       cols: [['Title', 46], ['URL', 60], ['Site', 16], ['Folder', 30], ['File', 28], ['Format', 9], ...axes.map(a => [label(a), 34]), ['Excerpt', 60], ...(sums ? [['Summary', 90]] : []),
         ['MIME type', 22], ['HTTP', 7], ['Downloaded', 24], ['Last modified', 28], ['Text characters', 12], ['Link depth', 8], ['Discovered from', 50], ['Term ids', 50], ['Id', 18]],
-      rows: sel.docs.map(d => [d.title, d.url, d.site, d.fp, d.name, d.kind, ...axes.map(a => join((d.ax[a.id] || []).map(label))), d.excerpt, ...(sums ? [sums[d.id] || ''] : []),
+      rows: sel.docs.map(d => [d.T, d.url, d.site, d.fp, d.name, d.kind, ...axes.map(a => join((d.ax[a.id] || []).map(label))), d.X, ...(sums ? [sums[d.id] || ''] : []),
         d.mime, d.http_status, d.fetched_at, d.last_modified, d.chars, d.depth, d.discovered_from, join(d.nodes || []), d.id]),
     });
   }

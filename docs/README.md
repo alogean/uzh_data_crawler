@@ -144,6 +144,7 @@ src/uzh_crawler/
     hints.py          the units a run names
     commands.py       the taxonomy subcommands
   validate.py         checks crawl.json, summaries and infered_taxonomy.json
+  translate.py        translates what the semanticer wrote into the other languages
   dashboard.py        copies a run into browser/run/ for the dashboard
   crawl/              stage 1
     discover.py       queue, workers, link following, urls.txt

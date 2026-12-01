@@ -34,7 +34,7 @@ flowchart TB
 | Documentation | How the taxonomy is made, with the figures of the loaded run, and where the code is | The same files |
 | Export | The taxonomy and the catalogue as Excel, JSON or SKOS Turtle | The same files, and `browser/run/summaries.json` |
 
-The interface exists in French, German and English (buttons at the top right), and in a light and a dark theme. The texts of the run (summaries, inferred terms) stay in the language of the run.
+The page exists in French, German and English (buttons at the top right), and in a light and a dark theme. The language buttons switch everything a model wrote as well: titles, summaries, key words and inferred terms, when the run was translated ([Loading a run](#loading-a-run)). Three things keep their own language: the extracted content of a document (the language of the document), names of units and degrees, and the reasons in the history of decisions (English).
 
 **The selection.** The search box and the filters define one selection of documents, shared by all tabs. The filters in force appear as chips in the bar, where each can be removed. The mosaic shows it too: squares outside the selection turn pale.
 
@@ -101,7 +101,7 @@ Tick what the file must contain, then download it in one of three formats. The f
 
 | Format | File | Inside |
 | --- | --- | --- |
-| Excel | `askuzh-taxonomy-<date>.xlsx` | One sheet per content (`Catalogue`, `Run taxonomy`, `Reference taxonomy`) and a sheet `About`. Headers are in English, the first row is frozen and has a filter |
+| Excel | `askuzh-taxonomy-<date>.xlsx` | One sheet per content (`Catalogue`, `Run taxonomy`, `Reference taxonomy`) and a sheet `About`. Headers are in English, titles, summaries and terms in the language of the page; the first row is frozen and has a filter |
 | JSON | `askuzh-taxonomy-<date>.json` | `reference_taxonomy` as in `taxonomy.json`, `run`, `inferred_taxonomy`, and `catalogue`, where each document lists its terms per axis with their id, label and path |
 | SKOS / Turtle | `askuzh-taxonomy-<date>.ttl` | Each axis a `skos:ConceptScheme`, each term a `skos:Concept`, each document a `foaf:Document` linked to its terms by `dct:subject` |
 
@@ -112,6 +112,7 @@ In the Turtle file the reference taxonomy is written as `taxonomy export --forma
 `dashboard` copies what the page shows from a run directory into `browser/run/`. The run must have been through the semanticer.
 
 ```text
+$ python -m uzh_crawler translate --out runs/studiverse      # once, and again after a new semanticer pass
 $ python -m uzh_crawler dashboard --out runs/studiverse --name askUZH
 dashboard: 1105 documents, 6 sites, 804 nodes -> browser/run
 ```
@@ -122,6 +123,9 @@ dashboard: 1105 documents, 6 sites, 804 nodes -> browser/run
 | `browser/run/s/<id>.md` | The summary of each document, without its header |
 | `browser/run/c/<id>.md` | The Markdown content of each document, as in `raw/` |
 | `browser/run/summaries.json` | Every summary in one file, read by the Export tab when summaries are asked for |
+| `browser/run/t/<lang>/<id>.md`, `browser/run/summaries.<lang>.json` | The same summaries in each language `translate` wrote |
+
+`translate` is optional ([Command line](cli.md#translate)). Without it the page still switches its own texts, and shows the titles, summaries and terms in the language of the run, with a note on each sheet. With it, `run.json` also holds the labels, titles and first paragraphs in each language, and the exports follow the language of the page.
 
 `<id>` is the name of the document's file under `raw/`. The page loads `run.json` once, and one summary or one content only when you open it.
 

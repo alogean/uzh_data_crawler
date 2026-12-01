@@ -21,7 +21,7 @@ function figures() {
   const decided = A.HIST.filter(e => e.change !== 'init');
   return {
     urls: num(run?.counts.urls), documents: num(run?.counts.documents), terms: num(run?.counts.terms), nodes: num(run?.counts.nodes),
-    sites: run ? run.sites.length : '–', model: run?.model || 'Claude',
+    sites: run ? run.sites.length : '–', model: run?.model || 'Claude', source: A.T().langName[run?.lang || 'fr'],
     refNodes: num(ref ? A.RF.node.size : null), version: ref?.version || '–',
     accepted: decided.filter(e => e.change !== 'reject').length, rejected: decided.filter(e => e.change === 'reject').length,
   };
