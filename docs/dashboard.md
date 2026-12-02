@@ -92,23 +92,24 @@ Everything here counts the current selection. Five figures open the tab. Then co
 
 This tab shows one taxonomy: the reference, [`taxonomy.json`](../taxonomy.json), the consolidated result that a person accepted proposal by proposal. The taxonomy a run infers is working material; it is used by the Catalogue and the Statistics, and is not shown here.
 
-Read the page from top to bottom:
+The whole taxonomy is one tree. Read the diagram from left to right, as the page draws it: the taxonomy at the top, its four axes below it, the terms of each axis below that.
 
 ```mermaid
-flowchart TB
-    axes["Axes<br/>organisation, publics, types de documents, offre d'études"] --> band["Band<br/>the weight of each branch, two levels"]
-    band --> tree["Tree<br/>one box per term, lines to its sub-terms, unfolds to the right"]
-    tree --> sheet["Sheet of the selected term"]
-    find["Search box"] --> tree
+flowchart LR
+    root["askUZH UZH taxonomy"] --> org["Organisation<br/>961 terms"]
+    root --> pub["Publics<br/>10 terms"]
+    root --> typ["Types de documents<br/>32 terms"]
+    root --> off["Offre d'études<br/>9 terms"]
+    org --> uni["Université de Zurich"] --> fac["Facultés"] --> wwf["Faculté des sciences économiques"] --> more["…"]
 ```
 
-- **The band** draws the first two levels of the axis: the width of a block is the number of terms below it. On `organisation`, whose first level is the university alone, the band starts one level lower.
-- **The tree** unfolds from left to right. A box is a term; a line links it to its sub-terms; the number in a box says how many sub-terms it has. A click on a box selects it and unfolds it; a second click folds it. The path from the top to the selected term is drawn in black. The tree scrolls in both directions.
-- **Three buttons** unfold one more level, unfold everything, or fold back to the first level. The search box jumps to a term by any of its names and unfolds the way to it.
-- **With the keyboard**, the arrow keys walk the tree: right unfolds a term or goes to its first sub-term, left folds it or goes to its parent, up and down go to the previous and next visible term.
+- **The band** above the tree draws the four axes (top row) and their first level (bottom row): the width of a block is the number of terms below it. On `organisation`, whose first level is the university alone, the bottom row starts one level lower.
+- **The tree** unfolds from left to right. A box is a term; a line links it to its sub-terms; the number in a box says how many sub-terms it has, with `+` when they are folded and `−` when they are shown. The top box and the axes show their number of terms. A click on a box selects it and unfolds it; a second click folds it. The path from the top to the selected box is drawn in black. The tree scrolls in both directions.
+- **Three buttons** unfold one more level, unfold everything, or fold back to the top box. The search box jumps to a term by any of its names and unfolds the way to it.
+- **With the keyboard**, the arrow keys walk the tree: right unfolds a box or goes to its first sub-term, left folds it or goes to its parent, up and down go to the previous and next visible box.
 - **Colours** are those of the mosaic: on `organisation`, one colour per faculty and one for the central services.
 
-The sheet on the right shows the label and the definition in three languages, the other names, the scope note, the functions in the unit, the status, the source pages and the history of decisions. When a run is loaded and one of its terms is the same term (same id on `organisation`, same name on the other axes), the sheet also lists the documents of the selection that carry it, with a button that filters the Catalogue.
+The sheet on the right follows the selection. For the top box it lists the axes with their definitions; for an axis, its definition in three languages. For a term: the label and the definition in three languages, the other names, the scope note, the functions in the unit, the status, the source pages and the history of decisions. When a run is loaded and one of its terms is the same term (same id on `organisation`, same name on the other axes), the sheet also lists the documents of the selection that carry it, with a button that filters the Catalogue.
 
 An address written for the earlier two-source tab, `#taxonomy/run/<node>`, opens the reference term of the same name when there is one.
 
