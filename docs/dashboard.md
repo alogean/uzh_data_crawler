@@ -31,7 +31,7 @@ flowchart TB
 | --- | --- | --- |
 | Catalogue | Every document of a run as a card; a sheet with its classification, summary, content and metadata | `browser/run/` |
 | Statistics | Figures and bars for the current selection, a cross table | `browser/run/run.json` |
-| Taxonomy | The tree of a taxonomy, level by level, with the sheet of each term | `taxonomy.json`, `taxonomy.history.jsonl`, `browser/run/run.json` |
+| Taxonomy | The reference taxonomy as a tree to walk through, with the sheet of each term | `taxonomy.json`, `taxonomy.history.jsonl`, `browser/run/run.json` |
 | Validation | The tags of a run compared with a catalogue filled in by hand: the note, the method, every row | `browser/validation/validation.json` |
 | Documentation | How the taxonomy is made, with the figures of the loaded run, and where the code is | The same files |
 | Export | The taxonomy and the catalogue as Excel, JSON or SKOS Turtle | The same files, and `browser/run/summaries.json` |
@@ -90,16 +90,27 @@ Everything here counts the current selection. Five figures open the tab. Then co
 
 ### Taxonomy
 
-Two sources can be shown:
+This tab shows one taxonomy: the reference, [`taxonomy.json`](../taxonomy.json), the consolidated result that a person accepted proposal by proposal. The taxonomy a run infers is working material; it is used by the Catalogue and the Statistics, and is not shown here.
 
-| Source | File | Its sheet shows |
-| --- | --- | --- |
-| Reference | [`taxonomy.json`](../taxonomy.json) | The label and the definition in three languages, other names, scope note, status, source pages, the history of decisions |
-| Inferred from the run | `runs/<name>/infered_taxonomy.json` | Where the term comes from, other names, narrower terms, and the documents of the selection that carry it |
+Read the page from top to bottom:
 
-Choose a source, then an axis. The band draws the first two levels: the width of a block is the weight of its term (documents for the run, number of terms below for the reference). Below it, one column per level: a click on a term opens the column of the terms below it and its sheet on the right. The search box jumps to a term by any of its names.
+```mermaid
+flowchart TB
+    axes["Axes<br/>organisation, publics, types de documents, offre d'études"] --> band["Band<br/>the weight of each branch, two levels"]
+    band --> tree["Tree<br/>one box per term, lines to its sub-terms, unfolds to the right"]
+    tree --> sheet["Sheet of the selected term"]
+    find["Search box"] --> tree
+```
 
-When a term of the run and a term of the reference carry the same name on the same axis, each sheet links to the other.
+- **The band** draws the first two levels of the axis: the width of a block is the number of terms below it. On `organisation`, whose first level is the university alone, the band starts one level lower.
+- **The tree** unfolds from left to right. A box is a term; a line links it to its sub-terms; the number in a box says how many sub-terms it has. A click on a box selects it and unfolds it; a second click folds it. The path from the top to the selected term is drawn in black. The tree scrolls in both directions.
+- **Three buttons** unfold one more level, unfold everything, or fold back to the first level. The search box jumps to a term by any of its names and unfolds the way to it.
+- **With the keyboard**, the arrow keys walk the tree: right unfolds a term or goes to its first sub-term, left folds it or goes to its parent, up and down go to the previous and next visible term.
+- **Colours** are those of the mosaic: on `organisation`, one colour per faculty and one for the central services.
+
+The sheet on the right shows the label and the definition in three languages, the other names, the scope note, the functions in the unit, the status, the source pages and the history of decisions. When a run is loaded and one of its terms is the same term (same id on `organisation`, same name on the other axes), the sheet also lists the documents of the selection that carry it, with a button that filters the Catalogue.
+
+An address written for the earlier two-source tab, `#taxonomy/run/<node>`, opens the reference term of the same name when there is one.
 
 ### Validation
 
@@ -195,7 +206,7 @@ browser/
   md.js          Markdown to HTML, for summaries and contents
   app.js         data loading, state, filters, masthead, the Catalogue tab, the sheet
   stats.js       the Statistics tab
-  taxo.js        the Taxonomy tab
+  taxo.js        the Taxonomy tab: the band, the tree and its layout, the sheet of a term
   validation.i18n.js   the texts of the Validation tab in fr, de, en
   validation.js  the Validation tab: the note, the diagrams, the squares, the table
   docs.js        the Documentation tab
@@ -209,7 +220,7 @@ src/uzh_crawler/dashboard.py     the dashboard command
 Things to know before changing them:
 
 - **Texts from documents are never trusted.** Every value is escaped before it enters the page. `md.js` escapes everything before it adds its own tags, drops images, and keeps only `http`, `https` and `mailto` links. Keep it that way: the content comes from web pages and from a model.
-- **Addresses.** `#catalogue`, `#stats`, `#taxonomy`, `#validation`, `#documentation` and `#export` open a tab; `#doc/<id>` opens the sheet of a document; `#taxonomy/ref/<node>` and `#taxonomy/run/<node>` open a term. Filters are not in the address.
+- **Addresses.** `#catalogue`, `#stats`, `#taxonomy`, `#validation`, `#documentation` and `#export` open a tab; `#doc/<id>` opens the sheet of a document; `#taxonomy/ref/<node>` opens a term of the reference. Filters are not in the address.
 - **A new interface text** goes into the three languages of `i18n.js`; the texts of the Validation tab are in `validation.i18n.js`. The Documentation page states facts about the pipeline: when a stage changes, reread it against the code.
 - **The exports use no library.** `export.js` writes the `.xlsx` itself, as a zip of XML parts. After changing it, open the file in a spreadsheet program and parse the `.ttl` with an RDF parser.
 

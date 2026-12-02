@@ -36,7 +36,7 @@ A.views.documentation = function () {
     ${head(m.stepsTitle, m.stepsText)}
     <ol class="steps">${m.steps.map(s => `<li><p class="st-n">${esc(s.name)}<code>${esc(s.cmd)}</code></p><p class="st-f">${esc(s.figure)}</p><p class="st-u">${esc(s.unit)}</p><p class="st-t">${esc(s.text)}</p></li>`).join('')}</ol>
     ${head(m.twoTitle)}
-    <div class="two">${m.two.map((x, i) => `<div class="panel"><h3>${esc(x.name)}</h3><p class="psub"><code>${esc(x.file)}</code></p><p>${esc(x.text)}</p><a class="btn" href="#taxonomy/${i ? 'ref' : 'run'}" style="text-decoration:none">${esc(i ? t.srcRef : t.srcRun)}</a></div>`).join('')}</div>
+    <div class="two">${m.two.map((x, i) => `<div class="panel"><h3>${esc(x.name)}</h3><p class="psub"><code>${esc(x.file)}</code></p><p>${esc(x.text)}</p>${i ? `<a class="btn" href="#taxonomy" style="text-decoration:none">${esc(t.srcRef)}</a>` : ''}</div>`).join('')}</div>
     ${head(m.rulesTitle, m.rulesLead)}${list(m.rules)}
     ${head(m.limitsTitle)}${list(m.limits)}
     ${head(m.codeTitle, m.codeLead)}

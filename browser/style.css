@@ -286,7 +286,7 @@ table.heat td button:not(.z):hover{outline:2px solid var(--ink);outline-offset:1
 table.heat td.tot{font:500 12px var(--f-mono);color:var(--muted);padding:0 8px;text-align:right}
 
 /* ---------- taxonomie ---------- */
-.ici{display:flex;flex-direction:column;gap:2px;margin-bottom:18px}
+.ici{display:flex;flex-direction:column;gap:2px;margin-bottom:18px;overflow:hidden;border-radius:4px}
 .ici-row{display:flex;gap:2px;min-width:0}
 .ici-row.r1{height:38px}
 .ici-row.r2{height:22px}
@@ -449,7 +449,25 @@ details.d-content .md{margin-top:12px;font-size:13.5px}
 .tx-hits button:hover,.tx-hits button:focus-visible{background:var(--surface-2)}
 .tx-hits small{display:block;font-size:11.5px;color:var(--muted)}
 .tx-src-note{font-size:12.5px;color:var(--muted);margin:-6px 0 16px;max-width:90ch}
-.txg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr);gap:14px;align-items:start}
+.txg{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:14px;align-items:start}
+.tx-tools{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.ttree{position:relative;height:min(76vh,860px);overflow:auto;scrollbar-width:thin;background-color:var(--surface);background-image:radial-gradient(var(--line) 1px,transparent 1.2px);background-size:22px 22px;border:1px solid var(--line);border-radius:16px}
+.ttree-in{position:relative;margin:22px;box-sizing:content-box;padding:0 22px 22px 0}
+.ttree svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.ttree path{fill:none;stroke:var(--line-strong);stroke-width:1.4}
+.ttree path.on{stroke:var(--ink);stroke-width:2}
+.tnode{position:absolute;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;width:264px;height:32px;padding:0 6px 0 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font:500 12.5px var(--f-body);text-align:left;box-shadow:var(--shadow-sm)}
+.tnode.top{font-weight:650}
+.tnode.leaf{border-color:var(--line);box-shadow:none}
+.tnode:hover{border-color:var(--ink)}
+.tnode.onpath{border-color:var(--ink)}
+.tnode[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tnode .sw{width:9px;height:9px;border-radius:50%}
+.tnode .tlab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tnode .tk{display:inline-flex;align-items:center;gap:1px;font:500 11px var(--f-mono);color:var(--muted);background:var(--surface-2);border-radius:7px;padding:2px 3px 2px 6px;flex:none}
+.tnode[aria-selected="true"] .tk{background:color-mix(in srgb,var(--bg) 18%,transparent);color:var(--bg)}
+.tnode .tk .ic{width:11px;height:11px;transition:transform .15s}
+.tnode[aria-expanded="true"] .tk .ic{transform:rotate(180deg)}
 .cols{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;align-items:flex-start;scrollbar-width:thin}
 .cols .mcol{flex:1 0 220px;max-width:320px;max-height:70vh;overflow:auto;scrollbar-width:thin}
 .sheet{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 18px 20px;min-width:0;position:sticky;top:calc(var(--toolbar-h) + env(safe-area-inset-top,0px) + 14px);max-height:calc(100vh - var(--toolbar-h) - 28px);overflow:auto;scrollbar-width:thin}
@@ -510,6 +528,8 @@ details.d-content .md{margin-top:12px;font-size:13.5px}
 
 @media (max-width:1100px){
   .txg{grid-template-columns:1fr}
+  .ttree{height:62vh}
+  .tx-tools{margin-left:0}
   .sheet{position:static;max-height:none}
   .ex-grid{grid-template-columns:1fr}
 }
