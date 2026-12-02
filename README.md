@@ -13,7 +13,7 @@ Taxon is [Claude Code](https://claude.com/claude-code) opened in this repository
 | `taxon-gate` | `taxonomy` | Reads, checks, changes and exports the taxonomy: proposals, versions, history, CSV, JSON, Markdown, SKOS |
 | `uzh-optimize` | the benchmarks | Makes a stage faster, and remembers what was already tried |
 
-The repository also holds a dashboard in [`browser/`](browser/), a static page with five tabs: the catalogue of a run's documents with their classification, summary and content; statistics; the taxonomy; the documentation of the method; and an export to Excel, JSON and SKOS ([Dashboard](docs/dashboard.md)).
+The repository also holds a dashboard in [`browser/`](browser/), a static page with six tabs: the catalogue of a run's documents with their classification, summary and content; statistics; the taxonomy; the validation of the tags against a hand-made catalogue ([Validation](docs/validation.md)); the documentation of the method; and an export to Excel, JSON and SKOS ([Dashboard](docs/dashboard.md)).
 
 ## Documentation
 
@@ -29,7 +29,8 @@ The repository also holds a dashboard in [`browser/`](browser/), a static page w
 | [Resume and cache](docs/resume-and-cache.md) | Resuming a run, HTTP cache, when a model call is skipped |
 | [Semanticer](docs/semanticer.md) | Summaries, intra tags, and how `infered_taxonomy.json` grows; reading and correcting it |
 | [Semanticer performance](docs/semanticer-performance.md) | How fast and how good it is, how it is measured, what was tried, why Haiku |
-| [Dashboard](docs/dashboard.md) | The page in `browser/`: its five tabs, the exports, loading a run into it, its files |
+| [Dashboard](docs/dashboard.md) | The page in `browser/`: its six tabs, the exports, loading a run into it, its files |
+| [Validation](docs/validation.md) | The tags compared with a catalogue filled in by hand: the method, the note out of 100, its limits |
 | [FAQ explorer](docs/faq.md) | Finding the pages of a domain that contain an FAQ: the rule, the model, the files, how it was measured |
 | [Outputs](docs/outputs.md) | `crawl.json`, `urls.txt`, `files/`, `raw/`, `summaries/`, `infered_taxonomy.json`, statuses, `validate` |
 | [Code layout](docs/README.md#code-layout) | Which module does what |

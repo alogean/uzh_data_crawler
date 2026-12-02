@@ -1,6 +1,6 @@
 # Dashboard
 
-This page explains the dashboard in [`browser/`](../browser/), titled "Taxonomie askUZH" ("askUZH Taxonomy" in English): what its five tabs show, what the Export tab writes, how to load a run into it, and how its files are organised. At the end you can open it on your own run.
+This page explains the dashboard in [`browser/`](../browser/), titled "Taxonomie askUZH" ("askUZH Taxonomy" in English): what its six tabs show, what the Export tab writes, how to load a run into it, and how its files are organised. At the end you can open it on your own run.
 
 ```bash
 python -m uzh_crawler dashboard --out runs/studiverse --name askUZH    # prepare the run
@@ -17,11 +17,12 @@ The top of the page is the same on every tab. Read the diagram from top to botto
 ```mermaid
 flowchart TB
     mast["Masthead<br/>title, figures of the run,<br/>mosaic: one square per document"]
-    bar["Sticky bar<br/>five tabs, search box, active filters"]
+    bar["Sticky bar<br/>six tabs, search box, active filters"]
     mast --> bar
     bar --> cat["Catalogue"]
     bar --> stats["Statistics"]
     bar --> taxo["Taxonomy"]
+    bar --> val["Validation"]
     bar --> docu["Documentation"]
     bar --> exp["Export"]
 ```
@@ -31,6 +32,7 @@ flowchart TB
 | Catalogue | Every document of a run as a card; a sheet with its classification, summary, content and metadata | `browser/run/` |
 | Statistics | Figures and bars for the current selection, a cross table | `browser/run/run.json` |
 | Taxonomy | The tree of a taxonomy, level by level, with the sheet of each term | `taxonomy.json`, `taxonomy.history.jsonl`, `browser/run/run.json` |
+| Validation | The tags of a run compared with a catalogue filled in by hand: the note, the method, every row | `browser/validation/validation.json` |
 | Documentation | How the taxonomy is made, with the figures of the loaded run, and where the code is | The same files |
 | Export | The taxonomy and the catalogue as Excel, JSON or SKOS Turtle | The same files, and `browser/run/summaries.json` |
 
@@ -86,6 +88,29 @@ Two sources can be shown:
 Choose a source, then an axis. The band draws the first two levels: the width of a block is the weight of its term (documents for the run, number of terms below for the reference). Below it, one column per level: a click on a term opens the column of the terms below it and its sheet on the right. The search box jumps to a term by any of its names.
 
 When a term of the run and a term of the reference carry the same name on the same axis, each sheet links to the other.
+
+### Validation
+
+How far can the tags be trusted? This tab answers with one experiment: 511 pages a person described by hand, tagged again by the system, and compared field by field ([Validation](validation.md) explains the method). It has its own data and ignores the selection of the other tabs.
+
+From top to bottom:
+
+| Part | Shows |
+| --- | --- |
+| The note | The note out of 100 and a bar cut into five fields. Each field is as wide as its weight and filled as far as it agrees with the catalogue, so the filled part of the bar is the note |
+| The method | The four steps with their figures, a diagram of which catalogue column is compared with which axis and how, and the three verdicts |
+| One square per row | The 511 rows of the catalogue, coloured by the state of their page (tagged, dead link, external site…) or by the verdict of one field. A click on a square opens its row in the table |
+| Agreement, field by field | One stacked bar per field, then per `scope` and per `topic`: exact, partial, wrong. A click on a bar filters the table |
+| The correspondence tables | Which terms of the run count as exact or partial for each value of the catalogue |
+| All rows | The whole catalogue as a table: search, four filters, sortable columns, a CSV download of the rows shown. A click on a row puts the manual value and the terms found side by side, field by field |
+
+Exact is blue with a check mark, partial amber with `≈`, wrong red with a cross: the mark carries the verdict as well as the colour. The terms of the run stay in French, the language the model wrote them in.
+
+The data is `browser/validation/validation.json`. Write it with:
+
+```bash
+.venv/bin/python benchmarks/catalogue_validation.py --dest browser/validation
+```
 
 ### Documentation
 
@@ -152,25 +177,28 @@ On the published page the sheet of a document shows its summary and a link to th
 
 ```text
 browser/
-  index.html     the page: masthead, sticky bar, the five views, the document sheet
+  index.html     the page: masthead, sticky bar, the six views, the document sheet
   style.css      colours (light and dark), type, layout
   i18n.js        interface texts in fr, de, en, and the Documentation page
   md.js          Markdown to HTML, for summaries and contents
   app.js         data loading, state, filters, masthead, the Catalogue tab, the sheet
   stats.js       the Statistics tab
   taxo.js        the Taxonomy tab
+  validation.i18n.js   the texts of the Validation tab in fr, de, en
+  validation.js  the Validation tab: the note, the diagrams, the squares, the table
   docs.js        the Documentation tab
   export.js      the Export tab: the three writers, among them a small .xlsx writer
   assets/        the askUZH icon
   run/           the loaded run (in git without c/, the extracted text)
+  validation/    validation.json, the data of the Validation tab
 src/uzh_crawler/dashboard.py     the dashboard command
 ```
 
 Things to know before changing them:
 
 - **Texts from documents are never trusted.** Every value is escaped before it enters the page. `md.js` escapes everything before it adds its own tags, drops images, and keeps only `http`, `https` and `mailto` links. Keep it that way: the content comes from web pages and from a model.
-- **Addresses.** `#catalogue`, `#stats`, `#taxonomy`, `#documentation` and `#export` open a tab; `#doc/<id>` opens the sheet of a document; `#taxonomy/ref/<node>` and `#taxonomy/run/<node>` open a term. Filters are not in the address.
-- **A new interface text** goes into the three languages of `i18n.js`. The Documentation page states facts about the pipeline: when a stage changes, reread it against the code.
+- **Addresses.** `#catalogue`, `#stats`, `#taxonomy`, `#validation`, `#documentation` and `#export` open a tab; `#doc/<id>` opens the sheet of a document; `#taxonomy/ref/<node>` and `#taxonomy/run/<node>` open a term. Filters are not in the address.
+- **A new interface text** goes into the three languages of `i18n.js`; the texts of the Validation tab are in `validation.i18n.js`. The Documentation page states facts about the pipeline: when a stage changes, reread it against the code.
 - **The exports use no library.** `export.js` writes the `.xlsx` itself, as a zip of XML parts. After changing it, open the file in a spreadsheet program and parse the `.ttl` with an RDF parser.
 
 To check a change, serve the repository, open the page, and look at each tab in both themes and at phone width; the browser console must stay empty. `tests/test_dashboard.py` covers the `dashboard` command, not the page.

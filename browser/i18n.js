@@ -9,7 +9,7 @@
   const UI = {
     fr: {
       title: "Taxonomie askUZH", h1: "Taxonomie", h1After: true,
-      tabs: { catalogue: "Catalogue", stats: "Statistiques", taxonomy: "Taxonomie", documentation: "Documentation", export: "Export" },
+      tabs: { catalogue: "Catalogue", stats: "Statistiques", taxonomy: "Taxonomie", validation: "Validation", documentation: "Documentation", export: "Export" },
       views: "Vues", language: "Langue", theme: "Thème clair ou sombre", github: "Code sur GitHub",
       search: "Chercher un titre, un résumé, un terme ou une adresse…", searchLabel: "Chercher",
       countOf: (n, N) => `<b>${F.fr(n)}</b> sur ${F.fr(N)} documents`,
@@ -94,7 +94,7 @@
 
     de: {
       title: "askUZH-Taxonomie", h1: "Taxonomie", h1After: true,
-      tabs: { catalogue: "Katalog", stats: "Statistik", taxonomy: "Taxonomie", documentation: "Dokumentation", export: "Export" },
+      tabs: { catalogue: "Katalog", stats: "Statistik", taxonomy: "Taxonomie", validation: "Validierung", documentation: "Dokumentation", export: "Export" },
       views: "Ansichten", language: "Sprache", theme: "Helles oder dunkles Design", github: "Code auf GitHub",
       search: "Titel, Zusammenfassung, Begriff oder Adresse suchen…", searchLabel: "Suchen",
       countOf: (n, N) => `<b>${F.de(n)}</b> von ${F.de(N)} Dokumenten`,
@@ -179,7 +179,7 @@
 
     en: {
       title: "askUZH Taxonomy", h1: "Taxonomy", h1After: false,
-      tabs: { catalogue: "Catalogue", stats: "Statistics", taxonomy: "Taxonomy", documentation: "Documentation", export: "Export" },
+      tabs: { catalogue: "Catalogue", stats: "Statistics", taxonomy: "Taxonomy", validation: "Validation", documentation: "Documentation", export: "Export" },
       views: "Views", language: "Language", theme: "Light or dark theme", github: "Code on GitHub",
       search: "Search a title, a summary, a term or an address…", searchLabel: "Search",
       countOf: (n, N) => `<b>${F.en(n)}</b> of ${F.en(N)} documents`,

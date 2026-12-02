@@ -20,7 +20,7 @@ const I = n => `<svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentC
 
 /* ---------- state ---------- */
 const LANGS = ['fr', 'de', 'en'];
-const TABS = ['catalogue', 'stats', 'taxonomy', 'documentation', 'export'];
+const TABS = ['catalogue', 'stats', 'taxonomy', 'validation', 'documentation', 'export'];
 const S = {
   lang: 'fr', tab: 'catalogue', q: '', site: '', folder: '', nodes: new Set(), f: {}, sort: 'tax', shown: 60,
   openAx: new Set(), open: new Set(), fopen: new Set(), all: new Set(),
