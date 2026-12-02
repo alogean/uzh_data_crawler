@@ -96,7 +96,7 @@ The whole taxonomy is one tree. Read the diagram from left to right, as the page
 
 ```mermaid
 flowchart LR
-    root["askUZH UZH taxonomy"] --> org["Organisation<br/>961 terms"]
+    root["askUZH taxonomy"] --> org["Organisation<br/>961 terms"]
     root --> pub["Publics<br/>10 terms"]
     root --> typ["Types de documents<br/>32 terms"]
     root --> off["Offre d'études<br/>9 terms"]
