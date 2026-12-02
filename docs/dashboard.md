@@ -42,6 +42,18 @@ The page exists in French, German and English (buttons at the top right), and in
 
 **Colours.** A colour stands for a first-level term of an axis. On each axis, the nine terms with the most documents get a colour and the others are grey. The select above the mosaic chooses the axis that colours the mosaic and the cards.
 
+The `organisation` axis is the exception, because its first level is one term, the university. There a colour stands for a faculty or for the central services:
+
+| Colour | Stands for |
+| --- | --- |
+| One of eight colours | Each faculty and the central services, by number of documents |
+| Slate | The other units of the university: its bodies, its cross-faculty structures |
+| Grey | Terms the reference does not know ("Not in the reference") |
+
+A document that carries several organisation terms takes the colour of the first one that lies in a faculty or in the central services. The legend under the mosaic then counts each document once, under the colour of its square.
+
+**The tabs.** The open tab is filled with the accent colour; on a narrow screen the row of tabs scrolls sideways and brings the open tab into view.
+
 ### Catalogue
 
 The left column narrows the list, a card opens the sheet of a document.

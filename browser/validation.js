@@ -141,7 +141,7 @@ function filtered() {
 }
 function detailHTML(r) {
   const m = M(), st = m.statuses[r.status] || [r.status, ''];
-  const link = `<a class="btn" href="${esc(A.safeUrl(r.url))}" target="_blank" rel="noopener">${I('ext')}${esc(m.open)}</a>`;
+  const link = `<a class="btn" href="${A.safeUrl(r.url)}" target="_blank" rel="noopener">${I('ext')}${esc(m.open)}</a>`;
   if (!r.v) return `<div class="vdetail"><p class="vwhy"><b>${esc(m.why)}</b> ${esc(st[0])} : ${esc(st[1])}${r.error ? ` <code>${esc(r.error)}</code>` : ''}</p><p class="vurl">${esc(r.url)}</p>${link}</div>`;
   const manual = { organisation: r.scope, theme: r.expert === r.topic ? r.topic : `${r.expert} / ${r.topic}`, level: r.level, subject: r.source || r.name, format: r.type };
   const found = { organisation: chips(r.org), theme: chips(r.themes), level: chips(r.levels), subject: `<span class="vtitle">${esc(r.title)}</span>`, format: `<code>${esc(r.format)}</code>` };

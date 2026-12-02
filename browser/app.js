@@ -52,8 +52,26 @@ function buildTree(axes, kind) {
   }
   return out;
 }
+/* Colour groups: the terms of an axis that get a colour. They are its first level, except on the reference
+   organisation axis, whose single first-level term is the university: there each faculty and the central
+   services get a colour, the rest of the university one more, and what the reference does not know is grey. */
+function setGroups() {
+  for (const ax of RT.axes) {
+    ax.groups = ax.roots;
+    for (const x of ax.nodes) x.grp = x.root;
+    if (!ax.full) continue;
+    const g = [...(RT.node.get('fakultaeten')?.children || []), RT.node.get('services_centraux')].filter(x => x && x.axis === ax);
+    if (!g.length) continue;
+    g.sort((a, b) => b.w - a.w);
+    g.forEach((x, i) => { x.cv = i < 8 ? '0' + (i + 1) : '00'; x.rank = i; });
+    ax.roots.forEach((r, i) => { r.cv = r.id === 'universitaet' ? '09' : '00'; r.rank = g.length + i; });
+    const mark = (x, grp) => { x.grp = grp; x.children.forEach(c => mark(c, grp)); };
+    g.forEach(x => mark(x, x));
+    ax.groups = [...g, ...ax.roots];
+  }
+}
 const lab = x => !x ? '' : (x.labels?.[S.lang] || x.labels?.fr || x.labels?.de || x.labels?.en || x.id);
-const cv = x => x ? x.root.cv : '00';
+const cv = x => x ? (x.grp || x.root).cv : '00';
 const pathOf = x => { const p = []; for (let y = x; y; y = y.up) p.unshift(y); return p; };
 const pathLab = x => pathOf(x).map(lab).join(' › ');
 const axisOf = id => RT.axes.find(a => a.id === id);
@@ -117,7 +135,8 @@ function match(d, except) {
   for (const k in S.f) { if (k === except) continue; const set = S.f[k]; if (set.size && !set.has(val(d, k))) return false; }
   return true;
 }
-const prim = (d, ax) => d.ax[ax || S.colorAx]?.[0];
+/* The term that colours a document: its first one, or on an axis with colour groups the first one inside a group. */
+const prim = (d, ax) => { const l = d.ax[ax || S.colorAx]; return l && (l.find(x => x.grp && x.grp !== x.root) || l[0]); };
 const SORTS = {
   tax: (x, y) => x._tk.localeCompare(y._tk) || x.T.localeCompare(y.T),
   title: (x, y) => x.T.localeCompare(y.T),
@@ -134,7 +153,7 @@ const translated = () => !RUN || S.lang === RUN.lang || (RUN.langs || []).includ
 const kwt = w => RUN?.keywords?.[S.lang]?.[w] || w;
 function rekey() {
   for (const d of DOCS) { d.T = d.titles?.[S.lang] || d.title; d.X = d.excerpts?.[S.lang] || d.excerpt; }
-  for (const d of DOCS) { const p = prim(d); d._tk = p ? String(p.root.rank).padStart(3, '0') + norm(p.root === p ? '' : lab(p)) : '999'; }
+  for (const d of DOCS) { const p = prim(d), g = p && (p.grp || p.root); d._tk = p ? String(g.rank).padStart(3, '0') + norm(g === p ? '' : lab(p)) : '999'; }
   MOS.order = [...DOCS].sort(SORTS.tax);
 }
 function update() {
@@ -173,7 +192,7 @@ const safeUrl = u => /^https?:\/\//.test(u || '') ? esc(u) : '#';
 function topicHTML(d) {
   const p = prim(d);
   if (!p) return `<span class="topic none"><i class="sw" style="--c:var(--t00)"></i>${esc(T().noTerm)}</span>`;
-  return `<span class="topic"><i class="sw" style="--c:var(--t${cv(p)})"></i><span><b>${esc(lab(p.root))}</b>${p !== p.root ? ` <span class="sep">›</span> ${esc(lab(p))}` : ''}</span></span>`;
+  return `<span class="topic"><i class="sw" style="--c:var(--t${cv(p)})"></i><span><b>${esc(lab(p.grp || p.root))}</b>${p !== (p.grp || p.root) ? ` <span class="sep">›</span> ${esc(lab(p))}` : ''}</span></span>`;
 }
 function fmtDate(iso, withTime) {
   const t = Date.parse(iso || ''); if (isNaN(t)) return iso || '';
@@ -217,9 +236,11 @@ function renderStatic() {
 }
 function renderLegend() {
   if (!RUN) return;
-  const ax = axisOf(S.colorAx);
-  $('#famlegend').innerHTML = ax.roots.filter(r => CNT.get(r.id) || S.nodes.has(r.id)).map(r =>
-    `<button type="button" class="fambtn" data-node="${esc(r.id)}" aria-pressed="${S.nodes.has(r.id)}"><i class="sw" style="--c:var(--t${r.cv})"></i>${esc(lab(r))}<span class="n">${CNT.get(r.id) || 0}</span></button>`).join('');
+  const ax = axisOf(S.colorAx), grouped = ax.groups !== ax.roots, own = new Map();
+  if (grouped) for (const d of FILTERED) { const p = prim(d, ax.id); if (p) own.set(p.grp, (own.get(p.grp) || 0) + 1); }
+  const count = r => grouped ? own.get(r) || 0 : CNT.get(r.id) || 0;
+  $('#famlegend').innerHTML = ax.groups.filter(r => count(r) || S.nodes.has(r.id)).map(r =>
+    `<button type="button" class="fambtn" data-node="${esc(r.id)}" aria-pressed="${S.nodes.has(r.id)}"><i class="sw" style="--c:var(--t${r.cv})"></i>${esc(grouped && r.id === 'universitaet' ? T().mosOther : lab(r))}<span class="n">${count(r)}</span></button>`).join('');
   $('#mos-status').textContent = FILTERED.length === N ? T().mosAll(N) : T().mosSome(FILTERED.length, N);
 }
 const MOS = { el: $('#mosaic'), rows: 1, pitch: 8, hover: -1, order: [] };
@@ -282,6 +303,8 @@ function renderToolbar() {
 }
 function applyTab() {
   TABS.forEach(t => { $('#tab-' + t).setAttribute('aria-selected', String(t === S.tab)); $('#view-' + t).hidden = t !== S.tab; });
+  const bar = $('#tabs'), on = $('#tab-' + S.tab);
+  if (bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
 }
 const views = { catalogue() { renderFacets(); renderCards(); } };
 function renderActive() { views[S.tab]?.(); }
@@ -587,6 +610,7 @@ async function load() {
   if (!RUN && !REF) { $('#error').textContent = T().loadError; $('#error').hidden = false; }
   RF = buildTree(REF?.axes, 'ref'); mergeOrganisation(); RT = buildTree(RUN?.axes, 'run');
   for (const ax of RT.axes) ax.full = !!RUN.axes.find(a => a.id === ax.id)?.full;
+  setGroups();
   DOCS = RUN?.documents || []; N = DOCS.length;
   DOCS.forEach((d, i) => {
     d.i = i; d.ax = {}; d.cl = new Set(); d.fp = (d.folders || []).join('/'); d.title = d.title || d.name || d.url; d.excerpt = d.excerpt || '';

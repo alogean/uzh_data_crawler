@@ -99,10 +99,11 @@ mark{background:var(--mark);color:var(--mark-ink);border-radius:2px;padding:0 1p
 /* ---------- barre collante ---------- */
 .toolbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .toolbar-in{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding-block:10px}
-.tabs{display:flex;gap:3px;background:var(--surface-2);padding:4px;border-radius:12px;flex:none}
-.tab{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;padding:8px 14px;border-radius:9px;font:600 13.5px var(--f-body);color:var(--ink-2)}
-.tab:hover{color:var(--ink)}
-.tab[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line-strong);padding:5px;border-radius:14px;flex:none}
+.tab{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;padding:9px 16px;border-radius:10px;font:600 15px var(--f-body);color:var(--ink-2);white-space:nowrap}
+.tab:hover{color:var(--ink);background:var(--surface-2)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow-sm)}
+.tab[aria-selected="true"]:hover{background:var(--accent-hover);color:var(--accent-ink)}
 .search{display:flex;align-items:center;gap:8px;flex:1 1 240px;max-width:440px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 10px;height:38px;color:var(--muted)}
 .search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .search input{flex:1;min-width:0;border:0;background:transparent;outline:0;color:var(--ink);height:100%}
@@ -352,7 +353,7 @@ table.heat td.tot{font:500 12px var(--f-mono);color:var(--muted);padding:0 8px;t
   .stv dt{grid-column:1/-1;margin-bottom:-6px}
   .kv{grid-template-columns:1fr;gap:2px 0}
   .kv dd{margin-bottom:8px}
-  .tab{padding:8px 10px}
+  .tab{padding:8px 11px;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
