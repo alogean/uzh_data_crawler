@@ -95,7 +95,7 @@ After a new semanticer pass on that run the ids change. The script then stops on
 | `runs/wwf-validation/validation_details.csv` | One line per catalogue row: manual values, terms found, verdict per field | No |
 | `runs/wwf-validation/validation_report.json` | Counts per field, per `scope` and per topic | No |
 | `runs/wwf-validation/subject_verdicts.json` | The model's verdicts on the subject, reused by later executions | No |
-| `browser/validation/validation.json` | The data of the Validation tab, written with `--dest`: the figures, the correspondence tables and the rows, without `description`, `owner` and `contact_person` | The user decides |
+| `browser/validation/validation.json` | The data of the Validation tab, written with `--dest`: the figures, the correspondence tables and the rows, without `description`, `owner` and `contact_person` | Yes: public on GitHub Pages, as the user decided on 2026-12-02 |
 
 ## The Validation tab
 
