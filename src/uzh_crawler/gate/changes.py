@@ -34,7 +34,7 @@ from uzh_crawler.gate.store import (
     read_taxonomy,
     write_text,
 )
-from uzh_crawler.taxonomy import DEPRECATED, REQUIRED_AXES, taxonomy_from_dict
+from uzh_crawler.taxonomy import AXES, DEPRECATED, OPTIONAL_AXES, taxonomy_from_dict
 
 # The version part each kind of change raises.
 CHANGES = {"add": "minor", "move": "minor", "update": "patch", "deprecate": "major"}
@@ -118,8 +118,8 @@ def shape_errors(proposal: object) -> list[str]:
     if not isinstance(evidence, list) or not all(isinstance(item, str) for item in evidence):
         errors.append("evidence must be a list of URLs")
     if change == "add":
-        if proposal.get("axis") not in REQUIRED_AXES:
-            errors.append(f"axis must be one of {', '.join(REQUIRED_AXES)}")
+        if proposal.get("axis") not in AXES:
+            errors.append(f"axis must be one of {', '.join(AXES)}")
         node = proposal.get("node")
         if not isinstance(node, dict):
             return [*errors, "node must be an object"]
@@ -259,6 +259,9 @@ def _add(data: dict, proposal: dict, index: dict) -> dict:
     if node_id in index:
         raise ChangeError([f"id {node_id} already exists; an id is never reused, even after deprecation"])
     axis = next((axis for axis in data["axes"] if axis.get("id") == proposal["axis"]), None)
+    if axis is None and proposal["axis"] in OPTIONAL_AXES:
+        axis = {"id": proposal["axis"], **copy.deepcopy(OPTIONAL_AXES[proposal["axis"]]), "nodes": []}
+        data["axes"].append(axis)
     if axis is None:
         raise ChangeError([f"no axis {proposal['axis']}"])
     node = {name: copy.deepcopy(source[name]) for name in NODE_FIELDS if name in source}

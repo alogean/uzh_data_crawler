@@ -421,3 +421,26 @@ def test_roles_are_checked_and_no_person_fits_in_them():
     assert "fields-known" in {issue.rule for issue in check_taxonomy(data)}
     _node(data, "mnf")["roles"] = [role]
     assert not [issue for issue in check_taxonomy(data) if issue.node == "mnf"]
+
+
+def test_the_first_node_of_the_themes_axis_creates_the_axis(tmp_path):
+    path = _copy(tmp_path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["axes"] = [axis for axis in data["axes"] if axis["id"] != "themes"]
+    path.write_text(dump_taxonomy(data), encoding="utf-8")
+    node = {
+        "id": "gezeitenkunde", "parent": None,
+        "labels": {"de": "Gezeitenkunde", "fr": "Étude des marées", "en": "Tidal studies"},
+        "definition": {"de": "Seiten über Gezeiten.", "fr": "Pages sur les marées.", "en": "Pages about tides."},
+        "sources": ["https://www.uzh.ch/"],
+    }
+    theme = {"change": "add", "axis": "themes", "node": node, "reason": "3 pages of a run carry the theme"}
+    # An axis the gate does not know is refused.
+    assert _propose(tmp_path, path, {**theme, "axis": "couleurs"}) == 2
+    assert _propose(tmp_path, path, theme) == 0
+    assert _cli(path, "accept", "gezeitenkunde") == 0
+    after = json.loads(path.read_text(encoding="utf-8"))
+    axis = after["axes"][-1]
+    assert (axis["id"], axis["labels"]["fr"], [n["id"] for n in axis["nodes"]]) == ("themes", "Thèmes", ["gezeitenkunde"])
+    assert set(axis["definition"]) == {"de", "fr", "en"}
+    assert check_taxonomy(after) == []

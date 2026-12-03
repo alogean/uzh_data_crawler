@@ -14,13 +14,13 @@ from collections import Counter
 from dataclasses import dataclass
 
 from uzh_crawler.gate.store import LANGS, VERSION
-from uzh_crawler.taxonomy import DEPRECATED, REQUIRED_AXES
+from uzh_crawler.taxonomy import AXES, DEPRECATED, REQUIRED_AXES
 
 ERROR = "error"
 WARNING = "warning"
 
 RULES: dict[str, tuple[str, str]] = {
-    "axes-required": (ERROR, "The four axes exist, each once."),
+    "axes-required": (ERROR, "The four axes of the protocol exist, each once, and every axis is a known one."),
     "version-format": (ERROR, "The taxonomy has a version MAJOR.MINOR.PATCH."),
     "uri-base": (ERROR, "uri_base is an http(s) URI ending in / or #."),
     "fields-known": (ERROR, "A node has only known fields, and its texts only the languages de, fr, en."),
@@ -90,6 +90,9 @@ def check_taxonomy(data: dict) -> list[Issue]:
     for axis_id in REQUIRED_AXES:
         if axis_count[axis_id] != 1:
             add("axes-required", None, f"axis {axis_id} appears {axis_count[axis_id]} times")
+    for axis_id, count in axis_count.items():
+        if axis_id not in AXES or (axis_id not in REQUIRED_AXES and count != 1):
+            add("axes-required", None, f"axis {axis_id} is unknown or repeated")
 
     id_count = Counter(
         node.get("id") for axis in axes for node in axis.get("nodes", []) if isinstance(node, dict)

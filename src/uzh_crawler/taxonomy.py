@@ -6,6 +6,19 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REQUIRED_AXES = ("organisation", "publics", "types_document", "offre_etudes")
+# An axis the file may hold besides the four of the protocol. It is created, with the texts below, by the first
+# accepted proposal that adds a node to it.
+OPTIONAL_AXES = {
+    "themes": {
+        "labels": {"de": "Themen", "fr": "Thèmes", "en": "Themes"},
+        "definition": {
+            "de": "Wovon eine Seite handelt. Die Begriffe stammen aus den Schlagwörtern, die das Modell den Dokumenten der Runs gibt; in die Achse kommen die beiden obersten Ebenen, die sich von Run zu Run halten.",
+            "fr": "De quoi parle une page. Les termes viennent des mots-clés que le modèle donne aux documents des runs ; l'axe en garde les deux premiers niveaux, qui tiennent d'un run à l'autre.",
+            "en": "What a page is about. The terms come from the key words the model gives to the documents of the runs; the axis keeps their first two levels, which hold from one run to the next.",
+        },
+    },
+}
+AXES = (*REQUIRED_AXES, *OPTIONAL_AXES)
 # A retired node stays in the file, so that what used it keeps its meaning.
 DEPRECATED = "deprecated"
 

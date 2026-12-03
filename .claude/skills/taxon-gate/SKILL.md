@@ -48,7 +48,9 @@ Done when `taxonomy check` prints `taxonomy: ok` and every proposal the request 
 
 `taxonomy hints --out runs/<name>` lists the units and partners of the run's `infered_taxonomy.json` (written by the `semanticer` skill): pages, other names, where they stand in that tree, hosts, examples, and `matches`, the nodes of `taxonomy.json` that already carry one of those names. A unit with matches exists: propose an `update` only when a name it goes by is missing. For a unit of the UZH without match and with several pages, confirm it on two or three summaries and its home page under `raw/`, then propose an `add`. A partner outside the UZH is no node. A unit with one page waits for more warrant.
 
-The other three axes (`publics`, `types_document`, `offre_etudes`) have no hint. Propose a node there when you see a recurring kind of page that every existing id describes badly, with those pages as evidence.
+The other three axes of the protocol (`publics`, `types_document`, `offre_etudes`) have no hint. Propose a node there when you see a recurring kind of page that every existing id describes badly, with those pages as evidence.
+
+The fifth axis, `themes`, says what a page is about. It holds the first two levels of the themes that runs infer, and the gate creates it with the first accepted `add` whose `axis` is `themes`. Propose a theme when the `themes` axis of two runs' `infered_taxonomy.json` carries it on its first or second level with at least three documents; its id is its German label, with `_thema` appended when a unit already has that id; its sources are the two pages that are most about it.
 
 ## Deciding: accept and reject
 

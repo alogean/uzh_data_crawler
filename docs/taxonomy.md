@@ -16,7 +16,7 @@ The taxonomy lives in three files at the root of the repository. The commands re
 
 | File | Holds | Changes when |
 | --- | --- | --- |
-| `taxonomy.json` | The taxonomy: four axes, their nodes, the version | A person accepts a proposal |
+| `taxonomy.json` | The taxonomy: the four axes of the protocol and the `themes` axis, their nodes, the version | A person accepts a proposal |
 | `taxonomy.proposals.json` | Changes waiting for a decision | Taxon proposes, a person accepts or rejects |
 | `taxonomy.history.jsonl` | One line per decision, accepted or rejected, with its date, version and reason | Each decision. Lines are only ever added |
 
@@ -52,6 +52,22 @@ The fields follow SKOS, the W3C standard for taxonomies and thesauri, so each on
 | `status` | Where the node stands, below | yes | `skos:editorialNote` |
 | `sources` | Pages that show the node is real, usually the unit's home page | for new nodes | `dct:source` |
 | `replaced_by` | For a retired node: the nodes to use instead | no | `dct:isReplacedBy` |
+
+### The themes axis
+
+The protocol the taxonomy started from has four axes: `organisation`, `publics`, `types_document` and `offre_etudes`. None says what a page is about. That is the fifth axis, `themes`.
+
+| | The four axes of the protocol | `themes` |
+| --- | --- | --- |
+| In the file | Always: a file without one of them is refused | Optional: created by the first accepted proposal that adds a node to it |
+| Its label and definition | In the file since version 1.0.0 | `OPTIONAL_AXES` in `src/uzh_crawler/taxonomy.py`; changed afterwards by an `update` of the axis, like any other |
+| Where its terms come from | The protocol, then the units a run names | The key words the semanticer gives to documents, grown into a tree by each run ([Semanticer](semanticer.md)) |
+
+A run infers hundreds of themes, most of them carried by a handful of pages and different from one run to the next. The reference keeps what holds across runs: the first two levels of that tree. A theme is a subject ("Admission", "Climate"), not a unit and not a kind of document; its definition says which pages carry it and names two or three typical subjects.
+
+```bash
+.venv/bin/python -m uzh_crawler taxonomy tree --axis themes
+```
 
 ### The organisation axis is the whole university
 
@@ -115,7 +131,7 @@ An `error` blocks the change. A `warning` is printed and does not.
 
 | Rule | Level | What it requires | Source |
 | --- | --- | --- | --- |
-| `axes-required` | error | The four axes exist, each once | Contract of the file |
+| `axes-required` | error | The four axes of the protocol exist, each once, and every axis is a known one | Contract of the file |
 | `version-format` | error | `version` is `MAJOR.MINOR.PATCH` | Semantic versioning |
 | `uri-base` | error | `uri_base` is an http(s) URI ending in `/` or `#` | SKOS: concepts are named by URIs |
 | `fields-known` | error | A node has only the fields above; its texts only `de`, `fr`, `en` | Catches typos such as `defintion` |
