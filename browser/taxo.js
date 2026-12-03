@@ -14,10 +14,9 @@ function top() {
   if (TOP) return TOP;
   TOP = { id: '~', virtual: 'root', children: [], up: null, depth: 0 };
   TOP.children = A.RF.axes.map(ax => ({ id: '~' + ax.id, virtual: 'axis', axis: ax, children: ax.roots, up: TOP }));
-  TOP.size = A.RF.node.size + TOP.children.length;
+  TOP.size = A.RF.node.size;
   for (const a of TOP.children) a.size = a.axis.nodes.length;
-  OPEN.add(TOP.id); TOP.children.forEach(a => OPEN.add(a.id));
-  const org = A.RF.node.get('universitaet'); if (org) OPEN.add(org.id);
+  OPEN.add(TOP.id);
   return TOP;
 }
 const find = id => (id === '~' ? top() : id[0] === '~' ? top().children.find(a => a.id === id) : A.RF.node.get(id));

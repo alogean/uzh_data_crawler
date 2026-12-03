@@ -105,7 +105,7 @@ flowchart LR
 ```
 
 - **The band** above the tree draws the five axes (top row) and their first level (bottom row): the width of a block is the number of terms below it. On `organisation`, whose first level is the university alone, the bottom row starts one level lower.
-- **The tree** unfolds from left to right. A box is a term; a line links it to its sub-terms; the number in a box says how many sub-terms it has, with `+` when they are folded and `−` when they are shown. The top box and the axes show their number of terms. A click on a box selects it and unfolds it; a second click folds it. The path from the top to the selected box is drawn in black. The tree scrolls in both directions.
+- **The tree** opens on its first level: the taxonomy and its five axes, folded. It unfolds from left to right. A box is a term; a line links it to its sub-terms; the number in a box says how many sub-terms it has, with `+` when they are folded and `−` when they are shown. The top box and the axes show their number of terms. A click on a box selects it and unfolds it; a second click folds it. The path from the top to the selected box is drawn in black. The tree scrolls in both directions.
 - **Three buttons** unfold one more level, unfold everything, or fold back to the top box. The search box jumps to a term by any of its names and unfolds the way to it.
 - **With the keyboard**, the arrow keys walk the tree: right unfolds a box or goes to its first sub-term, left folds it or goes to its parent, up and down go to the previous and next visible box.
 - **Colours** are those of the mosaic: on `organisation`, one colour per faculty and one for the central services.
