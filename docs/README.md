@@ -101,7 +101,7 @@ The package has one sub-package per stage, and `gate/` for the taxonomy itself.
 ```text
 CLAUDE.md                      Taxon, the agent: loaded when the project is opened
 AGENTS.md                      points Codex to CLAUDE.md
-taxonomy.json                  the taxonomy: four axes of nodes, a version
+taxonomy.json                  the taxonomy: five axes of nodes, a version
 taxonomy.proposals.json        changes waiting for a person's decision (absent when none)
 taxonomy.history.jsonl         every decision, one line each
 .claude/

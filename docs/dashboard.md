@@ -90,9 +90,9 @@ Everything here counts the current selection. Five figures open the tab. Then co
 
 ### Taxonomy
 
-This tab shows one taxonomy: the reference, [`taxonomy.json`](../taxonomy.json), the consolidated result that a person accepted proposal by proposal. The taxonomy a run infers is working material; it is used by the Catalogue and the Statistics, and is not shown here.
+This tab shows one taxonomy: the reference, [`taxonomy.json`](../taxonomy.json), the consolidated result that a person accepted proposal by proposal. The taxonomy a run infers is working material; it is used by the Catalogue and the Statistics, and is not shown here. Its themes are the exception since version 1.4.0: their first two levels were accepted into the reference as the `themes` axis ([Taxonomy management](taxonomy.md#the-themes-axis)), while the Catalogue goes on filtering by the run's own, deeper themes.
 
-The whole taxonomy is one tree. Read the diagram from left to right, as the page draws it: the taxonomy at the top, its four axes below it, the terms of each axis below that.
+The whole taxonomy is one tree. Read the diagram from left to right, as the page draws it: the taxonomy at the top, its five axes below it, the terms of each axis below that.
 
 ```mermaid
 flowchart LR
@@ -100,10 +100,11 @@ flowchart LR
     root --> pub["Publics<br/>10 terms"]
     root --> typ["Types de documents<br/>32 terms"]
     root --> off["Offre d'études<br/>9 terms"]
+    root --> the["Thèmes<br/>108 terms"]
     org --> uni["Université de Zurich"] --> fac["Facultés"] --> wwf["Faculté des sciences économiques"] --> more["…"]
 ```
 
-- **The band** above the tree draws the four axes (top row) and their first level (bottom row): the width of a block is the number of terms below it. On `organisation`, whose first level is the university alone, the bottom row starts one level lower.
+- **The band** above the tree draws the five axes (top row) and their first level (bottom row): the width of a block is the number of terms below it. On `organisation`, whose first level is the university alone, the bottom row starts one level lower.
 - **The tree** unfolds from left to right. A box is a term; a line links it to its sub-terms; the number in a box says how many sub-terms it has, with `+` when they are folded and `−` when they are shown. The top box and the axes show their number of terms. A click on a box selects it and unfolds it; a second click folds it. The path from the top to the selected box is drawn in black. The tree scrolls in both directions.
 - **Three buttons** unfold one more level, unfold everything, or fold back to the top box. The search box jumps to a term by any of its names and unfolds the way to it.
 - **With the keyboard**, the arrow keys walk the tree: right unfolds a box or goes to its first sub-term, left folds it or goes to its parent, up and down go to the previous and next visible box.
