@@ -13,7 +13,7 @@ Taxon is [Claude Code](https://claude.com/claude-code) opened in this repository
 | `taxon-gate` | `taxonomy` | Reads, checks, changes and exports the taxonomy: proposals, versions, history, CSV, JSON, Markdown, SKOS |
 | `uzh-optimize` | the benchmarks | Makes a stage faster, and remembers what was already tried |
 
-The repository also holds a dashboard in [`browser/`](browser/), a static page with six tabs: the catalogue of a run's documents with their classification, summary and content; statistics; the taxonomy; the validation of the tags against a hand-made catalogue ([Validation](docs/validation.md)); the documentation of the method; and an export to Excel, JSON and SKOS ([Dashboard](docs/dashboard.md)).
+The repository also holds a dashboard in [`browser/`](browser/), a static page with six tabs: the catalogue of a run's documents with their classification, summary and content; statistics; the reference taxonomy as one tree to walk through; the validation of the tags against a hand-made catalogue ([Validation](docs/validation.md)); the documentation of the method; and an export to Excel, JSON and SKOS ([Dashboard](docs/dashboard.md)).
 
 ## Documentation
 

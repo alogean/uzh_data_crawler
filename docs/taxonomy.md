@@ -71,7 +71,7 @@ A run infers hundreds of themes, most of them carried by a handful of pages and 
 
 ### The organisation axis is the whole university
 
-Three axes grow from what crawls find. The `organisation` axis is different since version 1.2.0: it is a complete organisation chart, whether or not a run has pages of a unit. Read the diagram from top to bottom; each box is a level of the tree.
+Four axes grow from what crawls find: three of the protocol and `themes`. The `organisation` axis is different since version 1.2.0: it is a complete organisation chart, whether or not a run has pages of a unit. Read the diagram from top to bottom; each box is a level of the tree.
 
 ```mermaid
 flowchart TB
@@ -296,7 +296,7 @@ The reading commands answer in plain text for a person; `--json` gives the same 
 
 ```text
 $ python -m uzh_crawler taxonomy tree --axis publics
-Taxonomie du web UZH — version 1.3.1
+Taxonomie du web UZH — version 1.4.0
 
 publics — Publics (10 active, 0 deprecated)
   studierende — Étudiants [seed]
@@ -316,7 +316,7 @@ mnf  organisation  Faculté des sciences  [seed]  (id)
 `taxonomy check` verifies every checked rule on the taxonomy, then on the pending proposals. It ends with a summary:
 
 ```text
-taxonomy: ok — version 1.3.1, 1012 nodes (66 seed, 946 accepted), 0 pending, 0 errors, 0 warnings
+taxonomy: ok — version 1.4.0, 1120 nodes (66 seed, 1054 accepted), 0 pending, 0 errors, 0 warnings
 ```
 
 ## Exports

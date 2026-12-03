@@ -297,7 +297,9 @@
       ],
       limitsTitle: "Ce qu'il faut garder en tête",
       limits: [
-        "Les résumés et les mots-clés sont écrits par un modèle. Ils peuvent se tromper : la fiche d'un document montre toujours le contenu d'origine à côté du résumé.",
+        "Les résumés et les mots-clés sont écrits par un modèle. Ils peuvent se tromper : la fiche d'un document donne toujours le lien vers la page d'origine, à côté du résumé.",
+        "L'onglet Validation mesure cette fiabilité : il compare le classement automatique avec un catalogue rempli à la main pour une faculté, champ par champ.",
+        "L'onglet Taxonomie montre la taxonomie de référence seule, sur cinq axes. Son axe Thèmes reprend les deux premiers niveaux des thèmes inférés par un run ; le Catalogue filtre par les thèmes du run, plus fins.",
         "Le modèle écrit titres, résumés et termes en " + f.source + " ; leurs versions dans les autres langues sont des traductions du même modèle. Le contenu extrait reste dans la langue du document, et l'historique des décisions en anglais.",
         "Ce run couvre " + f.sites + " sites et leurs sections d'études, pas toute l'université.",
         "Un document long est lu par son début, la liste de ses titres et sa fin.",
@@ -337,7 +339,9 @@
       ],
       limitsTitle: "Was man im Kopf behalten sollte",
       limits: [
-        "Zusammenfassungen und Stichwörter schreibt ein Modell. Sie können falsch sein: Die Detailansicht eines Dokuments zeigt neben der Zusammenfassung immer den ursprünglichen Inhalt.",
+        "Zusammenfassungen und Stichwörter schreibt ein Modell. Sie können falsch sein: Die Detailansicht eines Dokuments verlinkt neben der Zusammenfassung immer die ursprüngliche Seite.",
+        "Der Tab Validierung misst diese Verlässlichkeit: Er vergleicht die automatische Klassifikation Feld für Feld mit einem von Hand geführten Katalog einer Fakultät.",
+        "Der Tab Taxonomie zeigt nur die Referenztaxonomie, auf fünf Achsen. Ihre Achse Themen übernimmt die beiden obersten Ebenen der aus einem Run abgeleiteten Themen; der Katalog filtert nach den feineren Themen des Runs.",
         "Das Modell schreibt Titel, Zusammenfassungen und Begriffe auf " + f.source + "; ihre Fassungen in den anderen Sprachen sind Übersetzungen desselben Modells. Der extrahierte Inhalt bleibt in der Sprache des Dokuments, der Verlauf der Entscheide auf Englisch.",
         "Dieser Run umfasst " + f.sites + " Websites und ihre Studienbereiche, nicht die ganze Universität.",
         "Ein langes Dokument wird anhand seines Anfangs, der Liste seiner Überschriften und seines Endes gelesen.",
@@ -377,7 +381,9 @@
       ],
       limitsTitle: "What to keep in mind",
       limits: [
-        "Summaries and key words are written by a model. They can be wrong: the sheet of a document always shows the original content beside the summary.",
+        "Summaries and key words are written by a model. They can be wrong: the sheet of a document always links to the original page, beside the summary.",
+        "The Validation tab measures this reliability: it compares the automatic classification with a catalogue filled in by hand for one faculty, field by field.",
+        "The Taxonomy tab shows the reference taxonomy only, on five axes. Its Themes axis takes the first two levels of the themes a run infers; the Catalogue filters by the run's own, finer themes.",
         "The model writes titles, summaries and terms in " + f.source + "; their versions in the other languages are translations by the same model. The extracted content stays in the language of the document, and the history of decisions in English.",
         "This run covers " + f.sites + " sites and their study sections, not the whole university.",
         "A long document is read by its beginning, the list of its headings and its end.",

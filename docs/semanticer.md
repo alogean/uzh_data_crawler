@@ -88,6 +88,8 @@ The code then removes what says nothing: bare words ("Faculté"), dates, "non sp
 
 The result is one file per document, `summaries/<hash>.md`, with the tags in its header. The same tags are in `crawl.json` as the page's `intra_tags`. Pages of one site with the same text share one call.
 
+The themes are the one axis the reference takes over from a run as a whole: the first two levels of a run's `themes` tree are the `themes` axis of `taxonomy.json` since version 1.4.0 ([Taxonomy management](taxonomy.md#the-themes-axis)). The deeper levels stay in the run.
+
 ## Second half: the taxonomy grows
 
 Documents are taken in the order of the run. Each term that is new goes down this list until one step knows where it belongs. Read the diagram from the top; only the last box calls the model.

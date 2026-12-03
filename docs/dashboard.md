@@ -139,7 +139,7 @@ The data is `browser/validation/validation.json`. Write it with:
 
 ### Documentation
 
-A page for a first-time visitor: the five steps from a site to the taxonomy with the figures of the loaded run, the difference between the two taxonomies, the rules of the reference, the limits to keep in mind, and the commands to repeat the work from the GitHub repository.
+A page for a first-time visitor: the five steps from a site to the taxonomy with the figures of the loaded run, the difference between the two taxonomies, the rules of the reference, the limits to keep in mind (among them what the Validation and Taxonomy tabs show), and the commands to repeat the work from the GitHub repository.
 
 ### Export
 
@@ -194,7 +194,7 @@ git add browser/run && git commit && git push
 
 | Published | Not published |
 | --- | --- |
-| `run.json`, the summaries in each language (`s/`, `t/`), `summaries*.json` | `c/`, the extracted text of the documents: `--no-content` does not write it, and `.gitignore` keeps it out |
+| `run.json`, the summaries in each language (`s/`, `t/`), `summaries*.json`; `validation/validation.json`, the data of the Validation tab | `c/`, the extracted text of the documents: `--no-content` does not write it, and `.gitignore` keeps it out |
 
 On the published page the sheet of a document shows its summary and a link to the original instead of the extracted content. Summaries are a model's text about public pages; they can name people and functional e-mail addresses those pages give. Which run is published, and whether its text is, is the user's decision. Without `browser/run/run.json`, the page opens on the Taxonomy tab with the reference, the Catalogue says that no run is loaded, and the Export tab offers the reference taxonomy only.
 
@@ -224,7 +224,7 @@ Things to know before changing them:
 - **Texts from documents are never trusted.** Every value is escaped before it enters the page. `md.js` escapes everything before it adds its own tags, drops images, and keeps only `http`, `https` and `mailto` links. Keep it that way: the content comes from web pages and from a model.
 - **Addresses.** `#catalogue`, `#stats`, `#taxonomy`, `#validation`, `#documentation` and `#export` open a tab; `#doc/<id>` opens the sheet of a document; `#taxonomy/ref/<node>` opens a term of the reference. Filters are not in the address.
 - **A new interface text** goes into the three languages of `i18n.js`; the texts of the Validation tab are in `validation.i18n.js`. The Documentation page states facts about the pipeline: when a stage changes, reread it against the code.
-- **Browsers keep the files for ten minutes.** GitHub Pages lets a browser reuse a script or the style sheet for that long, so a visitor could see the old page after a push. `index.html` therefore names each of them with a version, `taxo.js?v=2026-12-03.2`: after changing a script or `style.css`, raise that version on every line, and the browser fetches the new files as soon as it has the new `index.html`.
+- **Browsers keep the files for ten minutes.** GitHub Pages lets a browser reuse a script or the style sheet for that long, so a visitor could see the old page after a push. `index.html` therefore names each of them with a version, `taxo.js?v=2026-12-03.3`: after changing a script or `style.css`, raise that version on every line, and the browser fetches the new files as soon as it has the new `index.html`.
 - **The exports use no library.** `export.js` writes the `.xlsx` itself, as a zip of XML parts. After changing it, open the file in a spreadsheet program and parse the `.ttl` with an RDF parser.
 
 To check a change, serve the repository, open the page, and look at each tab in both themes and at phone width; the browser console must stay empty. `tests/test_dashboard.py` covers the `dashboard` command, not the page.

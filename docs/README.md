@@ -113,6 +113,7 @@ taxonomy.history.jsonl         every decision, one line each
   agents/taxon.md              Taxon as a subagent, for delegated tasks
 browser/                       the dashboard: a static page with six tabs (docs/dashboard.md)
   run/                         the run it shows, written by the dashboard command (published without the extracted text)
+  validation/                  the data of its Validation tab, written by benchmarks/catalogue_validation.py
 benchmarks/
   crawl_speed.py               measures how fast crawl lists URLs
   scrape_speed.py              measures how fast scrape converts 55 documents
@@ -121,6 +122,7 @@ benchmarks/
   semanticer_corpus/           the 13 documents of that test
   semanticer_reference/        their reference summaries and checklists, and the tags they need
   semanticer_taxonomy.py       measures the inferred taxonomy: quality and time
+  catalogue_validation.py      compares the tags of a run with a catalogue filled in by hand (docs/validation.md)
   semanticer_taxonomy/         the tags of four sites, and what a reader expects of them
   expected_scrape/             the Markdown each of them must give
   faq_accuracy.py              measures whether faq gives the right yes or no

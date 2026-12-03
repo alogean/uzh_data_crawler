@@ -56,7 +56,7 @@ Exit code 2 means the stage finished with pages in `failed` or `semantic_error`.
 
 ## Proposing taxonomy changes
 
-The taxonomy skeleton is incomplete by design: many institutes and services have no node. The `organisation` axis of a run's `infered_taxonomy.json` names the units of its documents. Turning those names, and anything else `taxonomy.json` lacks, into proposals is the work of the `taxon-gate` skill: `taxonomy hints`, then `taxonomy propose`, then a table of proposals for the user. Done when `taxonomy check` prints `taxonomy: ok`.
+The taxonomy has five axes: `organisation`, `publics`, `types_document` and `offre_etudes` from the protocol, and `themes`, the first two levels of the themes that runs infer. Its skeleton is incomplete by design: many institutes and services have no node. The `organisation` axis of a run's `infered_taxonomy.json` names the units of its documents. Turning those names, and anything else `taxonomy.json` lacks, into proposals is the work of the `taxon-gate` skill: `taxonomy hints`, then `taxonomy propose`, then a table of proposals for the user. Done when `taxonomy check` prints `taxonomy: ok`.
 
 `taxonomy.json` changes only through `taxonomy accept <id>…`, and only when the user has named the ids to accept in their own message. `infered_taxonomy.json` belongs to its run: you correct it yourself, through `infered apply`.
 
